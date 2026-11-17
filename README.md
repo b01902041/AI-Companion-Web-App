@@ -65,6 +65,6 @@ Artwork in `public/art` comes from the supplied local illustrations; `room.webp`
 
 Nunito is bundled locally with its OFL license. The Polaroid caption requests **Figma Hand**, with system handwriting fallbacks (Bradley Hand / Segoe Print). A Figma Hand webfont was not supplied; provide a licensed webfont to reproduce that lettering on every device.
 
-The Home icon is **Solar home-bold** by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
+The Home icon (**Solar home-bold**) and Friend icon (**Solar signpost-2-bold**) are by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
 
-The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). Both navigation icons use a 24 × 24 source viewBox and are displayed at the size shown in the supplied design.
+The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and are displayed at the size shown in the supplied design.

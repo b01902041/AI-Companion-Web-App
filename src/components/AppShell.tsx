@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Signpost, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 const navigation = [
-  { href: "/", label: "HOME", icon: null },
-  { href: "/shelf", label: "BUDDY", icon: null },
-  { href: "/map", label: "FRIEND", icon: Signpost },
+  { href: "/", label: "HOME", image: "/art/home.svg" },
+  { href: "/shelf", label: "BUDDY", image: "/art/teddy-bear.svg" },
+  { href: "/map", label: "FRIEND", image: "/art/signpost-2-bold.svg" },
 ];
 export function HeartLevel({ level }: { level: number }) {
   return (
@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     >
       {!profile && (
         <nav className="design-nav" aria-label="Main navigation">
-          {navigation.map(({ href, label, icon: Icon }) => (
+          {navigation.map(({ href, label, image }) => (
             <Link
               key={href}
               href={href}
@@ -38,18 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               }
               className="design-nav-button"
             >
-              {href === "/" ? (
-                <Image src="/art/home.svg" alt="" width={42} height={42} />
-              ) : Icon ? (
-                <Icon size={42} strokeWidth={3.8} />
-              ) : (
-                <Image
-                  src="/art/teddy-bear.svg"
-                  alt=""
-                  width={42}
-                  height={42}
-                />
-              )}
+              <Image src={image} alt="" width={42} height={42} />
               <span>{label}</span>
             </Link>
           ))}

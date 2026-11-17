@@ -25,5 +25,9 @@
     "Has Padding",
     "Uses Stroke"
   ],
-  "palette": false
+  "palette": false,
+  "usedIcons": [
+    "home-bold",
+    "signpost-2-bold"
+  ]
 }
