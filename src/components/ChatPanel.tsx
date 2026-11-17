@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles, Heart } from "lucide-react";
+import { Send } from "lucide-react";
 import { Dialog } from "./Dialog";
-import { AnimatedPlush } from "./AnimatedPlush";
+
 import { useBuddies } from "./BuddyProvider";
-import { initialMessages, quickReplies, replyFor } from "@/data/conversations";
+import { replyFor } from "@/data/conversations";
 import { Plush, Message } from "@/data/types";
 export function ChatPanel({
   plush,
@@ -17,11 +17,24 @@ export function ChatPanel({
 }) {
   const { conversations, saveConversation, updateBuddy } = useBuddies();
   const [messages, setMessages] = useState<Message[]>(
-    conversations[plush.id] || initialMessages,
+    conversations[plush.id] || [
+      {
+        id: "hello",
+        from: "buddy",
+        text: `Hello, my name is ${plush.name}`,
+        time: "",
+      },
+      {
+        id: "today",
+        from: "buddy",
+        text: "How are you doing today?",
+        time: "",
+      },
+    ],
   );
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const [affinity, setAffinity] = useState("");
+
   const bottom = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -73,32 +86,17 @@ export function ChatPanel({
             ],
       });
       setTyping(false);
-      setAffinity(`${response.topic} +2 · Friendship +4`);
+
       onReaction();
     }, 1000);
   };
   return (
     <Dialog
-      title={`A little time with ${plush.name}`}
+      title={plush.name.toUpperCase()}
       onClose={onClose}
-      className="chat-panel"
+      className="chat-panel design-chat"
     >
-      <div className="chat-buddy">
-        <AnimatedPlush plush={plush} />
-        <div>
-          <h3>{plush.name}</h3>
-          <span>
-            <i className="status-dot" />
-            {plush.mood}
-          </span>
-        </div>
-        <span className="level-pill">
-          <Heart size={12} />
-          Lv. {plush.friendshipLevel}
-        </span>
-      </div>
       <div className="chat-messages" role="log" aria-label="Conversation">
-        <div className="chat-date">TODAY · JUST THE TWO OF YOU</div>
         {messages.map((message) => (
           <div key={message.id} className={`message ${message.from}`}>
             <p>{message.text}</p>
@@ -115,17 +113,6 @@ export function ChatPanel({
         <div ref={bottom} />
       </div>
       <div className="chat-controls">
-        <div className="affinity-gain" role="status">
-          <Sparkles size={13} />
-          {affinity || "Every little conversation brings you closer"}
-        </div>
-        <div className="quick-replies">
-          {quickReplies.map((reply) => (
-            <button key={reply} disabled={typing} onClick={() => send(reply)}>
-              {reply}
-            </button>
-          ))}
-        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -136,7 +123,7 @@ export function ChatPanel({
             aria-label="Your message"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tell me about your day…"
+            placeholder="SAY SOMETHING"
             maxLength={1000}
           />
           <button
@@ -148,9 +135,6 @@ export function ChatPanel({
             <Send size={18} />
           </button>
         </form>
-        <span className="chat-disclaimer">
-          A make-believe conversation. A real little moment of comfort.
-        </span>
       </div>
     </Dialog>
   );

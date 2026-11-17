@@ -1,142 +1,92 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Heart,
-  House,
-  Check,
-  Shirt,
-  MessageCircle,
-} from "lucide-react";
+import Image from "next/image";
+import { ChevronLeft } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
-import { AnimatedPlush } from "./AnimatedPlush";
-import {
-  FriendshipProgress,
-  StreakIndicator,
-  TopicAffinity,
-} from "./FriendshipProgress";
-import { SkinSelector } from "./SkinSelector";
-import { MemoryTimeline } from "./MemoryTimeline";
-import { ChatPanel } from "./ChatPanel";
-import { milestones } from "@/data/memories";
+import { HeartLevel } from "./AppShell";
 export function CharacterProfile({ id }: { id: string }) {
-  const { buddies, setActiveId, activeId, notify } = useBuddies();
+  const { buddies } = useBuddies();
   const plush = buddies.find((b) => b.id === id);
-  const [chat, setChat] = useState(false);
   if (!plush)
     return (
       <div className="empty-state">
         <h1>This buddy is still out exploring.</h1>
-        <Link href="/shelf" className="primary-button">
-          Back to the shelf
-        </Link>
+        <Link href="/shelf">Back to the buddy shelf</Link>
       </div>
     );
   return (
-    <>
-      <Link href="/shelf" className="back-link">
-        <ArrowLeft size={15} />
-        Back to the buddy shelf
+    <section className="design-profile">
+      <Link
+        className="design-back"
+        href="/shelf"
+        aria-label="Back to the buddy shelf"
+      >
+        <ChevronLeft size={52} strokeWidth={3} />
       </Link>
-      <div className="character-overview">
-        <div className={`character-portrait theme-${plush.currentSkin}`}>
-          <span className="eyebrow">ONE OF A KIND, JUST LIKE YOU</span>
-          <AnimatedPlush plush={plush} />
-          <span className="portrait-caption">
-            Original placeholder illustration
-          </span>
-        </div>
-        <div className="character-bio">
-          <span className="eyebrow">MEET YOUR LITTLE COMPANION</span>
-          <h1>
-            {plush.name}
-            <Heart size={24} strokeWidth={1.2} />
-          </h1>
-          <span className="pill">
-            <i className="status-dot" />
-            {plush.mood}
-          </span>
-          <p className="personality">{plush.personality}</p>
-          <p>{plush.description}</p>
-          <StreakIndicator days={plush.streak} />
-          <div className="outfit-label">
-            <Shirt size={15} />
-            Wearing {plush.skins.find((s) => s.id === plush.currentSkin)?.name}
-          </div>
-          <div className="button-row">
-            <button className="primary-button" onClick={() => setChat(true)}>
-              <MessageCircle size={17} />
-              Say a little hello
-            </button>
-            <button
-              className="secondary-button"
-              onClick={() => {
-                setActiveId(id);
-                notify(`${plush.name} is waiting in your room.`);
-              }}
-            >
-              <House size={16} />
-              {activeId === id ? "Your room buddy" : "Make room buddy"}
-            </button>
+      <div className="design-book">
+        <div className="design-book-left">
+          <div className="design-polaroid">
+            <i className="design-tape" />
+            <div className="design-photo">
+              <Image
+                src={plush.image}
+                alt={plush.name}
+                fill
+                sizes="(max-width:650px) 60vw, 25vw"
+                priority
+              />
+            </div>
+            <p className="design-hand">
+              {plush.name}
+              <small>20240423</small>
+            </p>
           </div>
         </div>
-      </div>
-      <div className="profile-sections">
-        <section className="paper-section">
-          <div className="section-title">
-            <h2>A little closer, every day</h2>
-            <Heart size={18} />
-          </div>
-          <FriendshipProgress plush={plush} />
-          <div className="milestones">
-            {milestones.map((m) => (
-              <div
-                key={m.level}
-                className={m.level <= plush.friendshipLevel ? "reached" : ""}
-              >
-                <span>
-                  {m.level <= plush.friendshipLevel ? (
-                    <Check size={14} />
-                  ) : (
-                    m.level
-                  )}
-                </span>
-                <strong>{m.name}</strong>
-                <small>Level {m.level}</small>
+        <div className="design-binding" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+        <div className="design-book-right">
+          <article className="design-profile-card">
+            <h1>{plush.name}</h1>
+            <div className="design-dates">
+              <div>
+                Together Since<strong>Apr 23, 2024</strong>
               </div>
-            ))}
-          </div>
-        </section>
-        <section className="paper-section">
-          <h2>The things we talk about</h2>
-          <p className="section-description">
-            Friendship is our bond. These topics shape my personality.
-          </p>
-          <TopicAffinity topics={plush.topicAffinity} />
-        </section>
+              <div>
+                Days Together<strong>2 Years 4 Months</strong>
+              </div>
+            </div>
+            <p className="design-stat-label">Friendship</p>
+            <div className="design-profile-friendship">
+              <div className="design-progress">
+                <span style={{ width: `${plush.friendshipXP}%` }}>
+                  {plush.friendshipXP}%
+                </span>
+              </div>
+              <HeartLevel level={plush.friendshipLevel} />
+            </div>
+            <hr />
+            <p className="design-stat-label">What We Talk About</p>
+            <div className="design-topics">
+              {plush.topicAffinity.map((t) => (
+                <div key={t.name}>
+                  <strong>{t.name}</strong>
+                  <div
+                    className="design-topic-track"
+                    style={{ borderColor: t.color }}
+                  >
+                    <span style={{ width: `${t.value}%`, background: t.color }}>
+                      {t.value}%
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        </div>
       </div>
-      <section className="paper-section wardrobe-section">
-        <div className="section-title">
-          <h2>A wardrobe with a story</h2>
-          <Shirt size={20} />
-        </div>
-        <SkinSelector plush={plush} />
-      </section>
-      <section className="paper-section">
-        <div className="section-title">
-          <h2>Our little memory box</h2>
-          <span className="eyebrow">SAMPLE MOMENTS</span>
-        </div>
-        <MemoryTimeline />
-      </section>
-      {chat && (
-        <ChatPanel
-          plush={plush}
-          onClose={() => setChat(false)}
-          onReaction={() => {}}
-        />
-      )}
-    </>
+    </section>
   );
 }
