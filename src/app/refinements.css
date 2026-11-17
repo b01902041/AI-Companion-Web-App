@@ -141,6 +141,16 @@ button,
   font-size: 16px;
   padding-bottom: 0;
 }
+.design-shelf-image {
+  width: 78%;
+  height: 72%;
+  margin-inline: auto;
+}
+@media (max-width: 650px) {
+  .design-shelf-image {
+    height: 64%;
+  }
+}
 .design-add {
   width: 62px;
   height: 62px;

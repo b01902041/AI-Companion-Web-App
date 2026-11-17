@@ -22,7 +22,7 @@ export function ShelfScene() {
                 src={plush.image}
                 alt={plush.name}
                 fill
-                sizes="(max-width:600px) 35vw, 18vw"
+                sizes="(max-width:650px) 27vw, 14vw"
               />
             </div>
           </Link>
