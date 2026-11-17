@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { HeartLevel } from "./AppShell";
 export function CharacterProfile({ id }: { id: string }) {
-  const { buddies } = useBuddies();
+  const { buddies, setActiveId, activeId } = useBuddies();
   const plush = buddies.find((b) => b.id === id);
   if (!plush)
     return (
@@ -41,6 +41,15 @@ export function CharacterProfile({ id }: { id: string }) {
               <small>20240423</small>
             </p>
           </div>
+          <Link
+            href="/"
+            className="soft-tool profile-home-link"
+            onClick={() => setActiveId(plush.id)}
+          >
+            {activeId === plush.id
+              ? "Back to our room"
+              : `Bring ${plush.name} home`}
+          </Link>
         </div>
         <div className="design-binding" aria-hidden="true">
           {Array.from({ length: 22 }, (_, i) => (
@@ -62,27 +71,46 @@ export function CharacterProfile({ id }: { id: string }) {
             <div className="design-profile-friendship">
               <div className="design-progress">
                 <span style={{ width: `${plush.friendshipXP}%` }}>
-                  {plush.friendshipXP}%
+                  {plush.friendshipXP >= 18 ? `${plush.friendshipXP}%` : ""}
                 </span>
               </div>
               <HeartLevel level={plush.friendshipLevel} />
+              {plush.friendshipXP < 18 && (
+                <span className="profile-low-xp">{plush.friendshipXP}%</span>
+              )}
             </div>
             <hr />
             <p className="design-stat-label">What We Talk About</p>
             <div className="design-topics">
-              {plush.topicAffinity.map((t) => (
-                <div key={t.name}>
-                  <strong>{t.name}</strong>
-                  <div
-                    className="design-topic-track"
-                    style={{ borderColor: t.color }}
-                  >
-                    <span style={{ width: `${t.value}%`, background: t.color }}>
-                      {t.value}%
-                    </span>
+              {plush.topicAffinity
+                .filter((t) => t.name !== "Self-care")
+                .map((t) => (
+                  <div key={t.name}>
+                    <strong>{t.name}</strong>
+                    <div
+                      className={`topic-meter-wrap ${t.value < 18 ? "is-low" : ""}`}
+                    >
+                      <div
+                        role="progressbar"
+                        aria-label={t.name}
+                        aria-valuenow={t.value}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        className="design-topic-track"
+                        style={{ borderColor: t.color }}
+                      >
+                        <span
+                          style={{ width: `${t.value}%`, background: t.color }}
+                        >
+                          {t.value >= 18 ? `${t.value}%` : ""}
+                        </span>
+                      </div>
+                      {t.value < 18 && (
+                        <span className="topic-low-label">{t.value}%</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           </article>
         </div>

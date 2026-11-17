@@ -28,6 +28,7 @@
   "palette": false,
   "usedIcons": [
     "home-bold",
-    "signpost-2-bold"
+    "signpost-2-bold",
+    "heart-linear (white fill, thinner outline)"
   ]
 }

@@ -1,21 +1,19 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, Heart, Trees } from "lucide-react";
+import { ArrowRight, Compass, Trees } from "lucide-react";
 import { friends } from "@/data/friends";
 export function FriendMap() {
   const [selected, setSelected] = useState(friends[0]);
   return (
-    <>
+    <section className="cozy-map-page">
       <div className="page-heading">
         <div>
           <p className="eyebrow">
-            <Compass size={13} /> GOOD COMPANY IS NEVER FAR
+            <Compass size={13} /> OUR LITTLE NEIGHBORHOOD
           </p>
-          <h1>A neighborhood of little joys.</h1>
-          <p>
-            Follow the winding path. There’s a familiar face behind every door.
-          </p>
+          <h1>Good friends, close by.</h1>
+          <p>Pick a little house and pop in to say hello.</p>
         </div>
         <span className="pill">
           <span className="status-dot" />3 little homes to visit
@@ -105,7 +103,7 @@ export function FriendMap() {
         <div className="map-label">
           <Trees size={19} />
           <span>
-            Willow Lane<small>A tiny, make-believe neighborhood</small>
+            Willow Lane<small>A place for good company</small>
           </span>
         </div>
         {friends.map((friend, i) => (
@@ -193,11 +191,6 @@ export function FriendMap() {
           <ArrowRight size={16} />
         </Link>
       </div>
-      <p className="below-note">
-        <Heart size={13} />
-        Friend visits and messages are simulated, just for this little
-        prototype.
-      </p>
-    </>
+    </section>
   );
 }

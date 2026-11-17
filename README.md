@@ -48,23 +48,23 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Five browser scenarios cover random bear poses, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, mock creation, and mobile navigation/overflow.
+The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Six browser scenarios cover random bear poses, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, creation with low progress labels, room/buddy switching across navigation, and mobile navigation/overflow.
 
 ## Explore
 
-- **Home:** Claire’s illustrated room with Chocolate. Click the bear to randomly change its pose. Open **CHAT WITH ME** to talk, then collapse with the header arrow or Escape. Replies and friendship changes are local mock behavior.
-- **Buddy:** eleven illustrated companions on wooden shelves. Click a companion to open its scrapbook profile, with a Polaroid, friendship level, and conversation topics. The plus button opens the existing mock creation flow.
-- **Friend:** illustrated neighborhood with three homes to visit and guestbooks for little notes.
-- **Create:** sample-photo preview and naming flow. New buddies are added to the collection for the current session.
+- **Home:** Claire’s illustrated room with Chocolate. Use **Change buddy** or **Change room** to choose any companion and one of two illustrated rooms. Click the bear to randomly change its pose. Open **CHAT WITH ME** to talk, then collapse with the header arrow or Escape. Replies and friendship changes are local mock behavior.
+- **Buddy:** eleven illustrated companions on wooden shelves. Click a companion to open its scrapbook profile, with a Polaroid, friendship level, and conversation topics. The plus button opens a simple selection and naming screen. Low topic values are shown outside the progress track.
+- **Friend:** a neighborhood with three homes, illustrated room visits, a wave button, and a paper guestbook.
+- **Create:** choose an illustrated plush and give it a name. New buddies are added to the collection for the current session.
 
-Conversations, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. The wardrobe feature has been removed from the interface.
+The active buddy, selected room, conversations, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. The wardrobe feature has been removed from the interface.
 
 ## Design assets and typography
 
-Artwork in `public/art` comes from the supplied local illustrations; `room.webp` uses **image 5.png**. The six MacBook Air references guide the interactive layout and are not embedded as page screenshots. Images are optimized as WebP.
+Artwork in `public/art` comes from the supplied local illustrations; `room.webp` uses **image 5.png**, and `room-sage.webp` uses **image 7.png**. The six MacBook Air references guide the interactive layout and are not embedded as page screenshots. Images are optimized as WebP.
 
 Nunito is bundled locally with its OFL license. The Polaroid caption requests **Figma Hand**, with system handwriting fallbacks (Bradley Hand / Segoe Print). A Figma Hand webfont was not supplied; provide a licensed webfont to reproduce that lettering on every device.
 
-The Home icon (**Solar home-bold**) and Friend icon (**Solar signpost-2-bold**) are by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
+The Home icon (**Solar home-bold**), Friend icon (**Solar signpost-2-bold**), and heart (**Solar heart-linear**, adapted with a white fill and finer outline) are by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
 
-The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and are displayed at the size shown in the supplied design.
+The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and use compact display sizes. Buttons use Nunito Black (900), 0.02em tracking, and subtle text/icon shadows.

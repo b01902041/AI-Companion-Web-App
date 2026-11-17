@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Heart } from "lucide-react";
+
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
   { href: "/shelf", label: "BUDDY", image: "/art/teddy-bear.svg" },
@@ -11,7 +11,7 @@ const navigation = [
 export function HeartLevel({ level }: { level: number }) {
   return (
     <span className="design-heart">
-      <Heart fill="white" strokeWidth={1.7} />
+      <Image src="/art/heart.svg" alt="" width={48} height={48} />
       <strong>{level}</strong>
     </span>
   );
@@ -19,7 +19,7 @@ export function HeartLevel({ level }: { level: number }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const profile = path.startsWith("/shelf/");
-  const scene = path === "/" || path === "/shelf";
+  const scene = path === "/" || path === "/shelf" || /^\/map\/.+/.test(path);
   return (
     <div
       className={`design-app ${scene ? "scene-page" : "content-page"} ${profile ? "profile-page" : ""}`}

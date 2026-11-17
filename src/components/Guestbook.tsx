@@ -14,10 +14,9 @@ export function Guestbook({ friendId }: { friendId: string }) {
     { id: "heart", icon: Heart },
   ];
   return (
-    <section className="guestbook paper-section">
+    <section className="guestbook paper-section cozy-guestbook">
       <div className="section-title">
         <div>
-          <span className="eyebrow">A LITTLE NOTE GOES A LONG WAY</span>
           <h2>The guestbook</h2>
         </div>
         <button
@@ -55,9 +54,7 @@ export function Guestbook({ friendId }: { friendId: string }) {
             });
             setText("");
             setWriting(false);
-            notify(
-              "Your little note is in the guestbook. A pretend delivery, with real warmth.",
-            );
+            notify("Your note is in the guestbook.");
           }}
         >
           <label htmlFor="guest-message">

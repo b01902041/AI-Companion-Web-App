@@ -7,7 +7,9 @@ interface BuddyState {
   activeId: string;
   setActiveId: (id: string) => void;
   updateBuddy: (id: string, patch: Partial<Plush>) => void;
-  addBuddy: (name: string) => string;
+  addBuddy: (name: string, templateId?: string) => string;
+  background: "sunny" | "sage";
+  setBackground: (background: "sunny" | "sage") => void;
   favoriteIds: string[];
   toggleFavorite: (id: string) => void;
   conversations: Record<string, Message[]>;
@@ -20,6 +22,7 @@ const Context = createContext<BuddyState | null>(null);
 export function BuddyProvider({ children }: { children: ReactNode }) {
   const [buddies, setBuddies] = useState(plushies);
   const [activeId, setActiveId] = useState("pooh");
+  const [background, setBackground] = useState<"sunny" | "sage">("sunny");
   const [favoriteIds, setFavorites] = useState(["pooh"]);
   const [conversations, setConversations] = useState<Record<string, Message[]>>(
     {},
@@ -35,18 +38,22 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       4200,
     );
   };
-  const addBuddy = (name: string) => {
+  const addBuddy = (name: string, templateId = "clover") => {
     const id = `buddy-${Date.now()}`;
     setBuddies((b) => [
       ...b,
       {
-        ...plushies[1],
+        ...(plushies.find((p) => p.id === templateId) || plushies[1]),
         id,
         name,
         friendshipLevel: 1,
         friendshipXP: 0,
         streak: 1,
         mood: "Happy to be home",
+        topicAffinity: plushies[0].topicAffinity.map((t) => ({
+          ...t,
+          value: 0,
+        })),
       },
     ]);
     return id;
@@ -56,6 +63,8 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       value={{
         buddies,
         activeId,
+        background,
+        setBackground,
         setActiveId,
         updateBuddy,
         addBuddy,

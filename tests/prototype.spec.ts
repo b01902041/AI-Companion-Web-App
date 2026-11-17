@@ -58,6 +58,10 @@ test("neighborhood, friend visit, and guestbook note", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Emma’s Room" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Wave hello", exact: true }).click();
+  await expect(
+    page.getByText("So lovely to see you!", { exact: false }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Leave a little note" }).click();
   await page.getByRole("textbox").fill("A little sunshine for your cozy room!");
   await page.getByRole("button", { name: "heart sticker" }).click();
@@ -76,16 +80,19 @@ test("mock creation welcomes a named buddy to the collection", async ({
   page,
 }) => {
   await page.goto("/create");
-  await page.getByRole("button", { name: "Try a sample photo" }).click();
-  await expect(
-    page.getByText("No image has been generated.", { exact: false }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Meet your little buddy" }).click();
+  await page.getByRole("button", { name: "Select Butter plush" }).click();
   await page.getByRole("textbox", { name: "My buddy’s name" }).fill("Peanut");
   await page.getByRole("button", { name: "Welcome Peanut home" }).click();
   await expect(
     page.getByRole("heading", { name: "Peanut", exact: true }),
   ).toBeVisible();
+  await expect(page.getByText("Self-care", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".topic-low-label")).toHaveCount(5);
+  const meter = page.getByRole("progressbar", { name: "Work", exact: true });
+  await expect(meter).toHaveAttribute("aria-valuenow", "0");
+  const track = await meter.boundingBox();
+  const label = await page.locator(".topic-low-label").first().boundingBox();
+  expect(label!.x).toBeGreaterThan(track!.x + track!.width);
   await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(12);
   await expect(page.getByRole("link", { name: "Meet Peanut" })).toBeVisible();
@@ -122,5 +129,55 @@ test("mobile layouts fit the viewport and navigation works", async ({
   await page.getByRole("button", { name: "CHAT WITH ME" }).click();
   await expect(
     page.getByRole("textbox", { name: "Your message" }),
+  ).toBeVisible();
+});
+
+test("switching buddies and rooms survives navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Change buddy", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Choose Stella", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Play with Stella" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Change room", exact: true }).click();
+  await page.getByRole("button", { name: "Choose Sage lounge" }).click();
+  await expect(page.getByRole("region", { name: "Stella’s room" })).toHaveClass(
+    /room-sage/,
+  );
+  await page.getByRole("link", { name: "BUDDY", exact: true }).click();
+  await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
+  await page.getByRole("link", { name: "Bring Butter home" }).click();
+  await expect(
+    page.getByRole("button", { name: "Play with Butter" }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Butter’s room" })).toHaveClass(
+    /room-sage/,
+  );
+  await page.getByRole("button", { name: "CHAT WITH ME" }).click();
+  await expect(page.getByText("Hello, my name is Butter")).toBeVisible();
+  await page.getByRole("textbox", { name: "Your message" }).fill("Hello!");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(
+    page.getByText("Come sit with me for a moment.", { exact: false }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "BUDDY", exact: true }).click();
+  await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
+  await expect(page.getByText("Self-care", { exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to our room" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Change room", exact: true }).click();
+  await page.getByRole("button", { name: "Choose Sunlit nook" }).click();
+  await expect(page.getByRole("region", { name: "Butter’s room" })).toHaveClass(
+    /room-sunny/,
+  );
+  await page.getByRole("button", { name: "Change buddy", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Choose Chocolate", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Play with Chocolate" }),
   ).toBeVisible();
 });

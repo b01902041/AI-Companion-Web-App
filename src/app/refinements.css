@@ -1,0 +1,1255 @@
+/* Shared sizes and warm, raised controls. */
+:root {
+  --cozy-orange: #ce842e;
+  --cozy-deep: #a56a12;
+  --cozy-brown: #78430d;
+  --cozy-border: #e4c99f;
+}
+button,
+.primary-button,
+.secondary-button,
+.cozy-button,
+.soft-tool,
+.design-nav-button {
+  font-family: Nunito, Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.design-nav {
+  left: 24px;
+  top: 28px;
+  gap: 20px;
+}
+.design-nav-button {
+  width: 76px;
+  height: 78px;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  font-size: 12px;
+  border-radius: 19px;
+  gap: 3px;
+  box-shadow:
+    0 6px 0 #a56a12,
+    0 9px 5px #7a51232c,
+    inset 0 0 0 2px #ffffff18;
+  text-shadow: 0 2px 0 #8b530b66;
+}
+.design-nav-button img {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 0 #8b530b66);
+}
+.design-nav-button[aria-current="page"] {
+  box-shadow:
+    0 6px 0 #a56a12,
+    0 9px 5px #7a51232c,
+    inset 0 0 0 2px #ffe2aa99;
+}
+.design-chat-launch,
+.cozy-button,
+.content-page .primary-button {
+  background: #ce842e;
+  border: 1px solid #e5ad62;
+  border-radius: 16px;
+  box-shadow:
+    0 5px 0 #a56a12,
+    0 8px 5px #7a512326,
+    inset 0 1px 0 #ffe7bb55;
+  color: #fff;
+  font-size: 16px;
+  min-height: 48px;
+  padding: 12px 22px;
+  text-shadow: 0 2px 0 #92580f70;
+  letter-spacing: 0.02em;
+  font-weight: 900;
+}
+.design-chat-launch svg,
+.cozy-button svg,
+.content-page .primary-button svg {
+  filter: drop-shadow(0 2px 0 #92580f70);
+  flex-shrink: 0;
+}
+.cozy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.cozy-button:hover,
+.design-chat-launch:hover {
+  transform: translateY(-2px);
+}
+.cozy-button:active,
+.design-chat-launch:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #a56a12;
+}
+.design-chat-launch {
+  height: 54px;
+  min-height: 54px;
+  right: 32px;
+  bottom: 38px;
+  padding: 12px 22px;
+}
+.design-chat-launch i {
+  width: 13px;
+  height: 13px;
+  top: -4px;
+  right: -3px;
+}
+.design-friendship {
+  width: 210px;
+  height: 23px;
+  top: 35px;
+  right: 34px;
+}
+.design-progress {
+  border-width: 1px;
+}
+.design-progress > span {
+  font-size: 14px;
+  font-weight: 900;
+}
+.design-friendship > .design-heart {
+  width: 43px;
+  height: 43px;
+  top: -10px;
+  left: -13px;
+}
+.design-heart img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.design-heart strong {
+  font-size: 19px;
+  font-weight: 900;
+  padding-bottom: 1px;
+}
+.design-profile-friendship .design-heart strong {
+  font-size: 17px;
+}
+.design-shelf-buddy > .design-heart {
+  width: 35px;
+  height: 35px;
+}
+.design-shelf-buddy .design-heart strong {
+  font-size: 16px;
+  padding-bottom: 0;
+}
+.design-add {
+  width: 62px;
+  height: 62px;
+  right: 30px;
+  bottom: 25px;
+  box-shadow:
+    0 5px 0 #a56a12,
+    0 8px 4px #7a512326;
+}
+.design-add svg {
+  width: 33px;
+  height: 33px;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 2px 0 #92580f60);
+}
+.design-back {
+  width: 48px;
+  height: 48px;
+  top: 22px;
+  left: 24px;
+  box-shadow: 0 3px 0 #b47722;
+}
+.design-back svg {
+  width: 33px;
+  height: 33px;
+}
+.room-sage {
+  background-image: url("/art/room-sage.webp");
+}
+.room-sage .design-room-bear {
+  left: 42%;
+  top: 30%;
+  width: 23%;
+  height: 45%;
+}
+.room-sage.chat-open .design-room-bear {
+  left: 17%;
+  top: 57%;
+  width: 16%;
+  height: 34%;
+}
+.room-tools {
+  position: absolute;
+  z-index: 5;
+  right: 32px;
+  top: 85px;
+  display: flex;
+  gap: 10px;
+}
+.soft-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d9b988;
+  border-radius: 14px;
+  padding: 10px 15px;
+  min-height: 44px;
+  background: #fff7e8ed;
+  color: #85521a;
+  font-size: 14px;
+  box-shadow: 0 3px 0 #bc92502e;
+  transition: background 0.2s;
+}
+.soft-tool:hover {
+  background: #fffdf7;
+}
+.home-low-xp {
+  position: absolute;
+  left: 38px;
+  top: 0;
+  font-size: 14px;
+  font-weight: 900;
+}
+.design-room .cozy-dialog {
+  width: min(720px, calc(100vw - 36px));
+  max-height: 85dvh;
+  padding: 28px;
+  border: 2px solid #deb57a;
+  background: #fff8e8;
+  border-radius: 28px;
+  box-shadow: 0 12px 70px #633e2140;
+}
+.design-room:has(.cozy-dialog) .dialog-backdrop {
+  position: fixed;
+  background: #573a223d;
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 18px;
+}
+.cozy-dialog .dialog-heading {
+  margin-bottom: 12px;
+  gap: 20px;
+  align-items: center;
+}
+.cozy-dialog .dialog-heading h2 {
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 900;
+}
+.cozy-dialog .dialog-heading button {
+  width: 40px;
+  height: 40px;
+  background: #f2e1c4;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.picker-description {
+  font-size: 16px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+  color: #946b3d;
+}
+.buddy-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.buddy-picker button,
+.room-picker button {
+  border: 2px solid #ead6b5;
+  border-radius: 18px;
+  background: #fffdf7;
+  padding: 12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.buddy-picker button[aria-pressed="true"],
+.room-picker button[aria-pressed="true"] {
+  border-color: #d28a23;
+  background: #fff0cd;
+}
+.buddy-picker button img {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+.buddy-picker strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.buddy-picker button > svg,
+.room-picker button > svg {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  color: #b47c25;
+}
+.room-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.room-picker button {
+  padding: 8px 8px 14px;
+  overflow: hidden;
+}
+.room-picker img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.room-picker strong {
+  font-size: 17px;
+}
+.design-room-bear.reaction-1 {
+  rotate: -3deg;
+}
+.design-room-bear.reaction-2 {
+  rotate: 3deg;
+}
+.design-room-bear.reaction-3 {
+  rotate: -1.5deg;
+}
+.design-room-bear.reaction-4 {
+  rotate: 1.5deg;
+}
+.design-chat .dialog-heading h2 {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  font-size: 18px;
+  text-shadow: 0 2px 0 #92580f50;
+}
+.design-chat .message p {
+  font-weight: 800;
+  font-size: 18px;
+}
+.design-chat .chat-controls input {
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+/* A paper keepsake, with translucent torn washi tape. */
+.design-profile {
+  padding-top: 7vh;
+}
+.design-book {
+  border-radius: 7px;
+  box-shadow: 0 8px 20px #70502b15;
+}
+.design-book-left {
+  position: relative;
+  background: linear-gradient(90deg, #dac5a5, #dbc7a8 95%, #bda17b);
+  padding-bottom: 85px;
+}
+.design-book-right {
+  background: linear-gradient(90deg, #62380e, #794811 4%, #75450f);
+  padding: 5vh 3.7vw;
+}
+.design-polaroid {
+  box-shadow: 2px 5px 12px #69421d20;
+  transform: rotate(-1.3deg);
+}
+.design-tape {
+  width: 31%;
+  height: 11%;
+  left: 35%;
+  top: -5%;
+  background:
+    repeating-linear-gradient(90deg, #b58d5140 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, #fff0c010 0 1px, transparent 1px 3px),
+    linear-gradient(110deg, #d7b87bc9, #bd965ec9);
+  transform: rotate(10deg);
+  clip-path: polygon(
+    2% 0,
+    98% 0,
+    97% 10%,
+    100% 19%,
+    97% 29%,
+    100% 40%,
+    97% 50%,
+    100% 62%,
+    97% 74%,
+    100% 85%,
+    98% 100%,
+    1% 100%,
+    3% 89%,
+    0 78%,
+    3% 65%,
+    0 53%,
+    3% 39%,
+    0 26%,
+    3% 13%
+  );
+  box-shadow: inset 0 2px 0 #fff8db45;
+  z-index: 2;
+}
+.profile-home-link {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.design-profile-card {
+  background: #faf5eb;
+  border: 1px solid #fff8eb;
+  border-radius: 20px;
+  box-shadow: 0 5px 12px #402a1d18;
+  padding: 22px 25px;
+}
+.design-profile-card h1 {
+  font-size: 27px;
+  margin-bottom: 20px;
+}
+.design-dates {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.design-dates strong {
+  font-size: 16px;
+}
+.design-stat-label {
+  font-size: 15px;
+}
+.design-profile-card hr {
+  border-top-width: 2px;
+  margin-top: 27px;
+}
+.design-topics {
+  padding-top: 14px;
+  padding-right: 0;
+  gap: 14px;
+}
+.design-topics strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+.design-topic-track {
+  height: 20px;
+  border-width: 1px;
+}
+.design-topic-track > span {
+  font-size: 13px;
+  font-weight: 900;
+  min-width: 0;
+  padding-right: 6px;
+}
+.design-topic-track > span:empty {
+  padding: 0;
+}
+.topic-meter-wrap {
+  position: relative;
+}
+.topic-low-label {
+  position: absolute;
+  top: 0;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #81552c;
+}
+.profile-low-xp {
+  position: absolute;
+  left: 46px;
+  top: 0;
+  font-size: 14px;
+  font-weight: 900;
+  z-index: 2;
+}
+/* Simple, large type for the collection’s add flow. */
+.content-page:not(.profile-page) .design-main {
+  padding: 32px 36px 36px 132px;
+}
+.cozy-back-link {
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #916638;
+  margin-bottom: 26px;
+  font-weight: 800;
+}
+.cozy-heading h1 {
+  font-size: 36px;
+  line-height: 1.25;
+  margin: 8px 0 12px;
+  letter-spacing: 0;
+}
+.cozy-heading > p {
+  font-size: 17px;
+  color: #956c40;
+}
+.cozy-kicker {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  font-weight: 900;
+  color: #b78443;
+}
+.create-cozy {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.create-cozy-card {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 40px;
+  margin-top: 30px;
+  padding: 36px;
+  background: #fff8e8;
+  border: 2px solid #e8d0aa;
+  border-radius: 30px;
+  box-shadow: 0 7px 0 #e7d1ab45;
+}
+.create-portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 22px;
+  background: radial-gradient(ellipse at center, #f9e8c9, #f5e9d4);
+  border-radius: 22px;
+}
+.create-portrait > img {
+  width: 90%;
+  height: 300px;
+  object-fit: contain;
+}
+.create-portrait .design-hand {
+  font-size: 27px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.create-cozy-card h2 {
+  font-size: 23px;
+  margin-bottom: 16px;
+}
+.create-choices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 26px;
+}
+.create-choices button {
+  padding: 7px 3px;
+  background: #fffdf8;
+  border: 2px solid #ead8b9;
+  border-radius: 13px;
+  position: relative;
+}
+.create-choices button[aria-pressed="true"] {
+  border-color: #cf8e31;
+  background: #ffedc5;
+}
+.create-choices img {
+  width: 100%;
+  height: 65px;
+  object-fit: contain;
+}
+.create-choices svg {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  color: #a26c17;
+}
+.create-cozy-card label {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+.create-cozy-card input {
+  width: 100%;
+  min-height: 52px;
+  border: 1.5px solid #d8b680;
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: #fffdf7;
+  font-size: 17px;
+}
+.create-cozy-card .cozy-button {
+  margin-top: 24px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.create-footnote {
+  font-size: 14px;
+  color: #97774f;
+  line-height: 1.5;
+  margin-top: 18px;
+}
+/* Friends share the same illustrated world and paper controls. */
+.cozy-map-page .page-heading {
+  margin-bottom: 26px;
+}
+.cozy-map-page .page-heading h1 {
+  font-size: 34px;
+  margin: 7px 0 10px;
+}
+.cozy-map-page .page-heading p {
+  font-size: 17px;
+}
+.cozy-map-page .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #a27a47;
+}
+.cozy-map-page .pill {
+  font-size: 14px;
+  padding: 10px 14px;
+  background: #f5e5c5;
+  border-color: #e4c99f;
+  color: #956228;
+}
+.cozy-map-page .neighborhood {
+  border: 2px solid #dfb77f;
+  box-shadow: 0 6px 0 #e4c99f4f;
+  background: #f3e6cb;
+  min-height: 450px;
+  max-height: 620px;
+}
+.cozy-map-page .map-label > span {
+  font:
+    900 23px Nunito,
+    Arial,
+    sans-serif;
+  color: #7e5628;
+}
+.cozy-map-page .map-label small {
+  font:
+    600 14px Nunito,
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.cozy-map-page .friend-house > span {
+  font-size: 14px;
+  font-weight: 900;
+  padding: 8px 12px;
+  background: #fff7e6;
+  border: 1.5px solid #cfa66f;
+  box-shadow: 0 3px 0 #b38b4a33;
+  color: #81501e;
+  white-space: normal;
+  text-align: center;
+}
+.cozy-map-page .friend-house.selected > span {
+  background: #ce842e;
+  color: white;
+  border-color: #b87b2c;
+  text-shadow: 0 2px 0 #92580f60;
+}
+.cozy-map-page .map-compass {
+  font-size: 15px;
+}
+.cozy-map-page .map-compass span {
+  font:
+    800 15px Nunito,
+    Arial,
+    sans-serif;
+}
+.cozy-map-page .visit-preview {
+  background: #fff8e8;
+  border: 2px solid #e6cda6;
+  border-radius: 22px;
+  margin-top: 22px;
+  padding: 22px;
+  gap: 18px;
+}
+.cozy-map-page .visit-preview h2 {
+  font-size: 24px;
+}
+.cozy-map-page .visit-preview p {
+  font-size: 16px;
+}
+.cozy-map-page .visit-preview .eyebrow {
+  font-size: 12px;
+}
+.cozy-map-page .friend-avatar {
+  font-size: 23px;
+  width: 54px;
+  height: 54px;
+}
+.friend-visit {
+  background: #fcf2d3;
+}
+.visit-room-art {
+  position: relative;
+  height: 82dvh;
+  min-height: 560px;
+  background: url("/art/room-sage.webp") center/cover no-repeat;
+  overflow: hidden;
+}
+.visit-room-art.sunny {
+  background-image: url("/art/room.webp");
+}
+.visit-room-header {
+  position: absolute;
+  left: 132px;
+  right: 32px;
+  top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.visit-room-header > div {
+  padding: 12px 22px;
+  border: 1px solid #dabc8d;
+  border-radius: 20px;
+  background: #fff8e8eb;
+  text-align: right;
+  box-shadow: 0 4px 0 #aa7a3b15;
+}
+.visit-room-header span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 900;
+  color: #b17e3d;
+}
+.visit-room-header h1 {
+  font-size: 26px;
+  margin-top: 2px;
+}
+.visit-welcome {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  transform: translateX(-50%);
+  background: #fff8e8f0;
+  border: 1.5px solid #d5af73;
+  border-radius: 22px 22px 22px 3px;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 15px 22px;
+  max-width: 65%;
+  text-align: center;
+}
+.visit-plush {
+  position: absolute;
+  left: 43%;
+  bottom: 15%;
+  width: 24%;
+  height: 43%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 2px #70492c15);
+  transition: rotate 0.3s;
+}
+.visit-plush.waved {
+  rotate: 8deg;
+}
+.visit-actions {
+  position: absolute;
+  bottom: 30px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.visit-guestbook {
+  padding: 36px 36px 36px 132px;
+  scroll-margin-top: 20px;
+  max-width: 1500px;
+  margin: auto;
+}
+.cozy-guestbook {
+  background: #fff8e8;
+  border: 2px solid #e6cda6;
+  border-radius: 25px;
+  padding: 28px;
+  margin: 0;
+}
+.cozy-guestbook h2 {
+  font-size: 28px;
+}
+.cozy-guestbook .section-title {
+  margin-bottom: 26px;
+  align-items: center;
+}
+.cozy-guestbook .secondary-button {
+  font-size: 15px;
+  padding: 12px 16px;
+  color: #956228;
+  background: #f5e4c4;
+  border: 1px solid #d7b887;
+  border-radius: 14px;
+}
+.cozy-guestbook .guestbook-notes article {
+  background: #fff0ce;
+  border-radius: 4px;
+  padding: 25px;
+  box-shadow: 2px 4px 8px #8b602a12;
+  min-height: 160px;
+}
+.cozy-guestbook .guestbook-notes article:nth-child(even) {
+  background: #f1ead5;
+}
+.cozy-guestbook .guestbook-notes p {
+  font:
+    700 19px/1.6 Nunito,
+    Arial,
+    sans-serif;
+  color: #82592c;
+}
+.cozy-guestbook .guestbook-notes article > span {
+  font-size: 14px;
+  color: #9d7547;
+}
+.cozy-guestbook .guestbook-form label {
+  font-size: 17px;
+}
+.cozy-guestbook textarea {
+  font-size: 17px;
+  min-height: 110px;
+  background: #fffdf7;
+  border-color: #dfc398;
+}
+.cozy-guestbook .primary-button {
+  font-size: 15px;
+  background: #ce842e;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 14px;
+}
+.cozy-guestbook .sticker-options button {
+  width: 42px;
+  height: 42px;
+}
+@media (max-width: 900px) and (min-width: 651px) {
+  .design-book-right {
+    padding: 25px 20px;
+  }
+  .design-profile-card {
+    padding: 20px 18px;
+  }
+  .design-dates {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .design-topics {
+    gap: 10px;
+  }
+  .create-cozy-card {
+    gap: 24px;
+    padding: 24px;
+  }
+  .create-choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .visit-room-header {
+    flex-wrap: wrap;
+  }
+  .cozy-map-page .visit-preview {
+    flex-wrap: wrap;
+  }
+  .cozy-map-page .visit-preview .primary-button {
+    margin-left: 0;
+  }
+}
+@media (max-width: 650px) {
+  .design-nav {
+    left: 12px;
+    top: 18px;
+    gap: 16px;
+  }
+  .design-nav-button {
+    width: 58px;
+    height: 62px;
+    font-size: 10px;
+    border-radius: 15px;
+    gap: 1px;
+  }
+  .design-nav-button img {
+    width: 27px;
+    height: 27px;
+  }
+  .design-friendship {
+    width: 150px;
+    right: 18px;
+    top: 30px;
+    height: 21px;
+  }
+  .design-friendship > .design-heart {
+    width: 37px;
+    height: 37px;
+    top: -8px;
+  }
+  .design-heart strong {
+    font-size: 17px;
+  }
+  .room-tools {
+    top: 76px;
+    right: 15px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .room-tools .soft-tool {
+    font-size: 12px;
+    padding: 7px 10px;
+    min-height: 37px;
+    gap: 6px;
+  }
+  .room-tools svg {
+    width: 17px;
+    height: 17px;
+  }
+  .design-chat-launch {
+    height: 48px;
+    min-height: 48px;
+    font-size: 14px;
+    right: 20px;
+    bottom: 28px;
+    padding: 11px 16px;
+  }
+  .room-sage {
+    background-size: auto 100%;
+    background-position: 52% center;
+  }
+  .room-sage .design-room-bear {
+    left: 28%;
+    top: 38%;
+    width: 56%;
+    height: 36%;
+  }
+  .room-sage.chat-open .design-room-bear {
+    left: 1%;
+    top: 70%;
+    width: 29%;
+    height: 25%;
+  }
+  .design-add {
+    width: 52px;
+    height: 52px;
+    right: 20px;
+    bottom: 22px;
+  }
+  .design-add svg {
+    width: 28px;
+    height: 28px;
+  }
+  .design-room .cozy-dialog {
+    padding: 20px;
+    max-height: 85dvh;
+  }
+  .cozy-dialog .dialog-heading h2 {
+    font-size: 22px;
+  }
+  .picker-description {
+    font-size: 15px;
+  }
+  .buddy-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .buddy-picker button {
+    padding: 8px;
+  }
+  .buddy-picker button img {
+    height: 85px;
+  }
+  .buddy-picker strong {
+    font-size: 12px;
+  }
+  .room-picker {
+    grid-template-columns: 1fr;
+  }
+  .room-picker img {
+    height: 145px;
+  }
+  .design-profile {
+    padding: 78px 16px 24px;
+  }
+  .design-profile-card {
+    padding: 23px 20px;
+    min-height: 580px;
+  }
+  .design-book-left {
+    padding: 44px 20px 85px;
+  }
+  .design-book {
+    height: auto;
+  }
+  .design-book-right {
+    padding: 24px 17px;
+  }
+  .design-dates {
+    font-size: 13px;
+  }
+  .design-dates strong {
+    font-size: 14px;
+  }
+  .design-stat-label {
+    font-size: 14px;
+  }
+  .design-topics strong {
+    font-size: 15px;
+  }
+  .design-polaroid {
+    padding: 30px 30px 32px;
+  }
+  .design-profile-card h1 {
+    font-size: 26px;
+  }
+  .design-back {
+    width: 44px;
+    height: 44px;
+    left: 17px;
+    top: 17px;
+  }
+  .design-back svg {
+    width: 30px;
+    height: 30px;
+  }
+  .content-page:not(.profile-page) .design-main {
+    padding: 25px 18px 30px 88px;
+  }
+  .cozy-heading h1 {
+    font-size: 28px;
+  }
+  .cozy-heading > p {
+    font-size: 16px;
+  }
+  .cozy-kicker {
+    font-size: 11px;
+  }
+  .cozy-back-link {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 22px;
+  }
+  .create-cozy-card {
+    grid-template-columns: 1fr;
+    padding: 17px;
+    gap: 26px;
+    margin-top: 24px;
+    border-radius: 22px;
+  }
+  .create-portrait {
+    padding: 18px;
+  }
+  .create-portrait > img {
+    height: 180px;
+  }
+  .create-portrait .design-hand {
+    font-size: 23px;
+    margin-top: 10px;
+  }
+  .create-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .create-cozy-card h2 {
+    font-size: 21px;
+  }
+  .create-cozy-card input {
+    font-size: 16px;
+  }
+  .create-cozy-card .cozy-button {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .create-footnote {
+    font-size: 13px;
+  }
+  .cozy-map-page .page-heading h1 {
+    font-size: 28px;
+  }
+  .cozy-map-page .page-heading p {
+    font-size: 16px;
+  }
+  .cozy-map-page .pill {
+    font-size: 13px;
+  }
+  .cozy-map-page .eyebrow {
+    font-size: 11px;
+  }
+  .cozy-map-page .neighborhood {
+    min-height: 480px;
+  }
+  .cozy-map-page .map-label {
+    left: 12px;
+    top: 15px;
+  }
+  .cozy-map-page .map-label > span {
+    font-size: 20px;
+  }
+  .cozy-map-page .map-label small {
+    font-size: 13px;
+  }
+  .cozy-map-page .friend-house {
+    width: 38%;
+  }
+  .cozy-map-page .house-0 {
+    left: 7%;
+    top: 23%;
+  }
+  .cozy-map-page .house-1 {
+    left: 56%;
+    top: 38%;
+  }
+  .cozy-map-page .house-2 {
+    left: 15%;
+    top: 62%;
+  }
+  .cozy-map-page .friend-house > span {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .cozy-map-page .map-compass {
+    display: none;
+  }
+  .cozy-map-page .visit-preview {
+    padding: 16px;
+    gap: 12px;
+  }
+  .cozy-map-page .visit-preview h2 {
+    font-size: 22px;
+  }
+  .cozy-map-page .visit-preview p {
+    font-size: 15px;
+  }
+  .cozy-map-page .visit-preview .primary-button {
+    font-size: 14px;
+  }
+  .visit-room-art {
+    height: 85dvh;
+    min-height: 620px;
+    background-position: 53% center;
+  }
+  .visit-room-header {
+    left: 88px;
+    right: 15px;
+    top: 22px;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .visit-room-header > .soft-tool {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .visit-room-header > div {
+    padding: 10px 15px;
+  }
+  .visit-room-header h1 {
+    font-size: 22px;
+  }
+  .visit-room-header span {
+    font-size: 11px;
+  }
+  .visit-welcome {
+    left: 58%;
+    top: 36%;
+    max-width: 70%;
+    width: max-content;
+    font-size: 16px;
+    padding: 12px 16px;
+  }
+  .visit-plush {
+    left: 30%;
+    bottom: 20%;
+    width: 50%;
+    height: 34%;
+  }
+  .visit-actions {
+    left: 88px;
+    right: 15px;
+    bottom: 25px;
+    flex-direction: column;
+  }
+  .visit-actions > * {
+    width: 100%;
+    font-size: 14px;
+  }
+  .visit-guestbook {
+    padding: 25px 16px 30px 88px;
+  }
+  .cozy-guestbook {
+    padding: 18px;
+  }
+  .cozy-guestbook h2 {
+    font-size: 25px;
+  }
+  .cozy-guestbook .section-title {
+    align-items: flex-start;
+    gap: 17px;
+  }
+  .cozy-guestbook .secondary-button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .cozy-guestbook .guestbook-notes {
+    grid-template-columns: 1fr;
+  }
+  .cozy-guestbook .guestbook-notes article {
+    padding: 18px;
+  }
+  .cozy-guestbook .guestbook-notes p {
+    font-size: 17px;
+  }
+  .cozy-guestbook .guestbook-form > div {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .cozy-guestbook .guestbook-form label {
+    font-size: 16px;
+  }
+  .cozy-guestbook .primary-button {
+    font-size: 14px;
+  }
+}
+.topic-meter-wrap.is-low {
+  padding-right: 46px;
+}
+.topic-meter-wrap.is-low .topic-low-label {
+  left: auto;
+  right: 4px;
+}
+.design-progress > span:empty {
+  min-width: 0;
+  padding: 0;
+}
+.design-profile-friendship:has(.profile-low-xp) .design-progress {
+  margin-right: 20px;
+}
+.profile-low-xp {
+  left: auto;
+  right: 0;
+}
+.design-room .design-chat {
+  max-width: 770px;
+  left: auto;
+  width: 60%;
+  top: 10%;
+  bottom: 5%;
+  border-radius: 42px;
+}
+@media (max-width: 650px) {
+  .design-room .design-chat {
+    left: 22%;
+    right: 3%;
+    width: auto;
+    top: 14%;
+    bottom: 3%;
+    border-radius: 28px;
+  }
+  .design-chat .message p {
+    font-size: 15px;
+  }
+}

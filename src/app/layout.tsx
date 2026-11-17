@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./refinements.css";
 import { BuddyProvider } from "@/components/BuddyProvider";
 import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {
