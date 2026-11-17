@@ -150,6 +150,14 @@ button,
   .design-shelf-image {
     height: 64%;
   }
+  .design-shelf-buddy::after {
+    display: none;
+  }
+  .design-shelf-buddy:nth-child(odd)::after {
+    display: block;
+    right: calc(-100% - 2px);
+    border-radius: 0;
+  }
 }
 .design-add {
   width: 62px;
