@@ -1,5 +1,13 @@
 "use client";
-import { createContext, useContext, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  ReactNode,
+} from "react";
+import { openingMessages, replyFor } from "@/data/conversations";
 import { plushies } from "@/data/plushies";
 import { Plush, Message, GuestEntry } from "@/data/types";
 interface BuddyState {
@@ -13,6 +21,8 @@ interface BuddyState {
   favoriteIds: string[];
   toggleFavorite: (id: string) => void;
   conversations: Record<string, Message[]>;
+  sendMessage: (id: string, text: string) => void;
+  typingIds: string[];
   saveConversation: (id: string, messages: Message[]) => void;
   notes: Record<string, GuestEntry[]>;
   addNote: (id: string, entry: GuestEntry) => void;
@@ -29,6 +39,60 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
   );
   const [notes, setNotes] = useState<Record<string, GuestEntry[]>>({});
   const [toast, setToast] = useState("");
+  const [typingIds, setTypingIds] = useState<string[]>([]);
+  const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const timers = pending.current;
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  const sendMessage = (id: string, text: string) => {
+    const plush = buddies.find((p) => p.id === id);
+    if (!plush || !text.trim() || pending.current.has(id)) return;
+    const time = new Date().toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    const key = `${Date.now()}-${Math.random()}`;
+    setConversations((c) => ({
+      ...c,
+      [id]: [
+        ...(c[id] || openingMessages(plush)),
+        { id: `user-${key}`, from: "user", text: text.trim(), time },
+      ],
+    }));
+    setTypingIds((ids) => [...ids, id]);
+    const response = replyFor(text);
+    pending.current.set(
+      id,
+      setTimeout(() => {
+        setConversations((c) => ({
+          ...c,
+          [id]: [
+            ...(c[id] || []),
+            { id: `reply-${key}`, from: "buddy", text: response.text, time },
+          ],
+        }));
+        setBuddies((bs) =>
+          bs.map((b) => {
+            if (b.id !== id) return b;
+            const xp = b.friendshipXP + 4;
+            return {
+              ...b,
+              friendshipXP: xp % 100,
+              friendshipLevel: b.friendshipLevel + Math.floor(xp / 100),
+              topicAffinity: b.topicAffinity.map((t) =>
+                t.name === response.topic
+                  ? { ...t, value: Math.min(100, t.value + 2) }
+                  : t,
+              ),
+            };
+          }),
+        );
+        pending.current.delete(id);
+        setTypingIds((ids) => ids.filter((x) => x !== id));
+      }, 1000),
+    );
+  };
   const updateBuddy = (id: string, patch: Partial<Plush>) =>
     setBuddies((b) => b.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const notify = (text: string) => {
@@ -74,6 +138,8 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
             f.includes(id) ? f.filter((x) => x !== id) : [...f, id],
           ),
         conversations,
+        sendMessage,
+        typingIds,
         saveConversation: (id, messages) =>
           setConversations((c) => ({ ...c, [id]: messages })),
         notes,

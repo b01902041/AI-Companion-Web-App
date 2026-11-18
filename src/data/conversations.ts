@@ -1,4 +1,4 @@
-import { Message } from "./types";
+import { Message, Plush } from "./types";
 export const initialMessages: Message[] = [
   {
     id: "hello",
@@ -38,3 +38,29 @@ export function replyFor(text: string) {
     topic: "Daily Life",
   };
 }
+
+export function openingMessages(plush: Plush): Message[] {
+  return [
+    {
+      id: "hello",
+      from: "buddy",
+      text: `Hello, my name is ${plush.name}`,
+      time: "",
+    },
+    {
+      id: "today",
+      from: "buddy",
+      text:
+        plush.id === "penguin"
+          ? "I want to sleep. Will you keep me company?"
+          : "How are you doing today?",
+      time: "",
+    },
+  ];
+}
+export const buddySayings = [
+  "Today is a good day! Take a rest!\nHave you eaten lunch yet?",
+  "You’ve done enough for now.\nCome sit with me for a little while.",
+  "I’m happy you’re here.\nWhat made you smile today?",
+  "A little stretch, a sip of water.\nLet’s take care of you today.",
+];

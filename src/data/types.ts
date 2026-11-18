@@ -24,6 +24,7 @@ export interface Plush {
   streak: number;
   mood: string;
   currentSkin: string;
+  outfitId?: "jersey" | "scarf";
   skins: Skin[];
   topicAffinity: TopicAffinity[];
   color: string;

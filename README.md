@@ -48,16 +48,17 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Six browser scenarios cover random bear poses, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, creation with low progress labels, room/buddy switching across navigation, and mobile navigation/overflow.
+The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Eight browser scenarios cover automatic idle poses and tap-to-speak bubbles, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, creation with low progress labels, room/buddy switching, book tabs and clothing, pending replies across chats, and mobile navigation/overflow.
 
 ## Explore
 
-- **Home:** Claire’s illustrated room with Chocolate. Use **Change buddy** or **Change room** to choose any companion and one of two illustrated rooms. Click the bear to randomly change its pose. Open **CHAT WITH ME** to talk, then collapse with the header arrow or Escape. Replies and friendship changes are local mock behavior.
-- **Buddy:** eleven illustrated companions on wooden shelves. Click a companion to open its scrapbook profile, with a Polaroid, friendship level, and conversation topics. The plus button opens a simple selection and naming screen. Low topic values are shown outside the progress track.
+- **Home:** buddies change poses automatically every 5–9 seconds. Tapping a buddy shows a short speech bubble; **Chat with me** opens the conversation beside the Chats list. Select another avatar to change the room buddy or active conversation. The list collapses with its header arrow. The lower-left tray contains **Switch buddy**, **Dress up**, and **Change room**; while chatting, use **Actions** to reopen it. Escape closes the conversation.
+- **Buddy:** eleven illustrated companions on wooden shelves. Each scrapbook has **Profile**, **Clothes**, and **Memories** tabs. Clothing levels 1–2 have selectable artwork, applied immediately to the book and home character; later slots are placeholders. Tap a selected outfit to remove it. Memories include three local sample previews and three empty slots. Low topic values are shown outside the progress track. The plus button opens the selection and naming screen.
+
 - **Friend:** a neighborhood with three homes, illustrated room visits, a wave button, and a paper guestbook.
 - **Create:** choose an illustrated plush and give it a name. New buddies are added to the collection for the current session.
 
-The active buddy, selected room, conversations, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. The wardrobe feature has been removed from the interface.
+The active buddy, selected room, outfits, conversations, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. Replies continue arriving for their own buddy when another conversation is selected.
 
 ## Design assets and typography
 
@@ -68,3 +69,5 @@ Nunito is bundled locally with its OFL license. The Polaroid caption requests **
 The Home icon (**Solar home-bold**), Friend icon (**Solar signpost-2-bold**), and heart (**Solar heart-linear**, adapted with a white fill and finer outline) are by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
 
 The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and use compact display sizes. Buttons use Nunito Black (900), 0.02em tracking, and subtle text/icon shadows.
+
+The updated scrapbook and room use the supplied reference screenshots as visual targets. Clothing illustrations are local SVG components; memory images are sample previews using the existing artwork.

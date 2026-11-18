@@ -1,37 +1,78 @@
 import { test, expect } from "@playwright/test";
-test("Figma room interactions, collapsible chat, and pose changes", async ({
+test("room poses change automatically, and clicking makes the buddy speak", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/");
+  const bear = page.getByRole("button", {
+    name: "Talk to Chocolate",
+    exact: true,
+  });
+  const initial = await bear.locator("img").getAttribute("src");
+  await bear.click();
+  await expect(page.locator(".buddy-speech")).toBeVisible();
+  await expect(bear.locator("img")).toHaveAttribute("src", initial!);
+  await page.clock.fastForward(9000);
+  await expect(bear.locator("img")).not.toHaveAttribute("src", initial!);
+  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
+  await expect(
+    page.getByRole("region", {
+      name: "Conversation with Chocolate",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Close conversation" })
+    .first()
+    .click();
+  await expect(page.getByRole("textbox", { name: "Your message" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Collapse chats" }).click();
+  await page.getByRole("button", { name: "Show chats" }).click();
+  await expect(
+    page.getByRole("complementary", { name: "Chats" }),
+  ).toBeVisible();
+});
+test("chat switching preserves conversations and finishes pending replies", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  const bear = page.getByRole("button", { name: "Play with Chocolate" });
-  const initial = await bear.locator("img").getAttribute("alt");
-  await bear.click();
-  await expect(bear.locator("img")).not.toHaveAttribute("alt", initial!);
-  await expect(
-    page.getByRole("button", { name: "Dress up", exact: true }),
-  ).toHaveCount(0);
-  await page.getByRole("button", { name: "CHAT WITH ME" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByText("Hello, my name is Chocolate")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Talk to Chocolate", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Your message" })
     .fill("I finished my work presentation!");
   await page.getByRole("button", { name: "Send message" }).click();
+  await page.getByRole("button", { name: "Select Pebble chat" }).click();
+  await expect(page.getByText("Hello, my name is Pebble")).toBeVisible();
+  await expect(page.getByText("I finished my work presentation!")).toHaveCount(
+    0,
+  );
+  await page.getByRole("textbox", { name: "Your message" }).fill("Hi penguin!");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await page.getByRole("button", { name: "Select Chocolate chat" }).click();
   await expect(
     page.getByText("You’ve put so much heart into your work.", {
       exact: false,
     }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close dialog" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "CHAT WITH ME" }).click();
   await expect(
     page.getByText("I finished my work presentation!"),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Select Pebble chat" }).click();
+  await expect(page.getByText("Hi penguin!")).toBeVisible();
+  await expect(
+    page.getByText("Come sit with me for a moment.", { exact: false }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Your message" })).toHaveCount(
+    0,
+  );
   expect(errors).toEqual([]);
 });
 test("Buddy shelf opens the scrapbook profile", async ({ page }) => {
@@ -126,7 +167,8 @@ test("mobile layouts fit the viewport and navigation works", async ({
     ).toBe(true);
   }
   await page.getByRole("link", { name: "HOME", exact: true }).click();
-  await page.getByRole("button", { name: "CHAT WITH ME" }).click();
+  await page.getByRole("button", { name: /^Talk to / }).click();
+  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "Your message" }),
   ).toBeVisible();
@@ -139,7 +181,7 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
     .getByRole("button", { name: "Choose Stella", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Play with Stella" }),
+    page.getByRole("button", { name: "Talk to Stella" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Change room", exact: true }).click();
   await page.getByRole("button", { name: "Choose Sage lounge" }).click();
@@ -150,12 +192,13 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
   await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
   await page.getByRole("link", { name: "Bring Butter home" }).click();
   await expect(
-    page.getByRole("button", { name: "Play with Butter" }),
+    page.getByRole("button", { name: "Talk to Butter" }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Butter’s room" })).toHaveClass(
     /room-sage/,
   );
-  await page.getByRole("button", { name: "CHAT WITH ME" }).click();
+  await page.getByRole("button", { name: /^Talk to / }).click();
+  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
   await expect(page.getByText("Hello, my name is Butter")).toBeVisible();
   await page.getByRole("textbox", { name: "Your message" }).fill("Hello!");
   await page.getByRole("button", { name: "Send message" }).click();
@@ -178,6 +221,40 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
     .getByRole("button", { name: "Choose Chocolate", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Play with Chocolate" }),
+    page.getByRole("button", { name: "Talk to Chocolate" }),
   ).toBeVisible();
+});
+
+test("book tabs, clothing selection, and memory preview", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Dress up", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Clothes", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page
+    .getByRole("button", { name: "Wear Basketball jersey", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Remove Basketball jersey", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Level 3, coming soon" }),
+  ).toBeDisabled();
+  await page.getByRole("tab", { name: "Memories", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open memory Our first hello" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Our first hello");
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+  await expect(page.getByText("What We Talk About")).toBeVisible();
+  await page.getByRole("link", { name: "Back to our room" }).click();
+  await expect(
+    page.locator(".design-room-bear .wearable-jersey"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Dress up", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Remove Basketball jersey", exact: true })
+    .click();
+  await expect(page.locator(".book-buddy-display .wearable")).toHaveCount(0);
 });
