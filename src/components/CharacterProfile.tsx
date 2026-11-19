@@ -81,7 +81,8 @@ export function CharacterProfile({
           </div>
           {tab === "profile" ? (
             <article
-              className="design-profile-card"
+              key={tab}
+              className="design-profile-card book-panel-transition"
               role="tabpanel"
               id="panel-profile"
               tabIndex={0}
@@ -140,7 +141,8 @@ export function CharacterProfile({
             </article>
           ) : (
             <div
-              className="design-profile-card book-collection-card"
+              key={tab}
+              className="design-profile-card book-collection-card book-panel-transition"
               role="tabpanel"
               id={`panel-${tab}`}
               aria-labelledby={`tab-${tab}`}

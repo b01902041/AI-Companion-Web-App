@@ -44,7 +44,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
       )}
-      <main className="design-main">{children}</main>
+      <main key={path} className="design-main page-transition">
+        {children}
+      </main>
     </div>
   );
 }
