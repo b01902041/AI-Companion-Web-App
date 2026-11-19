@@ -1273,22 +1273,8 @@
   right: calc(10vw + 10px);
   bottom: 9vh;
   transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.design-add:hover {
-  background: #e09820;
-  transform: translateY(-5px) scale(1.05);
-  box-shadow:
-    0 7px 0 #a56a12,
-    0 12px 13px #7a512333;
-}
-.design-add:active {
-  transform: translateY(2px) scale(0.98);
-  box-shadow:
-    0 2px 0 #a56a12,
-    0 4px 4px #7a512326;
+    transform 0.18s,
+    box-shadow 0.18s;
 }
 .design-add:focus-visible {
   outline: 3px solid #a46a16;
@@ -1456,5 +1442,63 @@
   }
   .design-add:hover {
     transform: none;
+  }
+}
+/* A soft wall shadow belongs to each continuous shelf, beneath the plush. */
+.design-shelf {
+  background-image: none;
+}
+.shelf-boards {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 34vh;
+  align-items: end;
+  pointer-events: none;
+  z-index: 0;
+}
+.shelf-board {
+  display: none;
+  position: relative;
+  isolation: isolate;
+  height: 4.4vh;
+  margin-bottom: 3.5vh;
+  background: url("/art/shelf.webp") center/100% 100% no-repeat;
+  filter: drop-shadow(0 4px 3px #9e6a3012);
+}
+.shelf-board.desktop-board {
+  display: block;
+}
+.shelf-board:after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 1.4%;
+  right: 1.4%;
+  height: 2.8vh;
+  z-index: -1;
+  background: linear-gradient(#a96e342b, #b47b3d13);
+  clip-path: polygon(0 0, 100% 0, 97% 100%, 3% 100%);
+  border-radius: 0 0 18px 18px;
+  filter: blur(1.5px);
+}
+.design-shelf-buddy {
+  z-index: 1;
+}
+.design-shelf-grid .design-shelf-buddy:after {
+  display: none;
+}
+@media (max-width: 650px) {
+  .shelf-boards {
+    grid-auto-rows: 240px;
+  }
+  .shelf-board {
+    display: block;
+    height: 26px;
+    margin-bottom: 0;
+  }
+  .shelf-board:after {
+    height: 17px;
+    filter: blur(1px);
   }
 }

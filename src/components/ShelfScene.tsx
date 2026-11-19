@@ -12,6 +12,14 @@ export function ShelfScene() {
   return (
     <section className="design-shelf" aria-label="Buddy collection">
       <div className="design-shelf-grid">
+        <div className="shelf-boards" aria-hidden="true">
+          {Array.from({ length: Math.ceil(buddies.length / 2) }, (_, row) => (
+            <span
+              key={row}
+              className={`shelf-board ${row < Math.ceil(buddies.length / 4) ? "desktop-board" : ""}`}
+            />
+          ))}
+        </div>
         {buddies.map((plush) => (
           <Link
             className="design-shelf-buddy"

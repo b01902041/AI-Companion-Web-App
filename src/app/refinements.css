@@ -80,11 +80,13 @@ button,
     box-shadow 0.18s;
 }
 .cozy-button:hover,
-.design-chat-launch:hover {
+.design-chat-launch:hover,
+.design-add:hover {
   transform: translateY(-2px);
 }
 .cozy-button:active,
-.design-chat-launch:active {
+.design-chat-launch:active,
+.design-add:active {
   transform: translateY(3px);
   box-shadow: 0 2px 0 #a56a12;
 }
