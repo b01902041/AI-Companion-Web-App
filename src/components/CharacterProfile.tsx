@@ -110,7 +110,7 @@ export function CharacterProfile({
                     setEditingName(true);
                   }}
                 >
-                  <Pencil size={20} strokeWidth={2} />
+                  <Pencil size={22} strokeWidth={2} />
                 </button>
               </div>
               <div className="design-dates">

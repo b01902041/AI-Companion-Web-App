@@ -1703,16 +1703,23 @@
 .profile-edit-name {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
+  background: transparent;
   color: #ae792f;
   transition: background 0.18s, color 0.18s;
 }
 .profile-edit-name:hover {
-  background: #e9d5b5;
+  background: #ead6b1;
   color: #79430f;
+}
+.profile-edit-name:focus-visible {
+  background: #ead6b1;
+  color: #79430f;
+  outline: 2px solid #ae792f;
+  outline-offset: 3px;
 }
 .rename-buddy-dialog {
   width: 440px;
