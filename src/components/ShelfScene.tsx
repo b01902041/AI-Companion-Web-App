@@ -1,8 +1,11 @@
 "use client";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Plus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
+import { artworkRatios } from "@/data/artwork";
+import { buddyImage } from "@/data/wardrobe";
 import { HeartLevel } from "./AppShell";
 export function ShelfScene() {
   const { buddies } = useBuddies();
@@ -16,14 +19,23 @@ export function ShelfScene() {
             href={`/shelf/${plush.id}`}
             aria-label={`Meet ${plush.name}`}
           >
-            <HeartLevel level={plush.friendshipLevel} />
-            <div className="design-shelf-image">
-              <Image
-                src={plush.image}
-                alt={plush.name}
-                fill
-                sizes="(max-width:650px) 27vw, 14vw"
-              />
+            <div
+              className="design-shelf-image"
+              style={
+                {
+                  "--plush-ratio": artworkRatios[buddyImage(plush)] || 0.7,
+                } as CSSProperties
+              }
+            >
+              <div className="shelf-figure">
+                <HeartLevel level={plush.friendshipLevel} />
+                <Image
+                  src={buddyImage(plush)}
+                  alt={plush.name}
+                  fill
+                  sizes="(max-width:650px) 27vw, 14vw"
+                />
+              </div>
             </div>
           </Link>
         ))}

@@ -120,26 +120,32 @@ test("neighborhood, friend visit, and guestbook note", async ({ page }) => {
     page.getByText("“A little sunshine for your cozy room!”"),
   ).toBeVisible();
 });
-test("mock creation welcomes a named buddy to the collection", async ({
+test("plus opens the photo upload preview and has hover feedback", async ({
   page,
 }) => {
-  await page.goto("/create");
-  await page.getByRole("button", { name: "Select Butter plush" }).click();
-  await page.getByRole("textbox", { name: "My buddy’s name" }).fill("Peanut");
-  await page.getByRole("button", { name: "Welcome Peanut home" }).click();
+  await page.goto("/shelf");
+  const add = page.getByRole("link", { name: "Add a new buddy" });
+  const before = await add.evaluate((el) => getComputedStyle(el).transform);
+  await add.hover();
+  await expect
+    .poll(() => add.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe(before);
+  await add.click();
   await expect(
-    page.getByRole("heading", { name: "Peanut", exact: true }),
+    page.getByRole("heading", {
+      name: "Bring your buddy to life.",
+      exact: true,
+    }),
   ).toBeVisible();
-  await expect(page.getByText("Self-care", { exact: true })).toHaveCount(0);
-  await expect(page.locator(".topic-low-label")).toHaveCount(5);
-  const meter = page.getByRole("progressbar", { name: "Work", exact: true });
-  await expect(meter).toHaveAttribute("aria-valuenow", "0");
-  const track = await meter.boundingBox();
-  const label = await page.locator(".topic-low-label").first().boundingBox();
-  expect(label!.x).toBeGreaterThan(track!.x + track!.width);
-  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
-  await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(12);
-  await expect(page.getByRole("link", { name: "Meet Peanut" })).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Choose a photo", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Photo upload preview" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to your buddies" }).click();
+  await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(11);
 });
 test("mobile layouts fit the viewport and navigation works", async ({
   page,
@@ -259,14 +265,18 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
   await expect(page.getByText("What We Talk About")).toBeVisible();
   await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
   await page.getByRole("link", { name: "HOME", exact: true }).click();
-  await expect(
-    page.locator(".design-room-bear .wearable-jersey"),
-  ).toBeVisible();
+  await expect(page.locator(".design-room-bear img")).toHaveAttribute(
+    "src",
+    /bear-jersey/,
+  );
   await page.getByRole("link", { name: "Dress up", exact: true }).click();
   await page
     .getByRole("button", { name: "Remove Basketball jersey", exact: true })
     .click();
-  await expect(page.locator(".book-buddy-display .wearable")).toHaveCount(0);
+  await expect(page.locator(".book-buddy-display img")).not.toHaveAttribute(
+    "src",
+    /bear-jersey/,
+  );
 });
 
 test("conversation entry points and low friendship values", async ({
@@ -390,4 +400,61 @@ test("shared photos appear only in that buddy’s memories", async ({ page }) =>
   await page.getByRole("tab", { name: "Memories", exact: true }).click();
   await expect(page.locator(".memory-photo-grid button")).toHaveCount(1);
   await expect(page.locator(".future-memory")).toHaveCount(5);
+});
+
+test("only Chocolate can wear the supplied blue jersey", async ({ page }) => {
+  await page.goto("/shelf/pooh?tab=clothes");
+  await expect(
+    page.getByRole("button", { name: "Wear Basketball jersey", exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("button", {
+      name: "Wear Garden shirt, locked",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  await expect(
+    page.locator(".clothes-grid button:not([disabled])"),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("img", { name: "Basketball jersey", exact: true }),
+  ).toHaveAttribute("src", /shirt1/);
+  await expect(
+    page.getByRole("img", { name: "Garden shirt", exact: true }),
+  ).toHaveAttribute("src", /shirt2/);
+  await page
+    .getByRole("button", { name: "Wear Basketball jersey", exact: true })
+    .click();
+  await expect(page.locator(".book-buddy-display img")).toHaveAttribute(
+    "src",
+    /bear-jersey/,
+  );
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+  await expect(page.locator(".design-photo img")).toHaveAttribute(
+    "src",
+    /bear-jersey/,
+  );
+  for (const id of [
+    "clover",
+    "penguin",
+    "cake-bunny",
+    "moss",
+    "lion",
+    "miso",
+    "pistachio",
+    "egg",
+    "croissant",
+    "peach",
+  ]) {
+    await page.goto(`/shelf/${id}?tab=clothes`);
+    await expect(
+      page.locator(".clothes-grid button:not([disabled])"),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("img", { name: "Basketball jersey", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Garden shirt", exact: true }),
+    ).toBeVisible();
+  }
 });

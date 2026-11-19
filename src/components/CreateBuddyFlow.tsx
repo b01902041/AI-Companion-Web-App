@@ -1,83 +1,61 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Plus, Check } from "lucide-react";
-import { plushies } from "@/data/plushies";
+import { ArrowLeft, ImagePlus, Camera, Plus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 export function CreateBuddyFlow() {
-  const [template, setTemplate] = useState("clover"),
-    [name, setName] = useState("");
-  const { addBuddy, notify } = useBuddies();
-  const router = useRouter();
-  const selected = plushies.find((p) => p.id === template)!;
+  const { notify } = useBuddies();
+  const preview = () => notify("Photo upload preview — coming soon.");
   return (
-    <section className="create-cozy">
+    <section className="upload-buddy-page">
       <Link className="cozy-back-link" href="/shelf">
         <ArrowLeft size={20} />
         Back to your buddies
       </Link>
       <header className="cozy-heading">
-        <span className="cozy-kicker">ONE MORE LITTLE FRIEND</span>
-        <h1>Someone new to love.</h1>
-        <p>Pick a plush. Give them a name. Make them at home.</p>
+        <span className="cozy-kicker">A NEW LITTLE HELLO</span>
+        <h1>Bring your buddy to life.</h1>
+        <p>Start with a photo of your favorite plush.</p>
       </header>
-      <div className="create-cozy-card">
-        <div className="create-portrait">
-          <Image
-            src={selected.image}
-            alt={`Your new ${selected.name} plush`}
-            width={260}
-            height={300}
-            priority
-          />
-          <span className="design-hand">
-            {name.trim() || "Hello, little one."}
-          </span>
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!name.trim()) return;
-            const id = addBuddy(name.trim(), template);
-            notify(`${name.trim()} is home!`);
-            router.push(`/shelf/${id}`);
-          }}
-        >
-          <h2>Choose your plush</h2>
-          <div className="create-choices">
-            {plushies.map((p) => (
-              <button
-                type="button"
-                key={p.id}
-                aria-label={`Select ${p.name} plush`}
-                aria-pressed={template === p.id}
-                onClick={() => setTemplate(p.id)}
-              >
-                <Image src={p.image} alt="" width={65} height={70} />
-                {template === p.id && <Check size={16} />}
-              </button>
-            ))}
+      <div className="upload-buddy-card">
+        <div className="upload-buddy-main">
+          <div className="upload-photo-zone">
+            <span className="upload-camera">
+              <ImagePlus size={45} strokeWidth={1.7} />
+            </span>
+            <h2>
+              A little face.
+              <br />A whole lot of personality.
+            </h2>
+            <p>Your plush’s photo goes here.</p>
+            <button className="cozy-button" type="button" onClick={preview}>
+              <Plus size={20} />
+              Choose a photo
+            </button>
+            <span className="upload-formats">JPG · PNG · WEBP</span>
           </div>
-          <label htmlFor="buddy-name">What’s their name?</label>
-          <input
-            id="buddy-name"
-            aria-label="My buddy’s name"
-            placeholder="A name just for them…"
-            maxLength={24}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-          <button className="cozy-button" type="submit" disabled={!name.trim()}>
-            <Plus size={20} />
-            Welcome {name.trim() || "buddy"} home
-          </button>
-          <p className="create-footnote">
-            Choose from the illustrated collection. Saved for this visit.
-          </p>
-        </form>
+          <p className="upload-preview-label">Photo upload preview</p>
+        </div>
+        <aside className="upload-photo-tips">
+          <div className="upload-sample-polaroid">
+            <i className="design-tape" />
+            <Image
+              src="/photos/bear.webp"
+              alt="Example of a plush photograph"
+              width={220}
+              height={245}
+            />
+            <span className="design-hand">Hello, little one.</span>
+          </div>
+          <div className="upload-tip">
+            <Camera size={22} />
+            <p>
+              One plush, a clear photo,
+              <br />
+              and a little room to shine.
+            </p>
+          </div>
+        </aside>
       </div>
     </section>
   );

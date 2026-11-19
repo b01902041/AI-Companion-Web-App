@@ -3,9 +3,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { Check, ImageIcon } from "lucide-react";
 import { Plush } from "@/data/types";
-import { outfits } from "@/data/wardrobe";
+import { outfits, canWearOutfit } from "@/data/wardrobe";
 import { useBuddies } from "./BuddyProvider";
-import { OutfitArt } from "./BuddyArtwork";
 import { Dialog } from "./Dialog";
 export function BookClothes({ plush }: { plush: Plush }) {
   const { updateBuddy } = useBuddies();
@@ -17,11 +16,12 @@ export function BookClothes({ plush }: { plush: Plush }) {
       <div className="clothes-grid">
         {Array.from({ length: 6 }, (_, i) => {
           const outfit = outfits[i];
-          const locked = !outfit || plush.friendshipLevel < outfit.level;
+          const locked = !outfit || !canWearOutfit(plush, outfit.id);
           return (
             <div key={i} className="clothes-slot">
               <button
                 disabled={locked}
+                className={outfit ? "illustrated-outfit" : undefined}
                 aria-label={
                   outfit
                     ? `${plush.outfitId === outfit.id ? "Remove" : "Wear"} ${outfit.name}${locked ? ", locked" : ""}`
@@ -29,18 +29,23 @@ export function BookClothes({ plush }: { plush: Plush }) {
                 }
                 aria-pressed={!!outfit && plush.outfitId === outfit.id}
                 onClick={() => {
-                  if (outfit)
+                  if (outfit && !locked)
                     updateBuddy(plush.id, {
                       outfitId:
                         plush.outfitId === outfit.id ? undefined : outfit.id,
                     });
                 }}
               >
-                {locked ? (
-                  <span className="clothes-question">?</span>
+                {outfit ? (
+                  <Image
+                    src={outfit.image}
+                    alt={outfit.name}
+                    width={96}
+                    height={104}
+                  />
                 ) : (
-                  <OutfitArt id={outfit.id} />
-                )}{" "}
+                  <span className="clothes-question">?</span>
+                )}
                 {!!outfit && plush.outfitId === outfit.id && (
                   <Check className="outfit-check" size={22} />
                 )}
