@@ -1408,12 +1408,6 @@
   color: #b19670;
   margin-top: 22px;
 }
-.upload-preview-label {
-  font-size: 13px;
-  color: #a48862;
-  text-align: center;
-  margin-top: 15px;
-}
 .upload-photo-tips {
   min-width: 0;
   display: flex;
@@ -1824,16 +1818,22 @@
   }
 }
 /* Direct visits and notes pinned inside each friend's room. */
-.cozy-map-page .page-heading p:not(.eyebrow) {
+.cozy-map-page .page-heading p:not(.eyebrow),
+.upload-buddy-page .page-heading p {
   color: #79430f;
   margin-top: 4px;
 }
-.cozy-map-page .page-heading h1 {
+.cozy-map-page .page-heading h1,
+.upload-buddy-page .page-heading h1 {
   margin-bottom: 0;
 }
 .cozy-map-page .page-heading .eyebrow {
   font-size: 13px;
   font-weight: 900;
+  color: #b78443;
+}
+.upload-buddy-page .upload-buddy-card {
+  margin-top: 0;
 }
 .cozy-map-page .friend-house:hover > span {
   background: #f6e2bd;

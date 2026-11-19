@@ -609,14 +609,17 @@ button,
   margin-top: 18px;
 }
 /* Friends share the same illustrated world and paper controls. */
-.cozy-map-page .page-heading {
+.cozy-map-page .page-heading,
+.upload-buddy-page .page-heading {
   margin-bottom: 26px;
 }
-.cozy-map-page .page-heading h1 {
+.cozy-map-page .page-heading h1,
+.upload-buddy-page .page-heading h1 {
   font-size: 34px;
   margin: 7px 0 10px;
 }
-.cozy-map-page .page-heading p {
+.cozy-map-page .page-heading p,
+.upload-buddy-page .page-heading p {
   font-size: 17px;
 }
 .cozy-map-page .eyebrow {
@@ -1081,10 +1084,12 @@ button,
   .create-footnote {
     font-size: 13px;
   }
-  .cozy-map-page .page-heading h1 {
+  .cozy-map-page .page-heading h1,
+  .upload-buddy-page .page-heading h1 {
     font-size: 28px;
   }
-  .cozy-map-page .page-heading p {
+  .cozy-map-page .page-heading p,
+  .upload-buddy-page .page-heading p {
     font-size: 16px;
   }
   .cozy-map-page .pill {

@@ -195,7 +195,7 @@ test("plus opens the photo upload preview and has hover feedback", async ({
     .getByRole("button", { name: "Choose a photo", exact: true })
     .click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Photo upload preview" }),
+    page.getByRole("status").filter({ hasText: "Photo upload is coming soon." }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Back to your buddies" }).click();
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(11);

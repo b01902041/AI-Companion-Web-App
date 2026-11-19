@@ -5,7 +5,7 @@ import { ChevronLeft, ImagePlus, Plus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 export function CreateBuddyFlow() {
   const { notify } = useBuddies();
-  const preview = () => notify("Photo upload preview — coming soon.");
+  const preview = () => notify("Photo upload is coming soon.");
   return (
     <section className="upload-buddy-page">
       <Link
@@ -15,10 +15,11 @@ export function CreateBuddyFlow() {
       >
         <ChevronLeft size={52} strokeWidth={3} />
       </Link>
-      <header className="cozy-heading">
-        <span className="cozy-kicker">A NEW LITTLE HELLO</span>
-        <h1>Bring your buddy to life.</h1>
-        <p>Start with a photo of your favorite plush.</p>
+      <header className="page-heading">
+        <div>
+          <h1>Bring your buddy to life.</h1>
+          <p>Start with a photo of your favorite plush.</p>
+        </div>
       </header>
       <div className="upload-buddy-card">
         <div className="upload-buddy-main">
@@ -37,7 +38,6 @@ export function CreateBuddyFlow() {
             </button>
             <span className="upload-formats">JPG · PNG · WEBP</span>
           </div>
-          <p className="upload-preview-label">Photo upload preview</p>
         </div>
         <aside className="upload-photo-tips">
           <div className="upload-sample-polaroid">
