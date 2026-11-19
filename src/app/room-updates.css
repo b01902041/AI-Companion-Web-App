@@ -1818,6 +1818,9 @@
   }
 }
 /* Direct visits and notes pinned inside each friend's room. */
+.cozy-map-page .page-heading p:not(.eyebrow) {
+  color: #79430f;
+}
 .cozy-map-page .page-heading .eyebrow {
   font-size: 13px;
   font-weight: 900;
