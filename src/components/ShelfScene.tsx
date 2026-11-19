@@ -28,6 +28,10 @@ export function ShelfScene() {
             href={`/shelf/${plush.id}`}
             aria-label={`Meet ${plush.name}`}
           >
+            <div className="shelf-buddy-label">
+              <HeartLevel level={plush.friendshipLevel} />
+              <span>{plush.name}</span>
+            </div>
             <div
               className="design-shelf-image"
               style={
@@ -37,7 +41,6 @@ export function ShelfScene() {
               }
             >
               <div className="shelf-figure">
-                <HeartLevel level={plush.friendshipLevel} />
                 <Image
                   src={buddyImage(plush)}
                   alt={plush.name}

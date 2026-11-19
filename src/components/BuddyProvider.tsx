@@ -110,6 +110,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       text: "",
       image,
       imageName: file.name,
+      sentAt: new Date().toISOString(),
       time: new Date().toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",

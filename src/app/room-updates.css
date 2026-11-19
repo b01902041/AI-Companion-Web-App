@@ -597,10 +597,6 @@
   max-height: 55dvh;
   object-fit: contain;
 }
-.memory-preview p {
-  font-size: 16px;
-  margin-top: 15px;
-}
 @media (min-width: 651px) and (max-width: 1000px) {
   .chats-workspace {
     width: 175px;
@@ -1224,7 +1220,7 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
-/* A shorter shelf with badges anchored to each visible plush. */
+/* Keep names and hearts on the same line across each shelf row. */
 .design-shelf {
   padding-right: 10vw;
   background-size: 72.9vw 4.4vh;
@@ -1240,15 +1236,26 @@
   width: min(100cqw, calc(100cqh * var(--plush-ratio)));
   height: min(100cqh, calc(100cqw / var(--plush-ratio)));
 }
-.shelf-figure > .design-heart {
+.shelf-buddy-label {
   position: absolute;
   z-index: 2;
-  top: -8px;
-  left: -24px;
+  top: 12px;
+  left: 11%;
+  width: 78%;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: #79430f;
+  font-size: clamp(14px, 1.35vw, 20px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.shelf-buddy-label > .design-heart {
   width: 32px;
   height: 32px;
 }
-.shelf-figure .design-heart strong {
+.shelf-buddy-label .design-heart strong {
   font-size: 16px;
   padding: 0;
 }
@@ -1256,14 +1263,33 @@
   .design-shelf {
     padding-right: 26px;
   }
-  .shelf-figure > .design-heart {
+  .shelf-buddy-label {
+    top: 12px;
+    left: 4%;
+    width: 92%;
+    grid-template-columns: 29px minmax(0, 1fr);
+    gap: 5px;
+    font-size: 14px;
+  }
+  .shelf-buddy-label > .design-heart {
     width: 29px;
     height: 29px;
-    left: -21px;
-    top: -6px;
   }
-  .shelf-figure .design-heart strong {
+  .shelf-buddy-label .design-heart strong {
     font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .shelf-buddy-label {
+    left: 0;
+    width: 100%;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 4px;
+    font-size: 13px;
+  }
+  .shelf-buddy-label > .design-heart {
+    width: 24px;
+    height: 24px;
   }
 }
 .design-add {

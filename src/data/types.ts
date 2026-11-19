@@ -35,6 +35,7 @@ export interface Message {
   text: string;
   image?: string;
   imageName?: string;
+  sentAt?: string;
   from: "buddy" | "user";
   time: string;
 }

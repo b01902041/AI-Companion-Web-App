@@ -268,7 +268,8 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
   await page
     .getByRole("button", { name: "Open memory Original plush" })
     .click();
-  await expect(page.getByRole("dialog")).toContainText("Original plush");
+  await expect(page.getByRole("dialog")).toHaveAccessibleName("Apr 23, 2024");
+  await expect(page.getByRole("dialog").locator("p")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await expect(page.getByText("What We Talk About")).toBeVisible();
@@ -374,9 +375,13 @@ test("shared photos appear only in that buddy’s memories", async ({ page }) =>
     name: "Send a photo",
     exact: true,
   });
-  const iconBox = await attach.boundingBox(),
-    inputBox = await input.boundingBox();
-  expect(iconBox!.x + iconBox!.width).toBeLessThanOrEqual(inputBox!.x);
+  await expect
+    .poll(async () => {
+      const iconBox = await attach.boundingBox();
+      const inputBox = await input.boundingBox();
+      return iconBox!.x + iconBox!.width <= inputBox!.x;
+    })
+    .toBe(true);
   const chooser = page.waitForEvent("filechooser");
   await attach.click();
   await (await chooser).setFiles("public/photos/peach.webp");
@@ -411,6 +416,15 @@ test("shared photos appear only in that buddy’s memories", async ({ page }) =>
       .getByRole("dialog")
       .getByRole("img", { name: "peach.webp", exact: true }),
   ).toBeVisible();
+  const sharedDate = await page.evaluate(() =>
+    new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+  );
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(sharedDate);
+  await expect(page.getByRole("dialog").locator("p")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
   await page.getByRole("link", { name: "Meet Peaches", exact: true }).click();

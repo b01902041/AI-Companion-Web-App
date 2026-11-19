@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Check, ImageIcon } from "lucide-react";
 import { Plush } from "@/data/types";
@@ -62,10 +63,24 @@ export function BookMemories({ plush }: { plush: Plush }) {
   const [selected, setSelected] = useState<number | null>(null);
   const { conversations } = useBuddies();
   const moments = [
-    { name: "Original plush", src: plush.originalPhoto || plush.image },
+    {
+      name: "Original plush",
+      src: plush.originalPhoto || plush.image,
+      date: "Apr 23, 2024",
+    },
     ...(conversations[plush.id] || [])
       .filter((m) => m.image)
-      .map((m) => ({ name: m.imageName || "Shared photo", src: m.image! })),
+      .map((m) => ({
+        name: m.imageName || "Shared photo",
+        src: m.image!,
+        date: m.sentAt
+          ? new Date(m.sentAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "Date unavailable",
+      })),
   ];
   return (
     <>
@@ -102,9 +117,9 @@ export function BookMemories({ plush }: { plush: Plush }) {
           })}
         </div>
       </div>
-      {selected !== null && (
+      {selected !== null && createPortal(
         <Dialog
-          title={moments[selected].name}
+          title={moments[selected].date}
           onClose={() => setSelected(null)}
           className="memory-preview"
         >
@@ -115,12 +130,8 @@ export function BookMemories({ plush }: { plush: Plush }) {
             height={420}
             unoptimized={moments[selected].src.startsWith("blob:")}
           />
-          <p>
-            {selected === 0
-              ? "The plush that started it all."
-              : `Shared in your conversation with ${plush.name}.`}
-          </p>
-        </Dialog>
+        </Dialog>,
+        document.body,
       )}
     </>
   );
