@@ -1,16 +1,19 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ImagePlus, Camera, Plus } from "lucide-react";
+import { ChevronLeft, ImagePlus, Plus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 export function CreateBuddyFlow() {
   const { notify } = useBuddies();
   const preview = () => notify("Photo upload preview — coming soon.");
   return (
     <section className="upload-buddy-page">
-      <Link className="cozy-back-link" href="/shelf">
-        <ArrowLeft size={20} />
-        Back to your buddies
+      <Link
+        className="design-back upload-back"
+        href="/shelf"
+        aria-label="Back to your buddies"
+      >
+        <ChevronLeft size={52} strokeWidth={3} />
       </Link>
       <header className="cozy-heading">
         <span className="cozy-kicker">A NEW LITTLE HELLO</span>
@@ -46,10 +49,6 @@ export function CreateBuddyFlow() {
               height={245}
             />
             <span className="design-hand">Hello, little one.</span>
-          </div>
-          <div className="upload-tip">
-            <Camera size={22} />
-            <p>Use a well-lit photo with a simple background.</p>
           </div>
         </aside>
       </div>

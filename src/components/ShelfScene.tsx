@@ -56,7 +56,9 @@ export function ShelfScene() {
           className="shelf-add-slot"
           aria-label="Add a new buddy"
         >
-          <Plus size={96} strokeWidth={3} />
+          <span className="shelf-add-card">
+            <Plus size={96} strokeWidth={3} />
+          </span>
         </Link>
       </div>
     </section>

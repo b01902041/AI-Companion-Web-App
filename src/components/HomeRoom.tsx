@@ -204,7 +204,11 @@ export function HomeRoom() {
               aria-expanded={chat}
               onClick={() => (chat ? setChat(false) : openChat())}
             >
-              {chat ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}
+              {chat ? (
+                <ChevronRight size={22} strokeWidth={3.5} />
+              ) : (
+                <ChevronLeft size={22} strokeWidth={3.5} />
+              )}
             </button>
           </header>
           <div className="chat-list-items">

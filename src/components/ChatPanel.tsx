@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Send, ImagePlus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { FriendshipMeter } from "./FriendshipMeter";
@@ -40,9 +41,13 @@ export function ChatPanel({
     >
       <header className="conversation-heading">
         <div className="conversation-identity">
-          <span className="chat-avatar">
+          <Link
+            className="chat-avatar conversation-profile-link"
+            href={`/shelf/${plush.id}?from=home`}
+            aria-label={`View ${plush.name}'s profile`}
+          >
             <Image src={plush.image} alt="" width={42} height={42} />
-          </span>
+          </Link>
           <h2>{plush.name}</h2>
         </div>
         <FriendshipMeter plush={plush} className="conversation-friendship" />

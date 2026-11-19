@@ -24,8 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div
       className={`design-app ${scene ? "scene-page" : "content-page"} ${profile ? "profile-page" : ""}`}
     >
-      {!profile && (
-        <nav className="design-nav" aria-label="Main navigation">
+      <nav className="design-nav" aria-label="Main navigation">
           {navigation.map(({ href, label, image }) => (
             <Link
               key={href}
@@ -42,8 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span>{label}</span>
             </Link>
           ))}
-        </nav>
-      )}
+      </nav>
       <main key={path} className="design-main page-transition">
         {children}
       </main>

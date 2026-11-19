@@ -120,6 +120,43 @@ test("neighborhood, friend visit, and guestbook note", async ({ page }) => {
     page.getByText("“A little sunshine for your cozy room!”"),
   ).toBeVisible();
 });
+test("renaming a buddy updates the book, shelf, and chat", async ({ page }) => {
+  await page.goto("/shelf/pooh");
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  const edit = page.getByRole("button", { name: "Edit buddy name", exact: true });
+  await edit.click();
+  const name = page.getByRole("textbox", { name: "Buddy name", exact: true });
+  await expect(name).toBeFocused();
+  await name.fill("   ");
+  await expect(page.getByRole("button", { name: "Save name", exact: true })).toBeDisabled();
+  await name.fill("Unsaved name");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Chocolate", exact: true })).toBeVisible();
+  await edit.click();
+  await expect(name).toHaveValue("Chocolate");
+  await name.fill("  Coco  ");
+  await name.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Coco", exact: true })).toBeVisible();
+  await expect(page.locator(".design-hand")).toContainText("Coco");
+  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
+  await expect(page.getByRole("link", { name: "Meet Coco", exact: true })).toContainText("Coco");
+  await page.getByRole("link", { name: "HOME", exact: true }).click();
+  await page.getByRole("button", { name: "Select Coco chat", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Conversation with Coco", exact: true })).toBeVisible();
+  const avatar = page.getByRole("link", { name: "View Coco's profile", exact: true });
+  await avatar.hover();
+  await expect(avatar).toHaveCSS("background-color", "rgb(255, 229, 181)");
+  await avatar.click();
+  await expect(page.getByRole("heading", { name: "Coco", exact: true })).toBeVisible();
+  const back = page.getByRole("link", { name: "Back to room", exact: true });
+  const backColor = await back.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await back.hover();
+  await expect(back).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -3)");
+  await expect(back).toHaveCSS("background-color", backColor);
+  await back.click();
+  await expect(page.getByRole("button", { name: "Talk to Coco", exact: true })).toBeVisible();
+});
 test("plus opens the photo upload preview and has hover feedback", async ({
   page,
 }) => {
@@ -321,6 +358,7 @@ test("conversation entry points and low friendship values", async ({
       exact: true,
     }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "View Peaches's profile", exact: true })).toHaveAttribute("href", "/shelf/peach?from=home");
   await page.setViewportSize({ width: 390, height: 844 });
   const low = page.locator(".conversation-friendship .meter-outside-value");
   await expect(low).toHaveText("35%");

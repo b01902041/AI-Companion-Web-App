@@ -1,11 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Pencil } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { BuddyArtwork } from "./BuddyArtwork";
 import { BookClothes, BookMemories } from "./BookCollections";
 import { FriendshipMeter } from "./FriendshipMeter";
+import { Dialog } from "./Dialog";
 export function CharacterProfile({
   id,
   initialTab = "profile",
@@ -20,7 +22,16 @@ export function CharacterProfile({
       ? initialTab
       : "profile",
   );
-  const { buddies } = useBuddies();
+  const { buddies, updateBuddy } = useBuddies();
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (editingName) {
+      nameInput.current?.focus();
+      nameInput.current?.select();
+    }
+  }, [editingName]);
   const plush = buddies.find((b) => b.id === id);
   if (!plush)
     return (
@@ -88,7 +99,20 @@ export function CharacterProfile({
               tabIndex={0}
               aria-labelledby="tab-profile"
             >
-              <h1>{plush.name}</h1>
+              <div className="profile-name-row">
+                <h1>{plush.name}</h1>
+                <button
+                  className="profile-edit-name"
+                  type="button"
+                  aria-label="Edit buddy name"
+                  onClick={() => {
+                    setNameDraft(plush.name);
+                    setEditingName(true);
+                  }}
+                >
+                  <Pencil size={20} strokeWidth={2} />
+                </button>
+              </div>
               <div className="design-dates">
                 <div>
                   Together Since<strong>Apr 23, 2024</strong>
@@ -156,6 +180,44 @@ export function CharacterProfile({
           )}
         </div>
       </div>
+      {editingName && createPortal(
+        <Dialog
+          title="Edit buddy name"
+          className="rename-buddy-dialog"
+          onClose={() => setEditingName(false)}
+        >
+          <form
+            className="rename-buddy-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = nameDraft.trim();
+              if (!name) return;
+              updateBuddy(plush.id, { name });
+              setEditingName(false);
+            }}
+          >
+            <label htmlFor="buddy-name">Buddy name</label>
+            <input
+              ref={nameInput}
+              id="buddy-name"
+              value={nameDraft}
+              onChange={(event) => setNameDraft(event.target.value)}
+              maxLength={24}
+              required
+              autoComplete="off"
+            />
+            <div className="rename-buddy-actions">
+              <button type="button" onClick={() => setEditingName(false)}>
+                Cancel
+              </button>
+              <button className="cozy-button" type="submit" disabled={!nameDraft.trim()}>
+                Save name
+              </button>
+            </div>
+          </form>
+        </Dialog>,
+        document.body,
+      )}
     </section>
   );
 }
