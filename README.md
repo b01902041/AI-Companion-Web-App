@@ -23,6 +23,20 @@ npm run open
 
 雲端與本機是兩個不同環境。雲端修改推送到 GitHub 後，本機要重新執行啟動器才會同步；開著網頁不會自動下載新的 GitHub 提交。只想執行目前本機版本、不從 GitHub 同步，可使用下方的 `npm run dev`。
 
+## Published prototype
+
+Production: https://ai-companion-web-app-lake.vercel.app
+
+Hosted on Vercel as `ai-companion-web-app`, using the Next.js preset in `vercel.json`. The source remains in the original `b01902041/AI-Companion-Web-App` GitHub repository. The initial release was deployed with the Vercel CLI; the Vercel GitHub repository connection has not succeeded, so pushing to GitHub does not automatically publish changes yet.
+
+To publish from an authenticated, linked checkout:
+
+```sh
+npx vercel deploy --prod
+```
+
+Local Vercel project metadata and downloaded environment files stay ignored by Git.
+
 ## Run locally
 
 Requires Node.js 20.9+ (developed with Node 24) and npm.
