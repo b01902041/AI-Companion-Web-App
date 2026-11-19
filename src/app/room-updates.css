@@ -2019,14 +2019,3 @@
     font-size: 14px;
   }
 }
-.design-nav-button > svg {
-  width: 32px;
-  height: 32px;
-  filter: drop-shadow(0 2px 0 #8b530b66);
-}
-@media (max-width: 650px) {
-  .design-nav-button > svg {
-    width: 27px;
-    height: 27px;
-  }
-}

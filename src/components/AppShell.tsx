@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { UserRound } from "lucide-react";
 
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
@@ -47,7 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           aria-label="ME"
         >
-          <UserRound size={32} strokeWidth={2.8} aria-hidden="true" />
+          <Image src="/art/user-bold.svg" alt="" width={42} height={42} />
           <span>ME</span>
         </button>
       </nav>
