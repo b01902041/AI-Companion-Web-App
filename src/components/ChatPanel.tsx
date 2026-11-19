@@ -9,9 +9,11 @@ import { Plush } from "@/data/types";
 export function ChatPanel({
   plush,
   onClose,
+  width,
 }: {
   plush: Plush;
   onClose: () => void;
+  width?: number;
 }) {
   const { conversations, sendMessage, sendPhoto, typingIds } = useBuddies();
   const messages = conversations[plush.id] || openingMessages(plush);
@@ -33,6 +35,7 @@ export function ChatPanel({
   return (
     <section
       className="room-conversation conversation-switch-transition"
+      style={{ width }}
       aria-label={`Conversation with ${plush.name}`}
     >
       <header className="conversation-heading">

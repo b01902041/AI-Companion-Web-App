@@ -148,10 +148,7 @@
     background 0.2s,
     transform 0.2s;
 }
-.room-action-tray img {
-  filter: brightness(0) saturate(100%) invert(52%) sepia(98%) saturate(765%)
-    hue-rotate(357deg) brightness(91%) contrast(90%);
-}
+
 .room-action-tray strong {
   font-size: 10px;
   font-weight: 900;
@@ -1580,5 +1577,25 @@
   .buddy-switch-transition,
   .conversation-switch-transition {
     animation: none;
+  }
+}
+.conversation-reveal {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.conversation-reveal > .room-conversation {
+  flex: none;
+}
+.room-action-tray .action-photo-icon {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 650px) {
+  .room-action-tray .action-photo-icon {
+    width: 32px;
+    height: 32px;
   }
 }

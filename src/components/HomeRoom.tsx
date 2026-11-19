@@ -1,22 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ImageIcon,
-  Check,
-  Shirt,
-  LayoutGrid,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Check, LayoutGrid, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { ChatPanel } from "./ChatPanel";
 import { Dialog } from "./Dialog";
 import { BuddyArtwork } from "./BuddyArtwork";
 import { buddySayings } from "@/data/conversations";
 const poses = ["bear", "sleepy", "happy", "curious", "surprised"];
+function subscribeViewport(update: () => void) {
+  window.addEventListener("resize", update);
+  return () => window.removeEventListener("resize", update);
+}
+const getViewport = () => window.innerWidth;
+const getServerViewport = () => 1280;
 export function HomeRoom() {
+  const reducedMotion = useReducedMotion();
+  const viewportWidth = useSyncExternalStore(
+    subscribeViewport,
+    getViewport,
+    getServerViewport,
+  );
   const {
     buddies,
     activeId,
@@ -31,6 +37,22 @@ export function HomeRoom() {
     [actionsOpen, setActionsOpen] = useState(false);
   const [saying, setSaying] = useState<number | null>(null);
   const [picker, setPicker] = useState<"buddy" | "room" | null>(null);
+  const mobile = viewportWidth <= 650;
+  const collapsedWidth = mobile ? 112 : viewportWidth <= 1000 ? 175 : 210;
+  const expandedWidth = mobile
+    ? viewportWidth - 93
+    : viewportWidth * (viewportWidth <= 1000 ? 0.62 : 0.59);
+  const expandedSidebarWidth = mobile ? 57 : collapsedWidth - 4;
+  const sidebarWidth = chat ? expandedSidebarWidth : collapsedWidth - 4;
+  const conversationWidth = Math.max(
+    0,
+    expandedWidth - expandedSidebarWidth - 4,
+  );
+  const panelTransition = {
+    duration: reducedMotion ? 0 : 0.28,
+    ease: [0.22, 0.61, 0.36, 1] as const,
+  };
+
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const schedule = () => {
@@ -111,7 +133,12 @@ export function HomeRoom() {
         <div className="room-action-tray" aria-label="Room actions">
           <button aria-label="Change buddy" onClick={() => setPicker("buddy")}>
             <span>
-              <Image src="/art/teddy-bear.svg" alt="" width={25} height={25} />
+              <Image
+                src="/art/switch-buddy.svg"
+                alt=""
+                width={26}
+                height={26}
+              />
             </span>
             <strong>
               SWITCH
@@ -124,13 +151,19 @@ export function HomeRoom() {
             aria-label="Dress up"
           >
             <span>
-              <Shirt size={26} fill="currentColor" />
+              <Image src="/art/dress-up.svg" alt="" width={26} height={26} />
             </span>
             <strong>DRESS UP</strong>
           </Link>
           <button aria-label="Change room" onClick={() => setPicker("room")}>
             <span>
-              <ImageIcon size={26} />
+              <Image
+                className="action-photo-icon"
+                src="/art/change-room.svg"
+                alt=""
+                width={36}
+                height={36}
+              />
             </span>
             <strong>
               CHANGE
@@ -150,8 +183,20 @@ export function HomeRoom() {
           <strong>ACTIONS</strong>
         </button>
       )}
-      <div className={`chats-workspace ${chat ? "expanded" : ""}`}>
-        <aside className="room-chat-list" aria-label="Chats">
+      <motion.div
+        className={`chats-workspace ${chat ? "expanded" : ""}`}
+        initial={false}
+        animate={{ width: chat ? expandedWidth : collapsedWidth }}
+        transition={panelTransition}
+      >
+        <motion.aside
+          className="room-chat-list"
+          aria-label="Chats"
+          style={{ flex: "0 0 auto" }}
+          initial={false}
+          animate={{ width: sidebarWidth }}
+          transition={panelTransition}
+        >
           <header>
             <h2>Chats</h2>
             <button
@@ -188,15 +233,27 @@ export function HomeRoom() {
               </button>
             ))}
           </div>
-        </aside>
-        {chat && (
-          <ChatPanel
-            key={plush.id}
-            plush={plush}
-            onClose={() => setChat(false)}
-          />
-        )}
-      </div>
+        </motion.aside>
+        <AnimatePresence initial={false}>
+          {chat && (
+            <motion.div
+              key="conversation-pane"
+              className="conversation-reveal"
+              initial={{ width: 0 }}
+              animate={{ width: conversationWidth }}
+              exit={{ width: 0 }}
+              transition={panelTransition}
+            >
+              <ChatPanel
+                key={plush.id}
+                plush={plush}
+                width={conversationWidth}
+                onClose={() => setChat(false)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
       {picker && (
         <Dialog
           title={

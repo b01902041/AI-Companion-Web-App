@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 test("room poses change automatically, and clicking makes the buddy speak", async ({
   page,
 }) => {
-  await page.clock.install();
   await page.goto("/");
   const bear = page.getByRole("button", {
     name: "Talk to Chocolate",
@@ -12,8 +11,9 @@ test("room poses change automatically, and clicking makes the buddy speak", asyn
   await bear.click();
   await expect(page.locator(".buddy-speech")).toBeVisible();
   await expect(bear.locator("img")).toHaveAttribute("src", initial!);
-  await page.clock.fastForward(9000);
-  await expect(bear.locator("img")).not.toHaveAttribute("src", initial!);
+  await expect(bear.locator("img")).not.toHaveAttribute("src", initial!, {
+    timeout: 10000,
+  });
   await page.getByRole("button", { name: "Chat with me", exact: true }).click();
   await expect(
     page.getByRole("region", {
