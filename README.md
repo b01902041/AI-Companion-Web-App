@@ -1,6 +1,6 @@
 # Pocket Buddy
 
-A cozy, frontend-only plush companion prototype built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide. No accounts, backend, APIs, camera access, uploads, or credentials are needed.
+A cozy, frontend-only plush companion prototype built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide. No accounts, backend, APIs, camera access, or credentials are needed. Photo sharing stays local in the current browser session.
 
 ## 在本機一鍵同步並開啟
 
@@ -48,17 +48,17 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Eight browser scenarios cover automatic idle poses and tap-to-speak bubbles, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, creation with low progress labels, room/buddy switching, book tabs and clothing, pending replies across chats, and mobile navigation/overflow.
+The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Eleven browser scenarios cover automatic idle poses and tap-to-speak bubbles, chat opening/collapsing and conversation retention, the shelf and scrapbook, friend visits and notes, creation with low progress labels, room/buddy switching, book tabs and clothing, pending replies across chats, and mobile navigation/overflow.
 
 ## Explore
 
-- **Home:** buddies change poses automatically every 5–9 seconds. Tapping a buddy shows a short speech bubble; **Chat with me** opens the conversation beside the Chats list. Select another avatar to change the room buddy or active conversation. The list collapses with its header arrow. The lower-left tray contains **Switch buddy**, **Dress up**, and **Change room**; while chatting, use **Actions** to reopen it. Escape closes the conversation.
-- **Buddy:** eleven illustrated companions on wooden shelves. Each scrapbook has **Profile**, **Clothes**, and **Memories** tabs. Clothing levels 1–2 have selectable artwork, applied immediately to the book and home character; later slots are placeholders. Tap a selected outfit to remove it. Memories include three local sample previews and three empty slots. Low topic values are shown outside the progress track. The plus button opens the selection and naming screen.
+- **Home:** buddies change poses automatically every 5–9 seconds. Tapping a buddy shows a short speech bubble; **Chat with me** opens the conversation beside the Chats list. Select another avatar to change the room buddy or active conversation. The Chats header arrow, each character preview, and **Chat with me** all open the same full conversation. The header arrow closes it; the friendship header has no separate close arrow. The lower-left tray contains **Switch buddy**, **Dress up**, and **Change room**; while chatting, use **Actions** to reopen it. Escape closes the conversation. Use the photo icon on the left of the message field to choose and send a local image.
+- **Buddy:** eleven illustrated companions on wooden shelves. Each scrapbook has **Profile**, **Clothes**, and **Memories** tabs. Clothing levels 1–2 have selectable artwork, applied immediately to the book and home character; later slots are placeholders. Tap a selected outfit to remove it. Memories start with the character’s original plush photograph. Other slots show photos sent through that buddy’s chat. Low topic values are shown outside the progress track. Friendship percentages move to the right in red when there is not enough room beside the heart. The Profile page scrolls inside the book so its lower content stays within the paper. The plus button opens the selection and naming screen.
 
 - **Friend:** a neighborhood with three homes, illustrated room visits, a wave button, and a paper guestbook.
 - **Create:** choose an illustrated plush and give it a name. New buddies are added to the collection for the current session.
 
-The active buddy, selected room, outfits, conversations, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. Replies continue arriving for their own buddy when another conversation is selected.
+The active buddy, selected room, outfits, conversations, shared photos, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. Replies continue arriving for their own buddy when another conversation is selected.
 
 ## Design assets and typography
 
@@ -70,4 +70,4 @@ The Home icon (**Solar home-bold**), Friend icon (**Solar signpost-2-bold**), an
 
 The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and use compact display sizes. Buttons use Nunito Black (900), 0.02em tracking, and subtle text/icon shadows.
 
-The updated scrapbook and room use the supplied reference screenshots as visual targets. Clothing illustrations are local SVG components; memory images are sample previews using the existing artwork.
+The updated scrapbook and room use the supplied reference screenshots as visual targets. Clothing illustrations are local SVG components. Original plush photographs are optimized copies of the supplied local photos in `public/photos`; shared images use browser object URLs and are released when the session ends.

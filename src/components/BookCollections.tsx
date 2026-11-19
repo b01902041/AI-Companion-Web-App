@@ -50,20 +50,17 @@ export function BookClothes({ plush }: { plush: Plush }) {
           );
         })}
       </div>
-      <p className="collection-note">
-        {plush.outfitId
-          ? "Tap your selected outfit to take it off."
-          : "Little outfits for a growing friendship."}
-      </p>
     </div>
   );
 }
 export function BookMemories({ plush }: { plush: Plush }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const { conversations } = useBuddies();
   const moments = [
-    { name: "Our first hello", src: plush.image },
-    { name: "A cozy afternoon", src: "/art/room.webp" },
-    { name: "A change of scenery", src: "/art/room-sage.webp" },
+    { name: "Original plush", src: plush.originalPhoto || plush.image },
+    ...(conversations[plush.id] || [])
+      .filter((m) => m.image)
+      .map((m) => ({ name: m.imageName || "Shared photo", src: m.image! })),
   ];
   return (
     <>
@@ -72,7 +69,7 @@ export function BookMemories({ plush }: { plush: Plush }) {
         aria-label="Memories collection"
       >
         <div className="memory-photo-grid">
-          {Array.from({ length: 6 }, (_, i) => {
+          {Array.from({ length: Math.max(6, moments.length) }, (_, i) => {
             const m = moments[i];
             return m ? (
               <button
@@ -80,7 +77,13 @@ export function BookMemories({ plush }: { plush: Plush }) {
                 aria-label={`Open memory ${m.name}`}
                 onClick={() => setSelected(i)}
               >
-                <Image src={m.src} alt={m.name} fill sizes="20vw" />
+                <Image
+                  src={m.src}
+                  alt={m.name}
+                  fill
+                  sizes="20vw"
+                  unoptimized={m.src.startsWith("blob:")}
+                />
               </button>
             ) : (
               <div
@@ -93,9 +96,6 @@ export function BookMemories({ plush }: { plush: Plush }) {
             );
           })}
         </div>
-        <p className="collection-note">
-          A few little moments, with room for more.
-        </p>
       </div>
       {selected !== null && (
         <Dialog
@@ -108,8 +108,13 @@ export function BookMemories({ plush }: { plush: Plush }) {
             alt={moments[selected].name}
             width={650}
             height={420}
+            unoptimized={moments[selected].src.startsWith("blob:")}
           />
-          <p>A little page in {plush.name}’s story. Sample memory.</p>
+          <p>
+            {selected === 0
+              ? "The plush that started it all."
+              : `Shared in your conversation with ${plush.name}.`}
+          </p>
         </Dialog>
       )}
     </>

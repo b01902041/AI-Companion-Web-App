@@ -28,8 +28,11 @@ test("room poses change automatically, and clicking makes the buddy speak", asyn
   await expect(page.getByRole("textbox", { name: "Your message" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Collapse chats" }).click();
-  await page.getByRole("button", { name: "Show chats" }).click();
+  await page.getByRole("button", { name: "Expand conversation" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Your message" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close conversation" }).click();
   await expect(
     page.getByRole("complementary", { name: "Chats" }),
   ).toBeVisible();
@@ -190,7 +193,12 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
   );
   await page.getByRole("link", { name: "BUDDY", exact: true }).click();
   await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
-  await page.getByRole("link", { name: "Bring Butter home" }).click();
+  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
+  await page.getByRole("link", { name: "HOME", exact: true }).click();
+  await page.getByRole("button", { name: "Change buddy", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Choose Butter", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Talk to Butter" }),
   ).toBeVisible();
@@ -209,7 +217,8 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
   await page.getByRole("link", { name: "BUDDY", exact: true }).click();
   await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
   await expect(page.getByText("Self-care", { exact: true })).toHaveCount(0);
-  await page.getByRole("link", { name: "Back to our room" }).click();
+  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
+  await page.getByRole("link", { name: "HOME", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Change room", exact: true }).click();
   await page.getByRole("button", { name: "Choose Sunlit nook" }).click();
@@ -242,13 +251,14 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
   ).toBeDisabled();
   await page.getByRole("tab", { name: "Memories", exact: true }).click();
   await page
-    .getByRole("button", { name: "Open memory Our first hello" })
+    .getByRole("button", { name: "Open memory Original plush" })
     .click();
-  await expect(page.getByRole("dialog")).toContainText("Our first hello");
+  await expect(page.getByRole("dialog")).toContainText("Original plush");
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await expect(page.getByText("What We Talk About")).toBeVisible();
-  await page.getByRole("link", { name: "Back to our room" }).click();
+  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
+  await page.getByRole("link", { name: "HOME", exact: true }).click();
   await expect(
     page.locator(".design-room-bear .wearable-jersey"),
   ).toBeVisible();
@@ -257,4 +267,127 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
     .getByRole("button", { name: "Remove Basketball jersey", exact: true })
     .click();
   await expect(page.locator(".book-buddy-display .wearable")).toHaveCount(0);
+});
+
+test("conversation entry points and low friendship values", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Expand conversation" }).click();
+  await expect(
+    page.getByRole("region", {
+      name: "Conversation with Chocolate",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".room-conversation")
+      .getByRole("button", { name: "Close conversation" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Close conversation" }).click();
+  await page.getByRole("button", { name: "Select Peaches chat" }).click();
+  await expect(
+    page.getByRole("region", {
+      name: "Conversation with Peaches",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const low = page.locator(".conversation-friendship .meter-outside-value");
+  await expect(low).toHaveText("35%");
+  await expect(low).toHaveCSS("color", "rgb(214, 47, 56)");
+  const labelBox = await low.boundingBox();
+  const trackBox = await page
+    .locator(".conversation-friendship .design-progress")
+    .boundingBox();
+  expect(labelBox!.x).toBeGreaterThan(trackBox!.x + trackBox!.width);
+  await page.getByRole("button", { name: "Close conversation" }).click();
+  await page
+    .getByRole("button", { name: "Talk to Peaches", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
+  await expect(
+    page.getByRole("region", {
+      name: "Conversation with Peaches",
+      exact: true,
+    }),
+  ).toBeVisible();
+});
+
+test("profile content scrolls inside the book page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/shelf/moss");
+  const panel = page.getByRole("tabpanel", { name: "Profile", exact: true });
+  await expect(panel).toHaveCSS("overflow-y", "auto");
+  expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
+    true,
+  );
+  await panel.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const wellness = page.getByRole("progressbar", {
+    name: "Wellness",
+    exact: true,
+  });
+  await expect(wellness).toBeVisible();
+  const bounds = await panel.boundingBox(),
+    bar = await wellness.boundingBox();
+  expect(bar!.y + bar!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await panel.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  expect(await panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
+
+test("shared photos appear only in that buddy’s memories", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Expand conversation" }).click();
+  const input = page.getByRole("textbox", { name: "Your message" });
+  await input.focus();
+  await expect(input).toHaveCSS("outline-style", "none");
+  const attach = page.getByRole("button", {
+    name: "Send a photo",
+    exact: true,
+  });
+  const iconBox = await attach.boundingBox(),
+    inputBox = await input.boundingBox();
+  expect(iconBox!.x + iconBox!.width).toBeLessThanOrEqual(inputBox!.x);
+  const chooser = page.waitForEvent("filechooser");
+  await attach.click();
+  await (await chooser).setFiles("public/photos/peach.webp");
+  await expect(
+    page.getByRole("img", {
+      name: "Photo shared with Chocolate: peach.webp",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Select Peaches chat" }).click();
+  await expect(
+    page.getByRole("img", {
+      name: "Photo shared with Chocolate: peach.webp",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "BUDDY", exact: true }).click();
+  await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
+  await page.getByRole("tab", { name: "Memories", exact: true }).click();
+  await expect(page.locator(".memory-photo-grid button")).toHaveCount(2);
+  const original = page
+    .getByRole("button", { name: "Open memory Original plush", exact: true })
+    .locator("img");
+  expect(decodeURIComponent((await original.getAttribute("src"))!)).toContain(
+    "/photos/bear.webp",
+  );
+  await page
+    .getByRole("button", { name: "Open memory peach.webp", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("img", { name: "peach.webp", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
+  await page.getByRole("link", { name: "Meet Peaches", exact: true }).click();
+  await page.getByRole("tab", { name: "Memories", exact: true }).click();
+  await expect(page.locator(".memory-photo-grid button")).toHaveCount(1);
+  await expect(page.locator(".future-memory")).toHaveCount(5);
 });

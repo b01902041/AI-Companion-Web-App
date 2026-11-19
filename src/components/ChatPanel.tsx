@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronRight, Send } from "lucide-react";
+import { Send, ImagePlus } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
-import { HeartLevel } from "./AppShell";
+import { FriendshipMeter } from "./FriendshipMeter";
 import { openingMessages } from "@/data/conversations";
 import { Plush } from "@/data/types";
 export function ChatPanel({
@@ -13,10 +13,11 @@ export function ChatPanel({
   plush: Plush;
   onClose: () => void;
 }) {
-  const { conversations, sendMessage, typingIds } = useBuddies();
+  const { conversations, sendMessage, sendPhoto, typingIds } = useBuddies();
   const messages = conversations[plush.id] || openingMessages(plush);
   const typing = typingIds.includes(plush.id);
   const [input, setInput] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = log.current;
@@ -36,27 +37,12 @@ export function ChatPanel({
     >
       <header className="conversation-heading">
         <div className="conversation-identity">
-          <Image src={plush.image} alt="" width={36} height={40} />
+          <span className="conversation-avatar">
+            <Image src={plush.image} alt="" width={50} height={50} />
+          </span>
           <h2>{plush.name}</h2>
         </div>
-        <div
-          className="conversation-friendship"
-          aria-label={`Friendship level ${plush.friendshipLevel}, ${plush.friendshipXP}%`}
-        >
-          <div className="design-progress">
-            <span style={{ width: `${plush.friendshipXP}%` }}>
-              {plush.friendshipXP >= 18 ? `${plush.friendshipXP}%` : ""}
-            </span>
-          </div>
-          <HeartLevel level={plush.friendshipLevel} />
-        </div>
-        <button
-          className="conversation-close"
-          aria-label="Close conversation"
-          onClick={onClose}
-        >
-          <ChevronRight size={23} />
-        </button>
+        <FriendshipMeter plush={plush} className="conversation-friendship" />
       </header>
       <div
         ref={log}
@@ -67,7 +53,23 @@ export function ChatPanel({
       >
         {messages.map((m) => (
           <div key={m.id} className={`conversation-message ${m.from}`}>
-            <p>{m.text}</p>
+            {m.image ? (
+              <Image
+                className="conversation-photo"
+                src={m.image}
+                alt={`Photo shared with ${plush.name}: ${m.imageName || "photo"}`}
+                width={360}
+                height={260}
+                unoptimized
+                onLoad={() => {
+                  const el = log.current;
+                  if (el)
+                    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+                }}
+              />
+            ) : (
+              <p>{m.text}</p>
+            )}
           </div>
         ))}
         {typing && (
@@ -85,6 +87,26 @@ export function ChatPanel({
           setInput("");
         }}
       >
+        <button
+          className="photo-attach"
+          type="button"
+          aria-label="Send a photo"
+          onClick={() => photoInput.current?.click()}
+        >
+          <ImagePlus size={21} />
+        </button>
+        <input
+          ref={photoInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+          aria-label="Choose a photo"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) sendPhoto(plush.id, file);
+            e.target.value = "";
+          }}
+        />
         <input
           aria-label="Your message"
           value={input}

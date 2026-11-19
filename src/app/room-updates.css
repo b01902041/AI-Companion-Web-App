@@ -1000,3 +1000,244 @@
     overflow-wrap: normal;
   }
 }
+/* One control in Chats opens and closes the shared conversation. */
+.conversation-heading {
+  min-height: 92px;
+  padding: 17px 20px;
+  gap: 18px;
+}
+.conversation-identity {
+  gap: 14px;
+}
+.conversation-identity h2 {
+  font-size: 20px;
+}
+.conversation-avatar {
+  display: block;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff8ea;
+  flex-shrink: 0;
+}
+.conversation-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: scale(1.65);
+  transform-origin: 50% 10%;
+}
+.chats-workspace.expanded .room-chat-list {
+  flex-basis: 28%;
+}
+.conversation-message p {
+  font-size: 18px;
+  padding: 18px 23px;
+}
+.conversation-input {
+  min-height: 54px;
+}
+.conversation-input input {
+  font-size: 16px;
+}
+.conversation-friendship {
+  width: clamp(130px, 15vw, 190px);
+  margin-right: 0;
+}
+.friendship-meter {
+  position: relative;
+}
+.friendship-meter.value-outside {
+  padding-right: 38px;
+}
+.friendship-meter > .design-heart {
+  position: absolute;
+}
+.meter-outside-value {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  color: #d62f38;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+.meter-value-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+.conversation-friendship .meter-value-probe {
+  font-size: 11px;
+}
+.design-profile-friendship.friendship-meter {
+  padding-right: 0;
+}
+.design-profile-friendship.friendship-meter.value-outside {
+  padding-right: 42px;
+}
+.design-profile-friendship .meter-outside-value {
+  font-size: 14px;
+}
+@media (min-width: 651px) and (max-width: 1000px) {
+  .conversation-heading {
+    min-height: 82px;
+    padding: 13px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .conversation-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .conversation-identity h2 {
+    font-size: 17px;
+  }
+  .conversation-friendship {
+    margin-left: auto;
+    width: 130px;
+  }
+  .conversation-message p {
+    font-size: 16px;
+    padding: 15px;
+  }
+}
+@media (max-width: 650px) {
+  .chats-workspace.expanded .room-chat-list {
+    flex-basis: 57px;
+  }
+  .conversation-heading {
+    min-height: 88px;
+    padding: 10px 9px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .conversation-identity {
+    flex-basis: 100%;
+    gap: 8px;
+  }
+  .conversation-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .conversation-identity h2 {
+    font-size: 15px;
+  }
+  .conversation-friendship {
+    width: 124px;
+    height: 14px;
+    margin: 1px 5px 0 auto;
+  }
+  .conversation-friendship .meter-outside-value {
+    font-size: 11px;
+  }
+  .conversation-friendship .meter-value-probe {
+    font-size: 9px;
+  }
+  .conversation-message p {
+    font-size: 14px;
+    padding: 12px 10px;
+  }
+  .conversation-input {
+    min-height: 43px;
+  }
+  .conversation-input input {
+    font-size: 13px;
+  }
+}
+.meter-value-probe:after {
+  content: attr(data-value);
+}
+/* Keep long profile content inside the paper page. */
+.book-tab-profile .design-profile-card {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b1a08b transparent;
+  scrollbar-gutter: stable;
+}
+.book-tab-profile .design-profile-card > * {
+  flex-shrink: 0;
+}
+.book-tab-profile .design-topics {
+  flex: 0 0 auto;
+  gap: 22px;
+  padding-bottom: 7px;
+}
+@media (max-width: 650px) {
+  .book-tab-profile .design-profile-card {
+    height: min(620px, 78dvh);
+    min-height: 450px;
+  }
+}
+.design-book-left {
+  padding-bottom: 6vh;
+}
+@media (min-width: 651px) {
+  .design-polaroid {
+    width: min(83%, 48vh);
+  }
+}
+@media (max-width: 650px) {
+  .design-book-left {
+    padding-bottom: 44px;
+  }
+}
+.conversation-input input:focus,
+.conversation-input input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+}
+.conversation-input:focus-within {
+  border-color: #ca821d;
+}
+.conversation-input .photo-attach {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #bc7b26;
+  padding: 6px;
+}
+.conversation-photo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  border: 1.5px solid #df9b3d;
+  border-radius: 18px;
+  background: #fff8eb;
+}
+.memory-photo-grid > button img,
+.memory-photo-grid > button:nth-child(n + 2) img {
+  object-fit: contain;
+  padding: 0;
+  background: #e4d7c2;
+}
+@media (max-width: 650px) {
+  .conversation-input .photo-attach {
+    padding: 4px;
+  }
+  .conversation-input .photo-attach svg {
+    width: 19px;
+    height: 19px;
+  }
+  .conversation-photo {
+    max-height: 220px;
+    border-radius: 13px;
+  }
+}

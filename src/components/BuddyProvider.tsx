@@ -22,6 +22,7 @@ interface BuddyState {
   toggleFavorite: (id: string) => void;
   conversations: Record<string, Message[]>;
   sendMessage: (id: string, text: string) => void;
+  sendPhoto: (id: string, file: File) => void;
   typingIds: string[];
   saveConversation: (id: string, messages: Message[]) => void;
   notes: Record<string, GuestEntry[]>;
@@ -40,10 +41,15 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<Record<string, GuestEntry[]>>({});
   const [toast, setToast] = useState("");
   const [typingIds, setTypingIds] = useState<string[]>([]);
+  const photoUrls = useRef(new Set<string>());
   const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const timers = pending.current;
-    return () => timers.forEach(clearTimeout);
+    const urls = photoUrls.current;
+    return () => {
+      timers.forEach(clearTimeout);
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
   }, []);
   const sendMessage = (id: string, text: string) => {
     const plush = buddies.find((p) => p.id === id);
@@ -93,6 +99,27 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       }, 1000),
     );
   };
+  const sendPhoto = (id: string, file: File) => {
+    const plush = buddies.find((b) => b.id === id);
+    if (!plush || !file.type.startsWith("image/")) return;
+    const image = URL.createObjectURL(file);
+    photoUrls.current.add(image);
+    const message: Message = {
+      id: `photo-${Date.now()}-${Math.random()}`,
+      from: "user",
+      text: "",
+      image,
+      imageName: file.name,
+      time: new Date().toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    };
+    setConversations((c) => ({
+      ...c,
+      [id]: [...(c[id] || openingMessages(plush)), message],
+    }));
+  };
   const updateBuddy = (id: string, patch: Partial<Plush>) =>
     setBuddies((b) => b.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const notify = (text: string) => {
@@ -139,6 +166,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
           ),
         conversations,
         sendMessage,
+        sendPhoto,
         typingIds,
         saveConversation: (id, messages) =>
           setConversations((c) => ({ ...c, [id]: messages })),

@@ -28,7 +28,6 @@ export function HomeRoom() {
   const plush = buddies.find((b) => b.id === activeId) || buddies[0];
   const [pose, setPose] = useState(0),
     [chat, setChat] = useState(false),
-    [listVisible, setListVisible] = useState(true),
     [actionsOpen, setActionsOpen] = useState(false);
   const [saying, setSaying] = useState<number | null>(null);
   const [picker, setPicker] = useState<"buddy" | "room" | null>(null);
@@ -69,13 +68,12 @@ export function HomeRoom() {
     .filter((b) => b !== undefined);
   const openChat = () => {
     setSaying(null);
-    setListVisible(true);
     setChat(true);
     setActionsOpen(false);
   };
   return (
     <section
-      className={`design-room room-${background} room-v2 ${chat ? "chat-open" : ""} ${listVisible ? "list-visible" : ""}`}
+      className={`design-room room-${background} room-v2 ${chat ? "chat-open" : ""}`}
       aria-label={`${plush.name}’s room`}
     >
       <link rel="preload" as="image" href="/art/room-sage.webp" />
@@ -148,62 +146,53 @@ export function HomeRoom() {
           <strong>ACTIONS</strong>
         </button>
       )}
-      {listVisible ? (
-        <div className={`chats-workspace ${chat ? "expanded" : ""}`}>
-          <aside className="room-chat-list" aria-label="Chats">
-            <header>
-              <h2>Chats</h2>
+      <div className={`chats-workspace ${chat ? "expanded" : ""}`}>
+        <aside className="room-chat-list" aria-label="Chats">
+          <header>
+            <h2>Chats</h2>
+            <button
+              aria-label={chat ? "Close conversation" : "Expand conversation"}
+              aria-expanded={chat}
+              onClick={() => (chat ? setChat(false) : openChat())}
+            >
+              {chat ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}
+            </button>
+          </header>
+          <div className="chat-list-items">
+            {recent.map((b) => (
               <button
-                aria-label={chat ? "Close conversation" : "Collapse chats"}
-                onClick={() => (chat ? setChat(false) : setListVisible(false))}
+                key={b.id}
+                className={b.id === activeId ? "selected" : ""}
+                aria-label={`Select ${b.name} chat`}
+                aria-pressed={b.id === activeId}
+                onClick={() => {
+                  setActiveId(b.id);
+                  setSaying(null);
+                  setPose(0);
+                  openChat();
+                }}
               >
-                {chat ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}
+                <span className="chat-avatar">
+                  <Image src={b.image} alt="" width={42} height={42} />
+                </span>
+                <span>
+                  <strong>{b.name}</strong>
+                  <small>
+                    {conversations[b.id]?.length ? "Just now" : "Say hello"}
+                  </small>
+                </span>
               </button>
-            </header>
-            <div className="chat-list-items">
-              {recent.map((b) => (
-                <button
-                  key={b.id}
-                  className={b.id === activeId ? "selected" : ""}
-                  aria-label={`Select ${b.name} chat`}
-                  aria-pressed={b.id === activeId}
-                  onClick={() => {
-                    setActiveId(b.id);
-                    setSaying(null);
-                    setPose(0);
-                  }}
-                >
-                  <span className="chat-avatar">
-                    <Image src={b.image} alt="" width={42} height={42} />
-                  </span>
-                  <span>
-                    <strong>{b.name}</strong>
-                    <small>
-                      {conversations[b.id]?.length ? "Just now" : "Say hello"}
-                    </small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </aside>
-          {chat && (
-            <ChatPanel
-              key={plush.id}
-              plush={plush}
-              onClose={() => setChat(false)}
-            />
-          )}
-        </div>
-      ) : (
-        <button
-          className="show-chats"
-          aria-label="Show chats"
-          onClick={() => setListVisible(true)}
-        >
-          <ChevronLeft size={18} />
-          Chats
-        </button>
-      )}
+            ))}
+          </div>
+        </aside>
+        {chat && (
+          <ChatPanel
+            key={plush.id}
+            plush={plush}
+            onClose={() => setChat(false)}
+          />
+        )}
+      </div>
       {picker && (
         <Dialog
           title={

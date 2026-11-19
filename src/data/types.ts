@@ -17,6 +17,7 @@ export interface Plush {
   id: string;
   name: string;
   image: string;
+  originalPhoto?: string;
   description: string;
   personality: string;
   friendshipLevel: number;
@@ -32,6 +33,8 @@ export interface Plush {
 export interface Message {
   id: string;
   text: string;
+  image?: string;
+  imageName?: string;
   from: "buddy" | "user";
   time: string;
 }

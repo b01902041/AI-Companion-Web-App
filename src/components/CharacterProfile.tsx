@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { BuddyArtwork } from "./BuddyArtwork";
 import { BookClothes, BookMemories } from "./BookCollections";
-import { HeartLevel } from "./AppShell";
+import { FriendshipMeter } from "./FriendshipMeter";
 export function CharacterProfile({
   id,
   initialTab = "profile",
@@ -18,7 +18,7 @@ export function CharacterProfile({
       ? initialTab
       : "profile",
   );
-  const { buddies, setActiveId, activeId } = useBuddies();
+  const { buddies } = useBuddies();
   const plush = buddies.find((b) => b.id === id);
   if (!plush)
     return (
@@ -54,15 +54,6 @@ export function CharacterProfile({
               <BuddyArtwork plush={plush} priority sizes="40vw" />
             </div>
           )}
-          <Link
-            href="/"
-            className="soft-tool profile-home-link"
-            onClick={() => setActiveId(plush.id)}
-          >
-            {activeId === plush.id
-              ? "Back to our room"
-              : `Bring ${plush.name} home`}
-          </Link>
         </div>
         <div className="design-binding" aria-hidden="true">
           {Array.from({ length: 22 }, (_, i) => (
@@ -89,6 +80,7 @@ export function CharacterProfile({
               className="design-profile-card"
               role="tabpanel"
               id="panel-profile"
+              tabIndex={0}
               aria-labelledby="tab-profile"
             >
               <h1>{plush.name}</h1>
@@ -101,17 +93,10 @@ export function CharacterProfile({
                 </div>
               </div>
               <p className="design-stat-label">Friendship</p>
-              <div className="design-profile-friendship">
-                <div className="design-progress">
-                  <span style={{ width: `${plush.friendshipXP}%` }}>
-                    {plush.friendshipXP >= 18 ? `${plush.friendshipXP}%` : ""}
-                  </span>
-                </div>
-                <HeartLevel level={plush.friendshipLevel} />
-                {plush.friendshipXP < 18 && (
-                  <span className="profile-low-xp">{plush.friendshipXP}%</span>
-                )}
-              </div>
+              <FriendshipMeter
+                plush={plush}
+                className="design-profile-friendship"
+              />
               <hr />
               <p className="design-stat-label">What We Talk About</p>
               <div className="design-topics">

@@ -23,6 +23,7 @@ export const plushies: Plush[] = collection.map(([id, name, asset, level]) => ({
   id,
   name,
   image: `/art/${asset}.webp`,
+  originalPhoto: `/photos/${asset}.webp`,
   description: "A little friend, always here for you.",
   personality: "Gentle soul · Thoughtful listener",
   friendshipLevel: level,
