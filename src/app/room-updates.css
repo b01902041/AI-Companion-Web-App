@@ -1502,3 +1502,50 @@
     filter: blur(1px);
   }
 }
+/* Add a buddy from the next empty place on the shelf. */
+.shelf-add-slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  padding: 0 10px 5.5vh;
+  z-index: 1;
+  color: #d4860e;
+  transition: transform 0.18s;
+}
+.shelf-add-slot svg {
+  width: clamp(64px, 7.5vw, 100px);
+  height: clamp(64px, 7.5vw, 100px);
+  filter: drop-shadow(0 2px 0 #a56a121a);
+}
+.shelf-add-slot:hover {
+  transform: translateY(-2px);
+}
+.shelf-add-slot:active {
+  transform: translateY(3px);
+}
+.upload-photo-zone > h2 {
+  max-width: 360px;
+}
+.upload-photo-zone > p {
+  max-width: 360px;
+  line-height: 1.6;
+}
+@media (max-width: 650px) {
+  .shelf-add-slot {
+    padding: 0 6px 32px;
+  }
+  .shelf-add-slot svg {
+    width: 68px;
+    height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-add-slot {
+    transition: none;
+  }
+  .shelf-add-slot:hover {
+    transform: none;
+  }
+}

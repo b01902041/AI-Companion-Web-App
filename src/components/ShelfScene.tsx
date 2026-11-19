@@ -9,14 +9,15 @@ import { buddyImage } from "@/data/wardrobe";
 import { HeartLevel } from "./AppShell";
 export function ShelfScene() {
   const { buddies } = useBuddies();
+  const slotCount = buddies.length + 1;
   return (
     <section className="design-shelf" aria-label="Buddy collection">
       <div className="design-shelf-grid">
         <div className="shelf-boards" aria-hidden="true">
-          {Array.from({ length: Math.ceil(buddies.length / 2) }, (_, row) => (
+          {Array.from({ length: Math.ceil(slotCount / 2) }, (_, row) => (
             <span
               key={row}
-              className={`shelf-board ${row < Math.ceil(buddies.length / 4) ? "desktop-board" : ""}`}
+              className={`shelf-board ${row < Math.ceil(slotCount / 4) ? "desktop-board" : ""}`}
             />
           ))}
         </div>
@@ -47,10 +48,14 @@ export function ShelfScene() {
             </div>
           </Link>
         ))}
+        <Link
+          href="/create"
+          className="shelf-add-slot"
+          aria-label="Add a new buddy"
+        >
+          <Plus size={96} strokeWidth={3} />
+        </Link>
       </div>
-      <Link href="/create" className="design-add" aria-label="Add a new buddy">
-        <Plus size={56} strokeWidth={4} />
-      </Link>
     </section>
   );
 }

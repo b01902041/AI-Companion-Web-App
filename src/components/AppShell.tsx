@@ -5,8 +5,8 @@ import Image from "next/image";
 
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
-  { href: "/shelf", label: "BUDDY", image: "/art/teddy-bear.svg" },
-  { href: "/map", label: "FRIEND", image: "/art/signpost-2-bold.svg" },
+  { href: "/shelf", label: "Buddies", image: "/art/teddy-bear.svg" },
+  { href: "/map", label: "Friends", image: "/art/signpost-2-bold.svg" },
 ];
 export function HeartLevel({ level }: { level: number }) {
   return (

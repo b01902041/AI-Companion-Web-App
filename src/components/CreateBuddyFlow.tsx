@@ -23,11 +23,11 @@ export function CreateBuddyFlow() {
             <span className="upload-camera">
               <ImagePlus size={45} strokeWidth={1.7} />
             </span>
-            <h2>
-              A little face.
-              <br />A whole lot of personality.
-            </h2>
-            <p>Your plush’s photo goes here.</p>
+            <h2>Upload a photo of your plush</h2>
+            <p>
+              Choose a clear photo of one stuffed toy. Make sure its face and
+              whole body are visible.
+            </p>
             <button className="cozy-button" type="button" onClick={preview}>
               <Plus size={20} />
               Choose a photo
@@ -49,11 +49,7 @@ export function CreateBuddyFlow() {
           </div>
           <div className="upload-tip">
             <Camera size={22} />
-            <p>
-              One plush, a clear photo,
-              <br />
-              and a little room to shine.
-            </p>
+            <p>Use a well-lit photo with a simple background.</p>
           </div>
         </aside>
       </div>
