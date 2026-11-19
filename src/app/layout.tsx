@@ -5,7 +5,7 @@ import "./room-updates.css";
 import { BuddyProvider } from "@/components/BuddyProvider";
 import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {
-  title: "Pocket Buddy — A little closer, every day",
+  title: "AI Companion",
   description:
     "A cozy little world for your favorite plush companions. An interactive UI prototype.",
 };

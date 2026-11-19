@@ -1,4 +1,4 @@
-# Pocket Buddy
+# AI Companion
 
 A cozy, frontend-only plush companion prototype built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide. No accounts, backend, APIs, camera access, or credentials are needed. Photo sharing stays local in the current browser session.
 
@@ -14,8 +14,8 @@ npm run open
 
 之後每次要看最新版本，可在專案資料夾執行 `npm run open`，或雙擊：
 
-- **macOS：** `Open Pocket Buddy.command`。若系統阻擋，先在終端機執行 `npm run open`。
-- **Windows：** `Open Pocket Buddy.cmd`。
+- **macOS：** `Open AI Companion.command`。若系統阻擋，先在終端機執行 `npm run open`。
+- **Windows：** `Open AI Companion.cmd`。
 
 啟動器會從 GitHub 的 `main` 分支安全地同步最新提交、安裝鎖定版本的套件、啟動開發伺服器，並自動開啟本機瀏覽器。請保持終端機開啟，按 Ctrl+C 停止。若 3000 埠已占用，會使用 3001–3010 的空閒埠。
 

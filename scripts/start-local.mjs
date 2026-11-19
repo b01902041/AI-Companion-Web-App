@@ -35,7 +35,7 @@ async function findPort() {
 try {
   const [major, minor] = process.versions.node.split(".").map(Number);
   if (major < 20 || (major === 20 && minor < 9))
-    throw new Error("Install Node.js 24 LTS before opening Pocket Buddy.");
+    throw new Error("Install Node.js 24 LTS before opening AI Companion.");
   const branch = run("git", ["branch", "--show-current"], true);
   if (branch !== "main")
     throw new Error(
@@ -50,7 +50,7 @@ try {
     throw new Error(
       "You have local edits. Commit or stash them before syncing. Your files have not been changed.",
     );
-  console.log("\nSyncing Pocket Buddy from GitHub…\n");
+  console.log("\nSyncing AI Companion from GitHub…\n");
   run("git", ["pull", "--ff-only", "origin", "main"]);
   run("npm", ["ci", "--no-audit", "--no-fund"]);
   const port = await findPort();
@@ -82,7 +82,7 @@ try {
   for (let attempt = 0; attempt < 90 && !stopped; attempt++) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(1500) });
-      if (response.ok && (await response.text()).includes("Pocket Buddy")) {
+      if (response.ok && (await response.text()).includes("AI Companion")) {
         ready = true;
         break;
       }
@@ -93,7 +93,7 @@ try {
   }
   if (ready && !stopped) {
     console.log(
-      `\nPocket Buddy is ready: ${url}\nKeep this window open. Press Ctrl+C to stop.\n`,
+      `\nAI Companion is ready: ${url}\nKeep this window open. Press Ctrl+C to stop.\n`,
     );
     const command = windows
       ? "cmd"
