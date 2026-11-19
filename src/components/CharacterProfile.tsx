@@ -9,9 +9,11 @@ import { FriendshipMeter } from "./FriendshipMeter";
 export function CharacterProfile({
   id,
   initialTab = "profile",
+  returnTo = "/shelf",
 }: {
   id: string;
   initialTab?: string;
+  returnTo?: "/" | "/shelf";
 }) {
   const [tab, setTab] = useState(
     initialTab === "clothes" || initialTab === "memories"
@@ -31,8 +33,10 @@ export function CharacterProfile({
     <section className="design-profile">
       <Link
         className="design-back"
-        href="/shelf"
-        aria-label="Back to the buddy shelf"
+        href={returnTo}
+        aria-label={
+          returnTo === "/" ? "Back to room" : "Back to the buddy shelf"
+        }
       >
         <ChevronLeft size={52} strokeWidth={3} />
       </Link>

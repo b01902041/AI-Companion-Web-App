@@ -272,8 +272,7 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await expect(page.getByText("What We Talk About")).toBeVisible();
-  await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
-  await page.getByRole("link", { name: "HOME", exact: true }).click();
+  await page.getByRole("link", { name: "Back to room", exact: true }).click();
   await expect(page.locator(".design-room-bear img")).toHaveAttribute(
     "src",
     /bear-jersey/,
@@ -286,6 +285,15 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
     "src",
     /bear-jersey/,
   );
+  await page.getByRole("link", { name: "Back to room", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Talk to Chocolate", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Back to the buddy shelf" }),
+  ).toHaveAttribute("href", "/shelf");
 });
 
 test("conversation entry points and low friendship values", async ({

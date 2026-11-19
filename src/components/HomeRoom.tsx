@@ -118,7 +118,10 @@ export function HomeRoom() {
               BUDDY
             </strong>
           </button>
-          <Link href={`/shelf/${plush.id}?tab=clothes`} aria-label="Dress up">
+          <Link
+            href={`/shelf/${plush.id}?tab=clothes&from=home`}
+            aria-label="Dress up"
+          >
             <span>
               <Shirt size={26} fill="currentColor" />
             </span>
@@ -198,7 +201,7 @@ export function HomeRoom() {
           title={
             picker === "buddy"
               ? "Who’s keeping you company?"
-              : "Make yourself at home"
+              : "Choose your room"
           }
           onClose={() => setPicker(null)}
           className="cozy-dialog"
@@ -206,7 +209,7 @@ export function HomeRoom() {
           <p className="picker-description">
             {picker === "buddy"
               ? "Choose a little friend for your room."
-              : "A different room, the same cozy feeling."}
+              : "Select a room for you and your buddy."}
           </p>
           {picker === "buddy" ? (
             <div className="buddy-picker">
