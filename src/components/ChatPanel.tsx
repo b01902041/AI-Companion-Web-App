@@ -37,8 +37,8 @@ export function ChatPanel({
     >
       <header className="conversation-heading">
         <div className="conversation-identity">
-          <span className="conversation-avatar">
-            <Image src={plush.image} alt="" width={50} height={50} />
+          <span className="chat-avatar">
+            <Image src={plush.image} alt="" width={42} height={42} />
           </span>
           <h2>{plush.name}</h2>
         </div>

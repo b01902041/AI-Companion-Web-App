@@ -1012,23 +1012,6 @@
 .conversation-identity h2 {
   font-size: 20px;
 }
-.conversation-avatar {
-  display: block;
-  width: 50px;
-  height: 50px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #fff8ea;
-  flex-shrink: 0;
-}
-.conversation-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transform: scale(1.65);
-  transform-origin: 50% 10%;
-}
 .chats-workspace.expanded .room-chat-list {
   flex-basis: 28%;
 }
@@ -1096,10 +1079,6 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .conversation-avatar {
-    width: 40px;
-    height: 40px;
-  }
   .conversation-identity h2 {
     font-size: 17px;
   }
@@ -1125,10 +1104,6 @@
   .conversation-identity {
     flex-basis: 100%;
     gap: 8px;
-  }
-  .conversation-avatar {
-    width: 30px;
-    height: 30px;
   }
   .conversation-identity h2 {
     font-size: 15px;
