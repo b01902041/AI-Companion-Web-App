@@ -145,9 +145,10 @@ test("renaming a buddy updates the book, shelf, and chat", async ({ page }) => {
   await page.getByRole("button", { name: "Select Coco chat", exact: true }).click();
   await expect(page.getByRole("region", { name: "Conversation with Coco", exact: true })).toBeVisible();
   const avatar = page.getByRole("link", { name: "View Coco's profile", exact: true });
-  await avatar.hover();
-  await expect(avatar).toHaveCSS("background-color", "rgb(255, 229, 181)");
-  await avatar.click();
+  const chatName = avatar.getByRole("heading", { name: "Coco", exact: true });
+  await chatName.hover();
+  await expect(avatar).toHaveCSS("background-color", "rgb(255, 240, 214)");
+  await chatName.click();
   await expect(page.getByRole("heading", { name: "Coco", exact: true })).toBeVisible();
   const back = page.getByRole("link", { name: "Back to room", exact: true });
   const backColor = await back.evaluate((el) => getComputedStyle(el).backgroundColor);

@@ -40,16 +40,16 @@ export function ChatPanel({
       aria-label={`Conversation with ${plush.name}`}
     >
       <header className="conversation-heading">
-        <div className="conversation-identity">
-          <Link
-            className="chat-avatar conversation-profile-link"
-            href={`/shelf/${plush.id}?from=home`}
-            aria-label={`View ${plush.name}'s profile`}
-          >
+        <Link
+          className="conversation-identity conversation-profile-link"
+          href={`/shelf/${plush.id}?from=home`}
+          aria-label={`View ${plush.name}'s profile`}
+        >
+          <span className="chat-avatar">
             <Image src={plush.image} alt="" width={42} height={42} />
-          </Link>
+          </span>
           <h2>{plush.name}</h2>
-        </div>
+        </Link>
         <FriendshipMeter plush={plush} className="conversation-friendship" />
       </header>
       <div

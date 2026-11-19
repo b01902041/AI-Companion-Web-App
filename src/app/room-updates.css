@@ -351,11 +351,14 @@
   line-height: 1.2;
 }
 .conversation-profile-link {
-  transition: background 0.18s, box-shadow 0.18s;
+  padding: 6px 10px;
+  margin: -6px -10px;
+  border-radius: 16px;
+  color: inherit;
+  transition: background 0.18s;
 }
 .conversation-profile-link:hover {
-  background: #ffe5b5;
-  box-shadow: 0 0 0 3px #cf842d66;
+  background: #fff0d6;
 }
 .conversation-profile-link:focus-visible {
   outline: 3px solid #cf842d;
