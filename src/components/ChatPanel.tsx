@@ -32,7 +32,7 @@ export function ChatPanel({
   }, [onClose]);
   return (
     <section
-      className="room-conversation"
+      className="room-conversation conversation-switch-transition"
       aria-label={`Conversation with ${plush.name}`}
     >
       <header className="conversation-heading">

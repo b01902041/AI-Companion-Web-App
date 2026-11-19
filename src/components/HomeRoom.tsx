@@ -78,7 +78,8 @@ export function HomeRoom() {
     >
       <link rel="preload" as="image" href="/art/room-sage.webp" />
       <button
-        className={`design-room-bear reaction-${pose}`}
+        key={plush.id}
+        className={`design-room-bear buddy-switch-transition reaction-${pose}`}
         aria-label={`Talk to ${plush.name}`}
         onClick={() =>
           setSaying((n) =>
