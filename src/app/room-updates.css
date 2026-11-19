@@ -1889,6 +1889,20 @@
   background: linear-gradient(135deg, #ffe5ce, #f7d5b4);
   rotate: 2deg;
 }
+.design-polaroid .design-tape,
+.visit-sticky-note::before {
+  background: #d1ad72a6;
+  clip-path: polygon(2% 0, 98% 0, 95% 24%, 100% 50%, 95% 76%, 98% 100%, 1% 100%, 4% 76%, 0 50%, 4% 24%);
+  box-shadow: none;
+}
+.design-polaroid .design-tape {
+  width: 31%;
+  max-width: 120px;
+  height: clamp(22px, 3vw, 32px);
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(4deg);
+}
 .visit-sticky-note::before {
   content: "";
   position: absolute;
@@ -1896,9 +1910,7 @@
   left: calc(50% - 34px);
   width: 68px;
   height: 22px;
-  background: #d1ad72a6;
   rotate: 4deg;
-  clip-path: polygon(2% 0, 98% 0, 95% 24%, 100% 50%, 95% 76%, 98% 100%, 1% 100%, 4% 76%, 0 50%, 4% 24%);
 }
 .visit-sticky-note p {
   margin: 0;
