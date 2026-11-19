@@ -104,11 +104,15 @@
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
-  width: 100%;
-  padding: 12px 0 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  margin: 6px -10px 0 auto;
+  border-radius: 999px;
   color: #a06b24;
   font-size: 13px;
   font-weight: 900;
+  transition: background 0.18s, color 0.18s;
 }
 .room-action-tray {
   position: absolute;
@@ -357,11 +361,13 @@
   color: inherit;
   transition: background 0.18s, color 0.18s;
 }
-.conversation-profile-link:hover {
+.conversation-profile-link:hover,
+.buddy-speech > button:hover {
   background: #e9d5b5;
   color: #79430f;
 }
-.conversation-profile-link:focus-visible {
+.conversation-profile-link:focus-visible,
+.buddy-speech > button:focus-visible {
   outline: 3px solid #cf842d;
   outline-offset: 3px;
 }
@@ -1820,6 +1826,10 @@
 /* Direct visits and notes pinned inside each friend's room. */
 .cozy-map-page .page-heading p:not(.eyebrow) {
   color: #79430f;
+  margin-top: 4px;
+}
+.cozy-map-page .page-heading h1 {
+  margin-bottom: 0;
 }
 .cozy-map-page .page-heading .eyebrow {
   font-size: 13px;
@@ -2007,5 +2017,16 @@
   }
   .cozy-map-page .friend-house > span {
     font-size: 14px;
+  }
+}
+.design-nav-button > svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 0 #8b530b66);
+}
+@media (max-width: 650px) {
+  .design-nav-button > svg {
+    width: 27px;
+    height: 27px;
   }
 }

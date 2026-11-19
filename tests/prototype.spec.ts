@@ -3,6 +3,9 @@ test("room poses change automatically, and clicking makes the buddy speak", asyn
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "ME", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".toast")).toHaveText("");
   const bear = page.getByRole("button", {
     name: "Talk to Chocolate",
     exact: true,
@@ -14,7 +17,10 @@ test("room poses change automatically, and clicking makes the buddy speak", asyn
   await expect(bear.locator("img")).not.toHaveAttribute("src", initial!, {
     timeout: 10000,
   });
-  await page.getByRole("button", { name: "Chat with me", exact: true }).click();
+  const chatWithMe = page.getByRole("button", { name: "Chat with me", exact: true });
+  await chatWithMe.hover();
+  await expect(chatWithMe).toHaveCSS("background-color", "rgb(233, 213, 181)");
+  await chatWithMe.click();
   await expect(
     page.getByRole("region", {
       name: "Conversation with Chocolate",
@@ -80,7 +86,7 @@ test("chat switching preserves conversations and finishes pending replies", asyn
 });
 test("Buddy shelf opens the scrapbook profile", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(11);
   await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
   await expect(
@@ -244,7 +250,7 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Stella’s room" })).toHaveClass(
     /room-sage/,
   );
-  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
   await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
   await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
   await page.getByRole("link", { name: "HOME", exact: true }).click();
@@ -267,7 +273,7 @@ test("switching buddies and rooms survives navigation", async ({ page }) => {
     page.getByText("Come sit with me for a moment.", { exact: false }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
   await page.getByRole("link", { name: "Meet Butter", exact: true }).click();
   await expect(page.getByText("Self-care", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Back to the buddy shelf" }).click();
@@ -328,7 +334,7 @@ test("book tabs, clothing selection, and memory preview", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Talk to Chocolate", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
   await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Back to the buddy shelf" }),
@@ -437,7 +443,7 @@ test("shared photos appear only in that buddy’s memories", async ({ page }) =>
       exact: true,
     }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "Buddies", exact: true }).click();
+  await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
   await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
   await page.getByRole("tab", { name: "Memories", exact: true }).click();
   await expect(page.locator(".memory-photo-grid button")).toHaveCount(2);

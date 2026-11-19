@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import { UserRound } from "lucide-react";
 
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
-  { href: "/shelf", label: "Buddies", image: "/art/teddy-bear.svg" },
-  { href: "/map", label: "Friends", image: "/art/signpost-2-bold.svg" },
+  { href: "/shelf", label: "BUDDIES", image: "/art/teddy-bear.svg" },
+  { href: "/map", label: "FRIENDS", image: "/art/signpost-2-bold.svg" },
 ];
 export function HeartLevel({ level }: { level: number }) {
   return (
@@ -41,6 +42,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span>{label}</span>
             </Link>
           ))}
+        <button
+          className="design-nav-button"
+          type="button"
+          aria-label="ME"
+        >
+          <UserRound size={32} strokeWidth={2.8} aria-hidden="true" />
+          <span>ME</span>
+        </button>
       </nav>
       <main key={path} className="design-main page-transition">
         {children}
