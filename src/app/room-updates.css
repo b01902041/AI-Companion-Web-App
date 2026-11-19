@@ -194,7 +194,7 @@
   display: flex;
   border-radius: 32px;
   overflow: hidden;
-  background: #d18a12;
+  background: var(--cozy-orange);
   box-shadow: 0 4px 0 #8e5c1b22;
   border: 2px solid #d38a20;
 }
@@ -206,7 +206,7 @@
 .room-chat-list {
   min-width: 0;
   flex: 1;
-  background: #d18a12;
+  background: var(--cozy-orange);
   color: white;
   display: flex;
   flex-direction: column;
