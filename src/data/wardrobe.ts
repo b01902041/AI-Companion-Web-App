@@ -4,9 +4,14 @@ export const outfits = [
     id: "jersey",
     name: "Basketball jersey",
     level: 1,
-    image: "/art/shirt1.png",
+    image: "/art/shirt1-4e174cb121.png",
   },
-  { id: "scarf", name: "Garden shirt", level: 2, image: "/art/shirt2.png" },
+  {
+    id: "scarf",
+    name: "Garden shirt",
+    level: 2,
+    image: "/art/shirt2-b2609b6cd6.png",
+  },
 ] as const;
 export type OutfitId = (typeof outfits)[number]["id"];
 export function canWearOutfit(plush: Plush, id: string) {
