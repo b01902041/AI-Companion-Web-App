@@ -14,7 +14,7 @@ export function FriendshipMeter({
     probe = useRef<HTMLSpanElement>(null);
   const [geometry, setGeometry] = useState({ width: 0, heart: 24, label: 24 });
   const value = plush.friendshipXP;
-  const outside =
+  const afterFill =
     geometry.width === 0
       ? value < 40
       : (geometry.width * value) / 100 < geometry.heart + geometry.label + 10;
@@ -48,7 +48,7 @@ export function FriendshipMeter({
   return (
     <div
       ref={root}
-      className={`friendship-meter ${className} ${outside ? "value-outside" : ""}`}
+      className={`friendship-meter ${className} ${afterFill ? "value-after-fill" : ""}`}
       aria-label={`Friendship level ${plush.friendshipLevel}, ${value}%`}
     >
       <div
@@ -61,11 +61,18 @@ export function FriendshipMeter({
         aria-valuenow={value}
       >
         <span style={{ width: `${value}%` }}>
-          {!outside ? `${value}%` : ""}
+          {!afterFill ? `${value}%` : ""}
         </span>
+        {afterFill && (
+          <b
+            className="meter-trailing-value"
+            style={{ left: `max(calc(${value}% + 6px), ${geometry.heart + 4}px)` }}
+          >
+            {value}%
+          </b>
+        )}
       </div>
       <HeartLevel level={plush.friendshipLevel} />
-      {outside && <span className="meter-outside-value">{value}%</span>}
       <span
         ref={probe}
         className="meter-value-probe"

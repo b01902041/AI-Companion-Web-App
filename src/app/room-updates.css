@@ -1064,15 +1064,14 @@
 .friendship-meter {
   position: relative;
 }
-.friendship-meter.value-outside {
-  padding-right: 38px;
+.friendship-meter .design-progress {
+  position: relative;
 }
 .friendship-meter > .design-heart {
   position: absolute;
 }
-.meter-outside-value {
+.meter-trailing-value {
   position: absolute;
-  right: 0;
   top: 0;
   height: 100%;
   display: flex;
@@ -1093,15 +1092,12 @@
   line-height: 1;
 }
 .conversation-friendship .meter-value-probe {
-  font-size: 11px;
+  font-size: 12px;
 }
 .design-profile-friendship.friendship-meter {
   padding-right: 0;
 }
-.design-profile-friendship.friendship-meter.value-outside {
-  padding-right: 42px;
-}
-.design-profile-friendship .meter-outside-value {
+.design-profile-friendship .meter-trailing-value {
   font-size: 14px;
 }
 @media (min-width: 651px) and (max-width: 1000px) {
@@ -1145,11 +1141,11 @@
     height: 14px;
     margin: 1px 5px 0 auto;
   }
-  .conversation-friendship .meter-outside-value {
+  .conversation-friendship .meter-trailing-value {
     font-size: 11px;
   }
   .conversation-friendship .meter-value-probe {
-    font-size: 9px;
+    font-size: 11px;
   }
   .conversation-message p {
     font-size: 14px;

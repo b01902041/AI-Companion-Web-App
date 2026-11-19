@@ -367,14 +367,16 @@ test("conversation entry points and low friendship values", async ({
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "View Peaches's profile", exact: true })).toHaveAttribute("href", "/shelf/peach?from=home");
   await page.setViewportSize({ width: 390, height: 844 });
-  const low = page.locator(".conversation-friendship .meter-outside-value");
+  const low = page.locator(".conversation-friendship .meter-trailing-value");
   await expect(low).toHaveText("35%");
   await expect(low).toHaveCSS("color", "rgb(214, 47, 56)");
   const labelBox = await low.boundingBox();
   const trackBox = await page
     .locator(".conversation-friendship .design-progress")
     .boundingBox();
-  expect(labelBox!.x).toBeGreaterThan(trackBox!.x + trackBox!.width);
+  const fillBox = await page.locator(".conversation-friendship .design-progress > span").boundingBox();
+  expect(labelBox!.x).toBeGreaterThan(fillBox!.x + fillBox!.width);
+  expect(labelBox!.x + labelBox!.width).toBeLessThan(trackBox!.x + trackBox!.width);
   await page.getByRole("button", { name: "Close conversation" }).click();
   await page
     .getByRole("button", { name: "Talk to Peaches", exact: true })
