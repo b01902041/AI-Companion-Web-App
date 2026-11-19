@@ -95,30 +95,30 @@ test("Buddy shelf opens the scrapbook profile", async ({ page }) => {
     page.getByRole("link", { name: "Meet Chocolate" }),
   ).toBeVisible();
 });
-test("neighborhood, friend visit, and guestbook note", async ({ page }) => {
+test("direct house visits and notes pinned to the friend's room", async ({ page }) => {
   await page.goto("/map");
-  await page.getByRole("button", { name: "Select Emma’s Room" }).click();
-  await page.getByRole("link", { name: "Pop in for a visit" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Emma’s Room" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Wave hello", exact: true }).click();
-  await expect(
-    page.getByText("So lovely to see you!", { exact: false }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Leave a little note" }).click();
+  await expect(page.getByRole("heading", { name: "Visit your friends", exact: true })).toBeVisible();
+  await expect(page.locator(".visit-preview")).toHaveCount(0);
+  await page.getByRole("link", { name: "Visit Emma's Home", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Emma's Home", exact: true })).toBeVisible();
+  await expect(page.locator(".visit-guestbook")).toHaveCount(0);
+  const nav = await page.locator(".design-nav").boundingBox();
+  const room = await page.locator(".visit-room-art").boundingBox();
+  expect(room!.x).toBeGreaterThan(nav!.x + nav!.width);
+  await page.getByRole("button", { name: "Leave a note", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Your message for Emma" })).toBeFocused();
+  await page.getByRole("textbox").fill("   ");
+  await expect(page.getByRole("button", { name: "Post note", exact: true })).toBeDisabled();
   await page.getByRole("textbox").fill("A little sunshine for your cozy room!");
-  await page.getByRole("button", { name: "heart sticker" }).click();
-  await page.getByRole("button", { name: "Leave my note" }).click();
-  await expect(
-    page.getByText("“A little sunshine for your cozy room!”"),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Back to the neighborhood" }).click();
-  await page.getByRole("button", { name: "Select Emma’s Room" }).click();
-  await page.getByRole("link", { name: "Pop in for a visit" }).click();
-  await expect(
-    page.getByText("“A little sunshine for your cozy room!”"),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Post note", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".visit-sticky-note")).toHaveText("A little sunshine for your cozy room!");
+  await page.getByRole("link", { name: "Back to the neighborhood", exact: true }).click();
+  await page.getByRole("link", { name: "Visit Mia's Home", exact: true }).click();
+  await expect(page.locator(".visit-sticky-note")).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to the neighborhood", exact: true }).click();
+  await page.getByRole("link", { name: "Visit Emma's Home", exact: true }).click();
+  await expect(page.locator(".visit-sticky-note")).toHaveText("A little sunshine for your cozy room!");
 });
 test("renaming a buddy updates the book, shelf, and chat", async ({ page }) => {
   await page.goto("/shelf/pooh");

@@ -1,23 +1,16 @@
 "use client";
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, Trees } from "lucide-react";
+import { Compass, Trees } from "lucide-react";
 import { friends } from "@/data/friends";
 export function FriendMap() {
-  const [selected, setSelected] = useState(friends[0]);
   return (
     <section className="cozy-map-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">
-            <Compass size={13} /> OUR LITTLE NEIGHBORHOOD
-          </p>
-          <h1>Good friends, close by.</h1>
-          <p>Pick a little house and pop in to say hello.</p>
+          <p className="eyebrow">NEIGHBORHOOD</p>
+          <h1>Visit your friends</h1>
+          <p>Choose a friend&apos;s home to meet their buddies and leave a message.</p>
         </div>
-        <span className="pill">
-          <span className="status-dot" />3 little homes to visit
-        </span>
       </div>
       <div className="neighborhood">
         <svg
@@ -103,16 +96,15 @@ export function FriendMap() {
         <div className="map-label">
           <Trees size={19} />
           <span>
-            Willow Lane<small>A place for good company</small>
+            Friends&apos; Neighborhood
           </span>
         </div>
         {friends.map((friend, i) => (
-          <button
+          <Link
             key={friend.id}
-            aria-label={`Select ${friend.room}`}
-            aria-pressed={selected.id === friend.id}
-            className={`friend-house house-${i} ${selected.id === friend.id ? "selected" : ""}`}
-            onClick={() => setSelected(friend)}
+            aria-label={`Visit ${friend.room}`}
+            className={`friend-house house-${i}`}
+            href={`/map/${friend.id}`}
           >
             <svg viewBox="0 0 170 150" aria-hidden="true">
               <ellipse
@@ -167,29 +159,13 @@ export function FriendMap() {
               </g>
             </svg>
             <span>
-              <i className="status-dot" />
               {friend.room}
             </span>
-          </button>
+          </Link>
         ))}
         <div className="map-compass">
           <Compass size={34} strokeWidth={1} />
-          <span>Wander a little.</span>
         </div>
-      </div>
-      <div className="visit-preview">
-        <span className="friend-avatar" style={{ background: selected.color }}>
-          {selected.name[0]}
-        </span>
-        <div>
-          <span className="eyebrow">A DOOR IS ALWAYS OPEN</span>
-          <h2>{selected.room}</h2>
-          <p>{selected.note}</p>
-        </div>
-        <Link href={`/map/${selected.id}`} className="primary-button">
-          Pop in for a visit
-          <ArrowRight size={16} />
-        </Link>
       </div>
     </section>
   );

@@ -1817,3 +1817,180 @@
     padding-inline: 7px;
   }
 }
+/* Direct visits and notes pinned inside each friend's room. */
+.cozy-map-page .page-heading .eyebrow {
+  font-size: 13px;
+  font-weight: 900;
+}
+.cozy-map-page .friend-house:hover > span {
+  background: #f6e2bd;
+}
+.cozy-map-page .friend-house:focus-visible {
+  outline: 3px solid #a46a16;
+  outline-offset: 8px;
+  border-radius: 18px;
+}
+.friend-visit {
+  padding: 28px 32px 32px 148px;
+  min-height: 100dvh;
+}
+.friend-visit .visit-room-art {
+  height: calc(100dvh - 60px);
+  min-height: 620px;
+  border: 2px solid #dfbd8e;
+  border-radius: 26px;
+}
+.friend-visit .visit-room-header {
+  left: 24px;
+  right: 24px;
+  top: 24px;
+  flex-direction: row;
+  align-items: center;
+  z-index: 2;
+}
+.visit-room-header > .design-back {
+  position: static;
+  flex-shrink: 0;
+}
+.friend-visit .visit-room-header > div {
+  padding: 10px 20px;
+}
+.friend-visit .visit-room-header h1 {
+  margin: 0;
+}
+.friend-visit .visit-plush {
+  left: 26%;
+  width: 36%;
+  height: 53%;
+  bottom: 12%;
+}
+.visit-sticky-notes {
+  position: absolute;
+  top: 125px;
+  right: 24px;
+  width: clamp(210px, 24%, 300px);
+  max-height: calc(100% - 245px);
+  overflow-y: auto;
+  padding: 16px 10px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #ba8b4a transparent;
+  overscroll-behavior: contain;
+}
+.visit-sticky-note {
+  position: relative;
+  background: linear-gradient(135deg, #fff2b8, #f7dfa0);
+  padding: 29px 20px 24px;
+  margin: 0 0 26px;
+  color: #79430f;
+  box-shadow: 2px 7px 10px #69431e26;
+  rotate: -2deg;
+}
+.visit-sticky-note:nth-child(even) {
+  background: linear-gradient(135deg, #ffe5ce, #f7d5b4);
+  rotate: 2deg;
+}
+.visit-sticky-note::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 34px);
+  width: 68px;
+  height: 22px;
+  background: #d1ad72a6;
+  rotate: 4deg;
+  clip-path: polygon(2% 0, 98% 0, 95% 24%, 100% 50%, 95% 76%, 98% 100%, 1% 100%, 4% 76%, 0 50%, 4% 24%);
+}
+.visit-sticky-note p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.visit-note-dialog {
+  background: #fff8e8;
+  border: 2px solid #dfbd8e;
+  width: 480px;
+  color: #79430f;
+}
+.visit-note-form {
+  display: grid;
+  gap: 16px;
+}
+.visit-note-form label {
+  font-size: 17px;
+  font-weight: 800;
+}
+.visit-note-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 16px;
+  border: 2px solid #dfbd8e;
+  border-radius: 15px;
+  background: #fff6d9;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.visit-note-form textarea:focus-visible {
+  outline: 2px solid #cf842d;
+  outline-offset: 3px;
+}
+.visit-note-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+}
+.visit-note-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 650px) {
+  .friend-visit {
+    padding: 22px 14px 24px 88px;
+  }
+  .friend-visit .visit-room-art {
+    height: calc(100dvh - 46px);
+    min-height: 660px;
+    border-radius: 22px;
+  }
+  .friend-visit .visit-room-header {
+    left: 14px;
+    right: 14px;
+    top: 18px;
+    gap: 10px;
+  }
+  .friend-visit .visit-room-header > div {
+    padding: 10px 12px;
+  }
+  .friend-visit .visit-room-header h1 {
+    font-size: 20px;
+  }
+  .friend-visit .visit-plush {
+    left: 10%;
+    width: 80%;
+    height: 40%;
+    bottom: 13%;
+  }
+  .friend-visit .visit-actions {
+    left: 18px;
+    right: 18px;
+    bottom: 24px;
+  }
+  .visit-sticky-notes {
+    left: 14px;
+    right: 14px;
+    top: 110px;
+    width: auto;
+    max-height: 220px;
+  }
+  .visit-sticky-note p {
+    font-size: 17px;
+  }
+  .cozy-map-page .friend-house > span {
+    font-size: 14px;
+  }
+}

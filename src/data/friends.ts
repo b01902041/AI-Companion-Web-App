@@ -3,7 +3,7 @@ export const friends: Friend[] = [
   {
     id: "mia",
     name: "Mia",
-    room: "Mia’s Cottage",
+    room: "Mia's Home",
     buddyId: "clover",
     color: "#dca39a",
     note: "Probably reading by the window",
@@ -11,7 +11,7 @@ export const friends: Friend[] = [
   {
     id: "emma",
     name: "Emma",
-    room: "Emma’s Room",
+    room: "Emma's Home",
     buddyId: "moss",
     color: "#9da88a",
     note: "The kettle is always on",
@@ -19,7 +19,7 @@ export const friends: Friend[] = [
   {
     id: "alex",
     name: "Alex",
-    room: "Alex’s Hideout",
+    room: "Alex's Home",
     buddyId: "miso",
     color: "#c5ad86",
     note: "A tiny hideaway for big ideas",
