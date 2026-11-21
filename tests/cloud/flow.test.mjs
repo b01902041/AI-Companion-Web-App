@@ -229,8 +229,7 @@ test(
       }
       browser = await chromium.launch({
         executablePath:
-          process.env.CHROMIUM_PATH ||
-          "/Users/claire/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+          process.env.CHROMIUM_PATH || undefined,
         args: ["--no-sandbox"],
       });
       const page = await browser.newPage({
