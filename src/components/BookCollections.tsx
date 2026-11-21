@@ -66,7 +66,7 @@ export function BookMemories({ plush }: { plush: Plush }) {
     {
       name: "Original plush",
       src: plush.originalPhoto || plush.image,
-      date: "Apr 23, 2024",
+      date: plush.createdAt ? new Date(plush.createdAt).toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"}) : "Apr 23, 2024",
     },
     ...(conversations[plush.id] || [])
       .filter((m) => m.image)
@@ -102,7 +102,7 @@ export function BookMemories({ plush }: { plush: Plush }) {
                   alt={m.name}
                   fill
                   sizes="20vw"
-                  unoptimized={m.src.startsWith("blob:")}
+                  unoptimized={m.src.startsWith("blob:") || m.src.startsWith("http")}
                 />
               </button>
             ) : (
@@ -128,7 +128,7 @@ export function BookMemories({ plush }: { plush: Plush }) {
             alt={moments[selected].name}
             width={650}
             height={420}
-            unoptimized={moments[selected].src.startsWith("blob:")}
+            unoptimized={moments[selected].src.startsWith("blob:") || moments[selected].src.startsWith("http")}
           />
         </Dialog>,
         document.body,

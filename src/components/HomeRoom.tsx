@@ -93,6 +93,7 @@ export function HomeRoom() {
     setChat(true);
     setActionsOpen(false);
   };
+  if (!plush) return <section className="account-page"><div className="account-card"><h1>Your little world starts here.</h1><p>Upload your plush’s photo, give them a name, and choose their personality.</p><Link className="cozy-button" href="/create">Create your first buddy</Link></div></section>;
   return (
     <section
       className={`design-room room-${background} room-v2 ${chat ? "chat-open" : ""}`}
@@ -226,7 +227,7 @@ export function HomeRoom() {
                 }}
               >
                 <span className="chat-avatar">
-                  <Image src={b.image} alt="" width={42} height={42} />
+                  <Image unoptimized={b.image.startsWith("http")} src={b.image} alt="" width={42} height={42} />
                 </span>
                 <span>
                   <strong>{b.name}</strong>
@@ -286,7 +287,7 @@ export function HomeRoom() {
                     setPicker(null);
                   }}
                 >
-                  <Image src={b.image} alt="" width={100} height={110} />
+                  <Image unoptimized={b.image.startsWith("http")} src={b.image} alt="" width={100} height={110} />
                   <strong>{b.name}</strong>
                   {activeId === b.id && <Check size={18} />}
                 </button>

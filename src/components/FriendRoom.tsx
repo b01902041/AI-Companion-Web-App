@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, PenLine } from "lucide-react";
+import { plushies } from "@/data/plushies";
 import { friends } from "@/data/friends";
 import { useBuddies } from "./BuddyProvider";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +24,7 @@ export function FriendRoom({ id }: { id: string }) {
         <Link href="/map">Back to the neighborhood</Link>
       </div>
     );
-  const plush = buddies.find((p) => p.id === friend.buddyId)!;
+  const plush = buddies.find((p) => p.id === friend.buddyId) || plushies.find((p) => p.id === friend.buddyId)!;
   return (
     <section className="friend-visit">
       <div className={`visit-room-art ${id === "mia" ? "sunny" : "sage"}`}>

@@ -10,7 +10,9 @@ import {
 import { openingMessages, replyFor } from "@/data/conversations";
 import { plushies } from "@/data/plushies";
 import { Plush, Message, GuestEntry } from "@/data/types";
-interface BuddyState {
+import { CloudBuddyProvider } from "./CloudBuddyProvider";
+import { cloudConfigured } from "@/lib/supabase";
+export interface BuddyState {
   buddies: Plush[];
   activeId: string;
   setActiveId: (id: string) => void;
@@ -21,7 +23,7 @@ interface BuddyState {
   favoriteIds: string[];
   toggleFavorite: (id: string) => void;
   conversations: Record<string, Message[]>;
-  sendMessage: (id: string, text: string) => void;
+  sendMessage: (id: string, text: string) => void | Promise<boolean>;
   sendPhoto: (id: string, file: File) => void;
   typingIds: string[];
   saveConversation: (id: string, messages: Message[]) => void;
@@ -29,8 +31,8 @@ interface BuddyState {
   addNote: (id: string, entry: GuestEntry) => void;
   notify: (text: string) => void;
 }
-const Context = createContext<BuddyState | null>(null);
-export function BuddyProvider({ children }: { children: ReactNode }) {
+export const Context = createContext<BuddyState | null>(null);
+export function DemoBuddyProvider({ children }: { children: ReactNode }) {
   const [buddies, setBuddies] = useState(plushies);
   const [activeId, setActiveId] = useState("pooh");
   const [background, setBackground] = useState<"sunny" | "sage">("sunny");
@@ -182,6 +184,13 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
         {toast}
       </div>
     </Context.Provider>
+  );
+}
+export function BuddyProvider({ children }: { children: ReactNode }) {
+  return cloudConfigured ? (
+    <CloudBuddyProvider>{children}</CloudBuddyProvider>
+  ) : (
+    <DemoBuddyProvider>{children}</DemoBuddyProvider>
   );
 }
 export function useBuddies() {

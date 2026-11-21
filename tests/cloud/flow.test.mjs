@@ -1,0 +1,425 @@
+// Runs the real Next.js client/API against deterministic local Auth, Storage and AI adapters.
+// PostgreSQL RLS and quota behavior are independently tested by test:backend.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import { readFile, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { chromium } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+const PORT = 3217,
+  SERVICE = 4317;
+const users = {
+  alice: {
+    id: "11111111-1111-4111-8111-111111111111",
+    email: "alice@example.com",
+  },
+  bob: { id: "22222222-2222-4222-8222-222222222222", email: "bob@example.com" },
+};
+const photo = await readFile(
+  new URL("../../public/photos/bear.webp", import.meta.url),
+);
+const rows = {
+  companion_buddies: [],
+  companion_messages: [],
+  companion_memories: [],
+  companion_settings: [],
+};
+const prompts = [];
+let failAI = false,
+  denyQuota = false;
+const server = http.createServer(async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile,x-upsert",
+  );
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET,POST,PATCH,DELETE,OPTIONS",
+  );
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+  const url = new URL(req.url, `http://localhost:${SERVICE}`),
+    path = url.pathname;
+  const key = (req.headers.authorization || "").replace("Bearer ", "");
+  const who = users[key];
+  let raw = Buffer.alloc(0);
+  for await (const chunk of req) raw = Buffer.concat([raw, chunk]);
+  let body = {};
+  try {
+    body = JSON.parse(raw.toString() || "{}");
+  } catch {}
+  const send = (data, status = 200) => {
+    res.writeHead(status, { "content-type": "application/json" });
+    res.end(JSON.stringify(data));
+  };
+  if (path === "/auth/v1/otp") return send({});
+  if (path === "/auth/v1/verify") {
+    if (body.token !== "123456") return send({ msg: "Invalid code" }, 400);
+    const user = body.email === "bob@example.com" ? users.bob : users.alice;
+    return send({
+      access_token: user === users.alice ? "alice" : "bob",
+      refresh_token: "fixture-refresh",
+      token_type: "bearer",
+      expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      user: {
+        ...user,
+        aud: "authenticated",
+        role: "authenticated",
+        app_metadata: {},
+        user_metadata: {},
+        created_at: new Date().toISOString(),
+      },
+    });
+  }
+  if (path === "/auth/v1/user")
+    return who ? send(who) : send({ message: "Invalid token" }, 401);
+  if (path === "/auth/v1/logout") return send({});
+  if (path === "/v1/responses") {
+    prompts.push(body);
+    if (failAI)
+      return send(
+        {
+          error: { message: "Temporary fixture outage", type: "server_error" },
+        },
+        500,
+      );
+    const text = body.instructions.includes("My exam is on Monday")
+      ? "I remember your Monday exam. One small step at a time."
+      : "Hello! I’m here with a little encouragement.";
+    return send({
+      id: "resp_fixture",
+      object: "response",
+      created_at: Math.floor(Date.now() / 1000),
+      status: "completed",
+      model: "gpt-4.1-mini",
+      output: [
+        {
+          id: "msg_fixture",
+          type: "message",
+          role: "assistant",
+          status: "completed",
+          content: [{ type: "output_text", text, annotations: [] }],
+        },
+      ],
+    });
+  }
+  if (path.startsWith("/storage/v1/object/sign/")) {
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "image/webp" });
+      return res.end(photo);
+    }
+    return send({
+      signedURL: path.replace("/storage/v1", "") + "?token=fixture",
+    });
+  }
+  if (path.startsWith("/storage/v1/object/"))
+    return send({ Key: path.split("/object/")[1] });
+  if (!who) return send({ message: "Unauthorized" }, 401);
+  if (path === "/rest/v1/rpc/reserve_companion_chat") return send(!denyQuota);
+  if (path === "/rest/v1/rpc/complete_companion_reply") {
+    const msg = rows.companion_messages.find(
+      (m) => m.id === body.message_id && m.user_id === who.id,
+    );
+    if (!msg) return send({ message: "Missing" }, 404);
+    let reply = rows.companion_messages.find((m) => m.reply_to === msg.id);
+    if (!reply) {
+      reply = {
+        id: randomUUID(),
+        user_id: who.id,
+        buddy_id: msg.buddy_id,
+        role: "assistant",
+        content: body.reply_text,
+        reply_to: msg.id,
+        created_at: new Date().toISOString(),
+      };
+      rows.companion_messages.push(reply);
+      const buddy = rows.companion_buddies.find((b) => b.id === msg.buddy_id);
+      buddy.state.friendshipXP += 4;
+    }
+    return send(reply);
+  }
+  const table = path.split("/").pop();
+  if (!rows[table]) return send({ message: "Unknown endpoint" }, 404);
+  let found = rows[table].filter((row) => row.user_id === who.id);
+  for (const [field, condition] of url.searchParams) {
+    if (condition.startsWith("eq."))
+      found = found.filter((row) => String(row[field]) === condition.slice(3));
+  }
+  if (req.method === "POST") {
+    const data = Array.isArray(body) ? body : [body];
+    const added = data.map((row) => ({
+      id: randomUUID(),
+      user_id: who.id,
+      created_at: new Date().toISOString(),
+      ...row,
+    }));
+    if (table === "companion_settings")
+      rows[table] = rows[table].filter((row) => row.user_id !== who.id);
+    rows[table].push(...added);
+    return send(
+      req.headers.accept?.includes("object+json") ? added[0] : added,
+      201,
+    );
+  }
+  if (req.method === "DELETE") {
+    rows[table] = rows[table].filter((row) => !found.includes(row));
+    return send(null);
+  }
+  if (req.method === "PATCH") {
+    found.forEach((row) => Object.assign(row, body));
+    return send(found);
+  }
+  if (url.searchParams.get("order")?.includes("desc"))
+    found = found.toReversed();
+  found = found.slice(0, Number(url.searchParams.get("limit") || 10000));
+  return send(
+    req.headers.accept?.includes("object+json") ? found[0] || null : found,
+  );
+});
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+test(
+  "sign in, create, real API chat, explicit memory, retry, reload, and account isolation",
+  { timeout: 180000 },
+  async () => {
+    await new Promise((resolve) =>
+      server.listen(SERVICE, "127.0.0.1", resolve),
+    );
+    await writeFile(
+      ".tsconfig.cloud-test.json",
+      await readFile("tsconfig.json", "utf8"),
+    );
+    let logs = "";
+    const app = spawn(
+      process.execPath,
+      ["node_modules/next/dist/bin/next", "dev", "--port", String(PORT)],
+      {
+        env: {
+          ...process.env,
+          NEXT_DIST_DIR: ".next-cloud-test",
+          NEXT_TEST_TSCONFIG: ".tsconfig.cloud-test.json",
+          NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${SERVICE}`,
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "fixture-public-key",
+          OPENAI_API_KEY: "fixture-server-key",
+          OPENAI_BASE_URL: `http://127.0.0.1:${SERVICE}/v1`,
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
+    app.stdout.on("data", (d) => {
+      logs += d;
+    });
+    app.stderr.on("data", (d) => {
+      logs += d;
+    });
+    let browser;
+    try {
+      for (let i = 0; i < 90; i++) {
+        if (app.exitCode !== null)
+          throw new Error(`Test server exited: ${logs}`);
+        try {
+          if ((await fetch(`http://localhost:${PORT}`)).ok) break;
+        } catch {}
+        await wait(500);
+      }
+      browser = await chromium.launch({
+        executablePath:
+          process.env.CHROMIUM_PATH ||
+          "/Users/claire/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+        args: ["--no-sandbox"],
+      });
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 900 },
+      });
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(`http://localhost:${PORT}`);
+      const signIn = async (email) => {
+        await page.getByLabel("Email address").fill(email);
+        await page.getByRole("button", { name: "Email me a code" }).click();
+        await page.getByLabel("Code from your email").fill("123456");
+        await page
+          .getByRole("button", { name: "Sign in", exact: true })
+          .click();
+      };
+      await signIn("alice@example.com");
+      await page.getByRole("link", { name: "Create your first buddy" }).click();
+      await page.getByLabel("Plush photo").setInputFiles({
+        name: "bear.webp",
+        mimeType: "image/webp",
+        buffer: photo,
+      });
+      await page.getByLabel("What’s your buddy’s name?").fill("Moon");
+      await page.getByLabel("Their personality").selectOption("quiet");
+      await page.getByRole("button", { name: "Bring my buddy home" }).click();
+      await page.getByRole("button", { name: "Expand conversation" }).click();
+      await page
+        .getByRole("textbox", { name: "Your message" })
+        .fill("Hello Moon");
+      await page
+        .getByRole("button", { name: "Send message", exact: true })
+        .click();
+      await page
+        .getByText("Hello! I’m here with a little encouragement.", {
+          exact: true,
+        })
+        .waitFor();
+      assert.equal(prompts[0].store, false);
+      assert.match(prompts[0].instructions, /Quiet, steady, reassuring/);
+      // Memory is an explicit action, never automatically extracted from chat.
+      assert.equal(rows.companion_memories.length, 0);
+      await page
+        .getByRole("button", { name: "Remember: Hello Moon", exact: true })
+        .click();
+      await page
+        .getByLabel("Memory", { exact: true })
+        .fill("My exam is on Monday");
+      await page
+        .getByRole("dialog", { name: "Remember this" })
+        .getByRole("button", { name: "Save memory", exact: true })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Remember this" })
+        .waitFor({ state: "hidden" });
+      await page.getByRole("link", { name: "Memories", exact: true }).click();
+      await page.getByText("My exam is on Monday", { exact: true }).waitFor();
+      await page.getByRole("link", { name: "HOME", exact: true }).click();
+      await page.getByRole("button", { name: "Expand conversation" }).click();
+      await page
+        .getByRole("textbox", { name: "Your message" })
+        .fill("Any encouragement?");
+      await page
+        .getByRole("button", { name: "Send message", exact: true })
+        .click();
+      await page
+        .getByText("I remember your Monday exam. One small step at a time.", {
+          exact: true,
+        })
+        .waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(500);
+      const pane = await page.locator(".room-conversation").boundingBox();
+      assert.ok(pane.x+pane.width<=390, `Conversation overflows mobile: ${JSON.stringify(pane)}`);
+      await page.screenshot({
+        path: "/tmp/ai-companion-chat-mobile.png",
+        fullPage: true,
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      const heading = await page.locator(".conversation-heading").boundingBox();
+      const meter = await page
+        .locator(".conversation-friendship")
+        .boundingBox();
+      assert.ok(meter.x + meter.width <= heading.x + heading.width + 1);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.reload();
+      await page.getByRole("button", { name: "Expand conversation" }).click();
+      await page.getByText("Hello Moon", { exact: true }).waitFor();
+      await page
+        .getByLabel("Choose a photo", { exact: true })
+        .setInputFiles({
+          name: "memory.webp",
+          mimeType: "image/webp",
+          buffer: photo,
+        });
+      await page.locator(".conversation-photo").waitFor();
+      await page.getByText("Moon is thinking…").waitFor({ state: "hidden" });
+      failAI = true;
+      await page
+        .getByRole("textbox", { name: "Your message" })
+        .fill("Try again later");
+      await page
+        .getByRole("button", { name: "Send message", exact: true })
+        .click();
+      await page.getByRole("button", { name: "Retry reply" }).waitFor();
+      assert.equal(
+        rows.companion_messages.filter((m) => m.content === "Try again later")
+          .length,
+        1,
+      );
+      await page.reload();
+      await page.getByRole("button", { name: "Expand conversation" }).click();
+      await page.getByRole("button", { name: "Retry reply" }).waitFor();
+      failAI = false;
+      await page.getByRole("button", { name: "Retry reply" }).click();
+      await page
+        .getByRole("button", { name: "Retry reply" })
+        .waitFor({ state: "hidden" });
+      await page.getByRole("link", { name: "Memories", exact: true }).click();
+      await page.getByRole("button", { name: "Delete memory" }).click();
+      await page
+        .getByText("My exam is on Monday", { exact: true })
+        .waitFor({ state: "hidden" });
+      await page.screenshot({
+        path: "/tmp/ai-companion-memories.png",
+        fullPage: true,
+      });
+      await page.getByRole("link", { name: "FRIENDS", exact: true }).click();
+      await page.getByRole("link", { name: "Visit Mia's Home" }).click();
+      await page.getByRole("heading", { name: "Mia's Home" }).waitFor();
+      await page.getByRole("button", { name: "ME", exact: true }).click();
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await page.getByLabel("Email address").waitFor();
+      await signIn("bob@example.com");
+      await page.getByRole("link", { name: "HOME", exact: true }).click();
+      await page
+        .getByRole("link", { name: "Create your first buddy" })
+        .waitFor();
+      assert.equal(await page.getByText("Moon", { exact: true }).count(), 0);
+      const anon = await fetch(`http://localhost:${PORT}/api/chat`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageId: randomUUID() }),
+      });
+      assert.equal(anon.status, 401);
+      const cross = await fetch(`http://localhost:${PORT}/api/chat`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer bob",
+        },
+        body: JSON.stringify({ messageId: rows.companion_messages[0].id }),
+      });
+      assert.equal(cross.status, 404);
+      denyQuota = true;
+      const pending = {
+        id: randomUUID(),
+        buddy_id: rows.companion_buddies[0].id,
+        user_id: users.alice.id,
+        role: "user",
+        content: "Quota",
+        created_at: new Date().toISOString(),
+      };
+      rows.companion_messages.push(pending);
+      const limited = await fetch(`http://localhost:${PORT}/api/chat`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer alice",
+        },
+        body: JSON.stringify({ messageId: pending.id }),
+      });
+      assert.equal(limited.status, 429);
+      assert.deepEqual(errors, []);
+      await page.screenshot({
+        path: "/tmp/ai-companion-account.png",
+        fullPage: true,
+      });
+    } catch (error) {
+      console.error(logs.slice(-8000));
+      throw error;
+    } finally {
+      if (browser) await browser.close();
+      app.kill("SIGTERM");
+      await new Promise((resolve) => server.close(resolve));
+    }
+  },
+);

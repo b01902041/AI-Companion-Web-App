@@ -2,8 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Send, ImagePlus } from "lucide-react";
+import { Send, ImagePlus, Bookmark } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
+import { useCloudAccount } from "./CloudBuddyProvider";
+import { Dialog } from "./Dialog";
+import { createPortal } from "react-dom";
 import { FriendshipMeter } from "./FriendshipMeter";
 import { openingMessages } from "@/data/conversations";
 import { Plush } from "@/data/types";
@@ -17,15 +20,20 @@ export function ChatPanel({
   width?: number;
 }) {
   const { conversations, sendMessage, sendPhoto, typingIds } = useBuddies();
+  const account = useCloudAccount();
+  const [memoryDraft, setMemoryDraft] = useState<string | null>(null);
+  const [savingMemory, setSavingMemory] = useState(false);
   const messages = conversations[plush.id] || openingMessages(plush);
   const typing = typingIds.includes(plush.id);
   const [input, setInput] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const latestMessageId = messages.at(-1)?.id;
   useEffect(() => {
     const el = log.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [messages.length, typing]);
+  }, [latestMessageId, typing]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -46,11 +54,24 @@ export function ChatPanel({
           aria-label={`View ${plush.name}'s profile`}
         >
           <span className="chat-avatar">
-            <Image src={plush.image} alt="" width={42} height={42} />
+            <Image
+              unoptimized={plush.image.startsWith("http")}
+              src={plush.image}
+              alt=""
+              width={42}
+              height={42}
+            />
           </span>
           <h2>{plush.name}</h2>
         </Link>
-        <FriendshipMeter plush={plush} className="conversation-friendship" />
+        <div className="chat-tools">
+          <FriendshipMeter plush={plush} className="conversation-friendship" />
+          {account && (
+            <Link className="quiet-button" href="/account">
+              Memories
+            </Link>
+          )}
+        </div>
       </header>
       <div
         ref={log}
@@ -59,6 +80,22 @@ export function ChatPanel({
         aria-label="Conversation"
         aria-live="polite"
       >
+        {account?.hasOlder[plush.id] && (
+          <button
+            className="quiet-button"
+            disabled={loadingOlder}
+            onClick={async () => {
+              setLoadingOlder(true);
+              try {
+                await account.loadOlder(plush.id);
+              } finally {
+                setLoadingOlder(false);
+              }
+            }}
+          >
+            {loadingOlder ? "Loading…" : "Load earlier messages"}
+          </button>
+        )}
         {messages.map((m) => (
           <div key={m.id} className={`conversation-message ${m.from}`}>
             {m.image ? (
@@ -78,8 +115,30 @@ export function ChatPanel({
             ) : (
               <p>{m.text}</p>
             )}
+            {account && m.text && (
+              <button
+                className="quiet-button remember-message"
+                type="button"
+                aria-label={`Remember: ${m.text.slice(0, 40)}`}
+                onClick={() => setMemoryDraft(m.text.slice(0, 500))}
+              >
+                <Bookmark size={13} /> Remember
+              </button>
+            )}
           </div>
         ))}
+        {account?.failed[plush.id] && !typing && (
+          <div className="chat-retry" role="alert">
+            Your message is saved, but your buddy couldn’t reply.{" "}
+            <button
+              className="quiet-button"
+              type="button"
+              onClick={() => account.retry(plush.id, account.failed[plush.id])}
+            >
+              Retry reply
+            </button>
+          </div>
+        )}
         {typing && (
           <p className="conversation-typing" role="status">
             {plush.name} is thinking…
@@ -88,11 +147,11 @@ export function ChatPanel({
       </div>
       <form
         className="conversation-input"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           if (!input.trim() || typing) return;
-          sendMessage(plush.id, input);
-          setInput("");
+          const result = await sendMessage(plush.id, input);
+          if (result !== false) setInput("");
         }}
       >
         <button
@@ -130,6 +189,52 @@ export function ChatPanel({
           <Send size={19} />
         </button>
       </form>
+      {memoryDraft !== null &&
+        account &&
+        createPortal(
+          <Dialog
+            title="Remember this"
+            onClose={() => {
+              if (!savingMemory) setMemoryDraft(null);
+            }}
+          >
+            <form
+              className="account-card"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingMemory(true);
+                try {
+                  await account.remember(plush.id, memoryDraft);
+                  setMemoryDraft(null);
+                } catch {
+                } finally {
+                  setSavingMemory(false);
+                }
+              }}
+            >
+              <p>
+                Edit what you want {plush.name} to keep in mind. You can delete
+                it later in Memories.
+              </p>
+              <label htmlFor="remember-draft">Memory</label>
+              <textarea
+                id="remember-draft"
+                autoFocus
+                value={memoryDraft}
+                onChange={(e) => setMemoryDraft(e.target.value)}
+                maxLength={500}
+                required
+              />
+              <button
+                className="cozy-button"
+                disabled={savingMemory || !memoryDraft.trim()}
+              >
+                Save memory
+              </button>
+            </form>
+          </Dialog>,
+          document.body,
+        )}
     </section>
   );
 }

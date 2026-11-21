@@ -164,7 +164,7 @@ test("renaming a buddy updates the book, shelf, and chat", async ({ page }) => {
   await back.click();
   await expect(page.getByRole("button", { name: "Talk to Coco", exact: true })).toBeVisible();
 });
-test("plus opens the photo upload preview and has hover feedback", async ({
+test("plus opens the photo upload form and has hover feedback", async ({
   page,
 }) => {
   await page.goto("/shelf");
@@ -190,13 +190,12 @@ test("plus opens the photo upload preview and has hover feedback", async ({
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.locator("input[type=file]")).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Choose a photo", exact: true })
-    .click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Photo upload is coming soon." }),
-  ).toBeVisible();
+  await expect(page.locator("input[type=file]")).toHaveCount(1);
+  await page.getByLabel("Plush photo").setInputFiles({ name:"plush.png", mimeType:"image/png", buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a4l8AAAAASUVORK5CYII=", "base64") });
+  await expect(page.getByAltText("Your plush preview")).toBeVisible();
+  await page.getByLabel("What’s your buddy’s name?").fill("My plush");
+  await expect(page.getByRole("button", {name:"Bring my buddy home"})).toBeDisabled();
+  await expect(page.getByRole("status").filter({hasText:"You’re in demo mode."})).toBeVisible();
   await page.getByRole("link", { name: "Back to your buddies" }).click();
   await expect(page.getByRole("link", { name: /^Meet / })).toHaveCount(11);
 });

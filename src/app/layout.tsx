@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {
   title: "AI Companion",
   description:
-    "A cozy little world for your favorite plush companions. An interactive UI prototype.",
+    "A cozy little world for your favorite plush companions. Conversations and memories with your own plush companion.",
 };
 export default function RootLayout({
   children,

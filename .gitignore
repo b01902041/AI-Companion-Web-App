@@ -8,3 +8,9 @@ playwright-report/
 
 next-env.d.ts
 .vercel
+
+!.env.example
+
+.next-cloud-test/
+
+.tsconfig.cloud-test.json

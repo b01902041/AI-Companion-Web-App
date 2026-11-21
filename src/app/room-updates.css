@@ -2015,3 +2015,45 @@
     font-size: 14px;
   }
 }
+
+/* Account and onboarding reuse the room's cream, amber and Nunito styling. */
+.account-page { min-height:100dvh; padding:48px 32px 48px 148px; color:#79430f; background:#fbf2d3; display:grid; place-items:center; }
+.account-card { width:min(100%,740px); padding:36px; border:2px solid #e2c294; border-radius:28px; background:#fff9ed; box-shadow:0 6px 0 #e2c29440; }
+.account-card h1 { font-size:clamp(28px,3vw,38px); line-height:1.2; margin:12px 0; font-weight:900; }
+.account-card h2 { font-size:24px; margin-top:28px; font-weight:900; }
+.account-card p { font-size:17px; line-height:1.6; margin:12px 0; }
+.account-kicker { font-weight:900; color:#b78443; letter-spacing:.08em; }
+.account-card form, .buddy-create-fields { display:flex; flex-direction:column; gap:12px; margin:24px 0; text-align:left; }
+.account-card label, .buddy-create-fields label { font-size:17px; font-weight:900; }
+.account-card input, .account-card textarea, .account-card select, .buddy-create-fields input, .buddy-create-fields select { width:100%; min-width:0; color:#79430f; background:#fffdf7; border:2px solid #dfbd8c; border-radius:14px; padding:12px 14px; font:inherit; font-size:17px; }
+.account-card textarea { min-height:110px; resize:vertical; }
+.account-card :is(input,textarea,select):focus-visible, .buddy-create-fields :is(input,select):focus-visible { outline:3px solid #ce842e; outline-offset:3px; }
+.account-card .account-small, .buddy-create-fields p { font-size:14px; line-height:1.6; }
+.account-card [role=alert], .buddy-create-fields [role=alert] { color:#ac2929; }
+.quiet-button { padding:8px 12px; border-radius:999px; color:#79430f; background:transparent; font-weight:900; cursor:pointer; transition:background .18s; }
+.quiet-button:hover { background:#e9d5b5; }
+.quiet-button:focus-visible { outline:2px solid #79430f; outline-offset:2px; }
+.saved-memories { padding:0; list-style:none; }
+.saved-memories li { margin:14px 0; padding:16px; border-radius:18px; background:#f6e6c8; overflow-wrap:anywhere; }
+.buddy-create-fields { width:min(100%,480px); margin:28px auto 0; }
+.upload-real-preview { height:220px; width:100%; object-fit:contain; border-radius:18px; }
+.remember-message { display:block; margin:6px 0 0 auto; font-size:12px; }
+.chat-tools { display:flex; align-items:center; gap:4px; }
+.chat-tools a { font-size:13px; white-space:nowrap; }
+.chat-retry { color:#79430f; font-size:15px; padding:12px; border-radius:14px; background:#fff2d6; margin:12px 0; }
+.conversation-message .remember-message { line-height:1.3; }
+@media(max-width:650px) {
+ .account-page { padding:24px 14px 24px 88px; }
+ .account-card { padding:22px 16px; border-radius:22px; }
+ .account-card p { font-size:16px; }
+ .chat-tools a { font-size:11px; }
+ .account-card .cozy-button { padding-inline:14px; }
+}
+.sign-in-page { padding:32px 20px; }
+.sign-in-page .account-card { max-width:580px; }
+.chat-tools { margin-left:auto; }
+@media(max-width:650px) {
+ .chat-tools:has(a) { width:100%; justify-content:space-between; gap:8px; }
+ .chat-tools:has(a) .conversation-friendship { margin-left:0; margin-right:0; width:62%; max-width:124px; }
+ .chat-tools a { padding:4px 6px; }
+}

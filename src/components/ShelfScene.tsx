@@ -43,6 +43,7 @@ export function ShelfScene() {
               <div className="shelf-figure">
                 <Image
                   src={buddyImage(plush)}
+                  unoptimized={plush.image.startsWith("http")}
                   alt={plush.name}
                   fill
                   sizes="(max-width:650px) 27vw, 14vw"

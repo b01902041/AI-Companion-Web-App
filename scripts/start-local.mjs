@@ -33,8 +33,8 @@ async function findPort() {
   );
 }
 try {
-  const [major, minor] = process.versions.node.split(".").map(Number);
-  if (major < 20 || (major === 20 && minor < 9))
+  const [major] = process.versions.node.split(".").map(Number);
+  if (major < 22)
     throw new Error("Install Node.js 24 LTS before opening AI Companion.");
   const branch = run("git", ["branch", "--show-current"], true);
   if (branch !== "main")

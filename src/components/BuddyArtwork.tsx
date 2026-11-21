@@ -16,6 +16,7 @@ export function BuddyArtwork({
     <div className={`buddy-artwork artwork-${plush.id}`}>
       <Image
         src={buddyImage(plush, src)}
+        unoptimized={plush.image.startsWith("http")}
         alt={plush.name}
         fill
         sizes={sizes}

@@ -1,6 +1,8 @@
 # AI Companion
 
-A cozy, frontend-only plush companion prototype built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide. No accounts, backend, APIs, camera access, or credentials are needed. Photo sharing stays local in the current browser session.
+A cozy plush companion app built with Next.js App Router, React, TypeScript, Supabase, and the OpenAI Responses API. The first account-backed version supports email sign-in, private plush photos, names and stable personalities, real AI conversations, and user-approved memories.
+
+Without Supabase configuration, the existing illustrated demo remains available. Demo chat uses scripted replies and resets on refresh. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
 
 ## Sync and launch locally
 
@@ -39,7 +41,7 @@ Local Vercel project metadata and downloaded environment files stay ignored by G
 
 ## Run locally
 
-Requires Node.js 20.9+ (developed with Node 24) and npm.
+Requires Node.js 22+ (Node 24 LTS recommended) and npm.
 
 ```sh
 npm ci
@@ -59,22 +61,42 @@ npm start
 npm run lint
 npm run typecheck
 npm run build
+npm run test:backend
+npm run test:cloud
 npm run test:e2e
 ```
 
-The Playwright suite starts the production server, so build first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Thirteen browser scenarios cover automatic idle poses and tap-to-speak bubbles, chat opening/collapsing and conversation retention, the shelf and scrapbook, direct house visits and sticky notes, creation with low progress labels, room/buddy switching, book tabs and clothing, pending replies across chats, and mobile navigation/overflow.
+The PostgreSQL tests execute the real migration in PGlite and verify account isolation, private storage policies, memory limits, idempotent progress and quotas. The cloud-flow test starts an isolated Next.js development server with deterministic local Auth, Storage and AI adapters; it checks sign-in, upload, a real call through the app API, memory, retry, reload and account isolation. It requires ports 3217 and 4317. The Playwright suite starts the production server in demo mode, so build without Supabase environment variables first. Install its browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chrome/Chromium executable. Set `PORT` to use a different test port. Thirteen browser scenarios cover automatic idle poses and tap-to-speak bubbles, chat opening/collapsing and conversation retention, the shelf and scrapbook, direct house visits and sticky notes, creation with low progress labels, room/buddy switching, book tabs and clothing, pending replies across chats, and mobile navigation/overflow.
 
-## Explore
+## Account-backed MVP setup
 
-Navigation, scrapbook tabs, and switching the active chat/buddy use brief fade-only transitions. They respect the system’s reduced-motion preference; companion and conversation state remains in the shared provider.
+1. Create a Supabase project. In its SQL editor, run `supabase/migrations/202611210001_companion.sql` once. It creates the tables, row-level security policies, private `companion-photos` bucket, chat quota, memory limit, and transactional reply/progress function. For CLI-managed projects, use `supabase db push` instead. Do not rerun the initial migration over existing tables.
+2. Enable the Email provider in Supabase Authentication. Under Email Templates, change **Magic Link** (and the signup confirmation template, if used) to show the sign-in token, for example `<p>Your AI Companion sign-in code is {{ .Token }}</p>`. This app verifies a code inside the sign-in form; it does not use a magic-link callback. Keep email confirmation enabled. Configure custom SMTP before inviting public users; Supabase's default mail service has recipient restrictions and low sending limits.
+3. Create a server-side OpenAI project API key and configure billing and a project spending limit. A ChatGPT subscription does not provide API credits.
+4. Copy `.env.example` to `.env.local` and replace its placeholders. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are Supabase's project URL and public anon key. `OPENAI_API_KEY` is server-only. Never put a Supabase secret/service-role key or OpenAI key in a `NEXT_PUBLIC_` variable. No service-role key is required by this app.
+5. Restart `npm run dev`. A configured app opens the email sign-in screen. Sign in, create a buddy with a JPG/PNG/WEBP photo (up to 5 MB), choose a name and one of three fixed personalities, then start chatting.
+6. For Vercel, add these environment variables through the project's **Settings → Environment Variables** for the intended environment, run the migration against that same Supabase project, and redeploy. Public environment variables are embedded at build time, so a redeploy is required when they change. Keep real credentials out of Git and chat messages.
 
-- **Home:** buddies change poses automatically every 5–9 seconds. Tapping a buddy shows a short speech bubble; **Chat with me** opens the conversation beside the Chats list. Select another avatar to change the room buddy or active conversation. The Chats header arrow, each character preview, and **Chat with me** all open the same full conversation. The Chats list stays visible as the right-hand conversation area expands and retracts. The header arrow closes it; the friendship header has no separate close arrow. The lower-left tray contains **Switch buddy**, **Dress up**, and **Change room**; while chatting, use **Actions** to reopen it. Escape closes the conversation. Use the photo icon on the left of the message field to choose and send a local image. Dress up opens the Clothes tab, whose back arrow returns to the room; books opened from Buddies return to the shelf.
-- **Buddies:** eleven illustrated companions on shorter wooden shelves with extra right-hand space and heart badges beside each plush. Each scrapbook has **Profile**, **Clothes**, and **Memories** tabs. The first two clothing slots show the supplied shirt icons. Only Chocolate’s blue jersey is enabled; selecting it uses the supplied dressed-bear artwork in the book, room, and shelf. The green shirt, later slots, and every other character’s wardrobe are disabled for now. Tap a selected outfit to remove it. Memories start with the character’s original plush photograph. Other slots show photos sent through that buddy’s chat. Low topic values are shown outside the progress track. When the red friendship fill is too short to fit a percentage beside the heart, its value appears in red immediately after the fill, within the progress bar outline. The Profile page scrolls inside the book so its lower content stays within the paper. The large plus symbol fills the next empty shelf slot and opens the photo upload mockup, which asks for a clear full-body photograph of one plush.
+Use separate Supabase projects and OpenAI project keys for development and production. The bundled tests use local adapters and never require real credentials or send paid API requests. Check real email delivery and a real AI reply with your own account after connecting the services; local tests do not verify external account setup.
 
-- **Friends:** choose a labeled house on the map to visit directly. Each friend’s room keeps the navigation visible on a plain background, has a matching round back button, and offers **Leave a note**. Write a message and post it as a taped sticky note in that room. Notes stay with their own friend during client navigation and reset on refresh.
-- **Create:** a photo upload screen mockup. Its Choose a photo button shows a preview notice; no file selection, upload, or buddy creation is connected on this screen. Photo sharing inside chats is available separately.
+## What persists
 
-The active buddy, selected room, outfits, conversations, shared photos, friendship progress, and guestbook notes survive client navigation through a shared React provider. Everything resets on refresh. New buddies exist only for the current session; their detail URLs cannot be restored after refresh. Replies continue arriving for their own buddy when another conversation is selected.
+In configured mode, the app requires sign-in before showing account content. Each account has its own buddies, messages, saved memories, active buddy, and room background. The private photo bucket uses user-prefixed paths and signed URLs, refreshed periodically while the app is open. Uploaded photographs are displayed directly; this version does not generate animated artwork from them.
+
+- **Create:** select a photo, preview it, name the plush, and choose Gentle & thoughtful, Playful & curious, or Quiet & reassuring. The chosen personality is saved with the buddy and supplied to every AI request.
+- **Chat:** user messages are saved before calling AI. A successful reply and friendship progress are committed together. If AI fails, the saved message can be retried without duplicating it or awarding progress twice. Unanswered latest messages can also be retried after a refresh. The newest 100 messages per buddy load initially; **Load earlier messages** retrieves older history.
+- **Remember:** choose **Remember** below a message, edit the exact wording, and confirm it. Alternatively, open **Memories** or **ME** to add a memory directly. Each buddy can keep up to 50 memories of 500 characters each. Users can delete them at any time. Memories are never automatically extracted or silently saved.
+- **Return:** sign in to the same account to restore buddies, conversations, saved memories and room preferences, including on another device. **ME** provides account and memory management and sign-out.
+
+The AI receives the buddy's saved personality, the latest 30 messages, and up to 50 user-approved memories. `store: false` is sent to the OpenAI Responses API; this does not override the provider's separate abuse-monitoring retention policies. Photos are stored in Supabase for the user's album but are not sent to AI for visual understanding in this version. Deleting a saved memory excludes it from future memory context; its original chat message may still appear in recent conversation context. In-flight replies may already have received the prior context.
+
+An authenticated database quota allows up to 5 chat attempts per minute and 80 per rolling 24 hours per account, including failed attempts. Replies have a 600-token output cap. These controls reduce accidental spending but do not replace provider-level spending limits. The first version is suitable for controlled testing; billing, account deletion/export, moderation operations, abuse management and a production privacy policy remain future product work.
+
+## Existing illustrated demo
+
+The unconfigured demo preserves the supplied design: automatic bear poses, tap-to-speak, expanding chat, buddy/room switching, compact wooden shelves, scrapbook profiles, clothing, photo memories, friend house visits and sticky notes. Demo data and scripted conversations are separate from authenticated account data and are not migrated into new accounts. Without services, the creation form allows a local preview but explicitly disables saving.
+
+The Friends neighborhood and visit notes remain a demonstration, including in configured mode. Visit notes and favorites are temporary. Clothing artwork remains available only for the original demo bear; uploaded buddies do not have generated outfits or idle poses. Existing route transitions and reduced-motion support remain in place.
 
 ## Design assets and typography
 
@@ -84,8 +106,15 @@ Nunito is bundled locally with its OFL license. The Polaroid caption requests **
 
 The Home icon (**Solar home-bold**), Friend icon (**Solar signpost-2-bold**), ME icon (**Solar user-bold**), and heart (**Solar heart-linear**, adapted with a white fill and finer outline) are by [480 Design](https://www.figma.com/community/file/1166831539721848736), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its attribution is also included in `public/art/Solar-LICENSE.txt`.
 
-The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All three navigation icons use a 24 × 24 source viewBox and use compact display sizes. Buttons use Nunito Black (900), 0.02em tracking, and subtle text/icon shadows.
+The Buddy icon is **mdi:teddy-bear** from Material Design Icons (Apache 2.0). All four navigation icons use a 24 × 24 source viewBox and use compact display sizes. Buttons use Nunito Black (900), 0.02em tracking, and subtle text/icon shadows.
 
-The updated scrapbook and room use the supplied reference screenshots as visual targets. Clothing icons use `shirt1.png` and `shirt2.png`. The dressed bear uses the supplied **Teddy Bear in Blue Number 30 Jersey.png**, optimized as WebP. Original plush photographs are optimized copies of the supplied local photos in `public/photos`; shared images use browser object URLs and are released when the session ends.
+The updated scrapbook and room use the supplied reference screenshots as visual targets. Clothing icons use `shirt1.png` and `shirt2.png`. The dressed bear uses the supplied **Teddy Bear in Blue Number 30 Jersey.png**, optimized as WebP. Original plush photographs are optimized copies of the supplied local photos in `public/photos`; demo shared images use browser object URLs and are released when the session ends. Authenticated photos use private Supabase storage.
 
 The lower-left room controls use **coolicons:bear-fill**, **coolicons:shirt-fill** (Kryston Schwarze), and **bitcoin-icons:photo-filled** (Bitcoin Design Community), under the MIT licenses included in `public/art`.
+
+## Implementation references
+
+- [OpenAI API quickstart](https://developers.openai.com/api/docs/quickstart)
+- [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data)
+- [Supabase passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+- [Supabase Storage access control](https://supabase.com/docs/guides/storage/security/access-control)

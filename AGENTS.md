@@ -4,4 +4,4 @@ The user has authorized committing completed work and pushing it directly to thi
 
 Keep the local launchers and README current. `npm run open` is the user's workflow to pull the latest main branch, install dependencies, start the app, and open the browser. The macOS `.command` and Windows `.cmd` files invoke that launcher. Never claim that pushing to GitHub has updated the user's physical computer: that computer must run the launcher or pull changes itself.
 
-Use local mock data for this frontend prototype. Validate relevant changes with lint, type checking, and a production build; use the existing browser suite when UI behavior changes. Do not publish cloud environment configuration as part of repository delivery unless requested.
+Preserve the local demo when Supabase is not configured. The user has requested a real account-backed MVP: use authenticated Supabase data and server-side AI for configured environments. Never commit secrets. Validate relevant changes with lint, type checking, and a production build; use the existing browser suite when UI behavior changes. Do not publish cloud environment configuration as part of repository delivery unless requested.

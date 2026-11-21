@@ -18,6 +18,7 @@ export interface Plush {
   name: string;
   image: string;
   originalPhoto?: string;
+  createdAt?: string;
   description: string;
   personality: string;
   friendshipLevel: number;

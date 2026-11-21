@@ -23,6 +23,7 @@ export function CharacterProfile({
       : "profile",
   );
   const { buddies, updateBuddy } = useBuddies();
+  const [today] = useState(() => Date.now());
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
@@ -61,7 +62,7 @@ export function CharacterProfile({
               </div>
               <p className="design-hand">
                 {plush.name}
-                <small>20240423</small>
+                <small>{plush.createdAt ? plush.createdAt.slice(0,10).replaceAll("-", "") : "20240423"}</small>
               </p>
             </div>
           ) : (
@@ -115,10 +116,10 @@ export function CharacterProfile({
               </div>
               <div className="design-dates">
                 <div>
-                  Together Since<strong>Apr 23, 2024</strong>
+                  Together Since<strong>{plush.createdAt ? new Date(plush.createdAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "Apr 23, 2024"}</strong>
                 </div>
                 <div>
-                  Days Together<strong>2 Years 4 Months</strong>
+                  Days Together<strong>{plush.createdAt ? `${Math.max(1, Math.floor((today - new Date(plush.createdAt).getTime()) / 86400000) + 1)} days` : "2 Years 4 Months"}</strong>
                 </div>
               </div>
               <p className="design-stat-label">Friendship</p>

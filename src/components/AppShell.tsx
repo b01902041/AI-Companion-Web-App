@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import { cloudConfigured } from "@/lib/supabase";
 
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
@@ -18,6 +19,7 @@ export function HeartLevel({ level }: { level: number }) {
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
   const profile = path.startsWith("/shelf/");
   const scene = path === "/" || path === "/shelf" || /^\/map\/.+/.test(path);
   return (
@@ -25,23 +27,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       className={`design-app ${scene ? "scene-page" : "content-page"} ${profile ? "profile-page" : ""}`}
     >
       <nav className="design-nav" aria-label="Main navigation">
-          {navigation.map(({ href, label, image }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-label={label}
-              aria-current={
-                (href === "/" ? path === "/" : path.startsWith(href))
-                  ? "page"
-                  : undefined
-              }
-              className="design-nav-button"
-            >
-              <Image src={image} alt="" width={42} height={42} />
-              <span>{label}</span>
-            </Link>
-          ))}
+        {navigation.map(({ href, label, image }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-label={label}
+            aria-current={
+              (href === "/" ? path === "/" : path.startsWith(href))
+                ? "page"
+                : undefined
+            }
+            className="design-nav-button"
+          >
+            <Image src={image} alt="" width={42} height={42} />
+            <span>{label}</span>
+          </Link>
+        ))}
         <button
+          onClick={() => {
+            if (cloudConfigured) router.push("/account");
+          }}
           className="design-nav-button"
           type="button"
           aria-label="ME"
