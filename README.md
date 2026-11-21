@@ -2,9 +2,9 @@
 
 A cozy, frontend-only plush companion prototype built with Next.js App Router, React, TypeScript, Tailwind CSS, Motion for React, and Lucide. No accounts, backend, APIs, camera access, or credentials are needed. Photo sharing stays local in the current browser session.
 
-## 在本機一鍵同步並開啟
+## Sync and launch locally
 
-首次使用先安裝 [Node.js 24 LTS](https://nodejs.org/) 與 [Git](https://git-scm.com/)，然後執行：
+For first-time setup, install [Node.js 24 LTS](https://nodejs.org/) and [Git](https://git-scm.com/), then run:
 
 ```sh
 git clone https://github.com/b01902041/AI-Companion-Web-App.git
@@ -12,16 +12,16 @@ cd AI-Companion-Web-App
 npm run open
 ```
 
-之後每次要看最新版本，可在專案資料夾執行 `npm run open`，或雙擊：
+To open the latest version later, run `npm run open` from the project folder, or double-click the launcher for your operating system:
 
-- **macOS：** `Open AI Companion.command`。若系統阻擋，先在終端機執行 `npm run open`。
-- **Windows：** `Open AI Companion.cmd`。
+- **macOS:** `Open AI Companion.command`. If macOS blocks the launcher, run `npm run open` in Terminal instead.
+- **Windows:** `Open AI Companion.cmd`.
 
-啟動器會從 GitHub 的 `main` 分支安全地同步最新提交、安裝鎖定版本的套件、啟動開發伺服器，並自動開啟本機瀏覽器。請保持終端機開啟，按 Ctrl+C 停止。若 3000 埠已占用，會使用 3001–3010 的空閒埠。
+The launcher safely syncs the latest commits from GitHub's `main` branch, installs the locked dependency versions, starts the development server, and opens the site in your browser. Keep the terminal window open while using the app. Press Ctrl+C to stop the server. If port 3000 is already in use, the launcher selects an available port between 3001 and 3010.
 
-若有本機修改、目前不是 `main` 分支、或無法快轉合併，啟動器會停止並提示，不會重設或覆蓋你的工作。請先自行提交或暫存修改。若 GitHub 要求登入，使用你現有的 GitHub 登入方式。
+If the checkout has local changes, is on a branch other than `main`, or cannot be updated with a fast-forward merge, the launcher stops and explains the issue without resetting or overwriting your work. Commit or stash local changes before trying again. If GitHub requests authentication, use your existing GitHub sign-in method.
 
-雲端與本機是兩個不同環境。雲端修改推送到 GitHub 後，本機要重新執行啟動器才會同步；開著網頁不會自動下載新的 GitHub 提交。只想執行目前本機版本、不從 GitHub 同步，可使用下方的 `npm run dev`。
+Remote and local environments are separate. After changes are pushed to GitHub, run the launcher again to sync your local checkout. An open browser tab does not automatically download new GitHub commits. To run the current local version without syncing from GitHub, use `npm run dev` as described below.
 
 ## Published prototype
 
