@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cloudConfigured, supabase } from "@/lib/supabase";
 import { useCloudAccount } from "./CloudBuddyProvider";
 import Link from "next/link";
@@ -10,6 +10,16 @@ export function SignInScreen() {
   const [useCode, setUseCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const coolingDown = cooldown > 0;
+  useEffect(() => {
+    if (!coolingDown) return;
+    const timer = setInterval(
+      () => setCooldown((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, [coolingDown]);
   return (
     <section className="account-page sign-in-page">
       <div className="account-card">
@@ -22,6 +32,7 @@ export function SignInScreen() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+            if (!(sent && useCode) && cooldown > 0) return;
             setBusy(true);
             setError("");
             try {
@@ -40,14 +51,36 @@ export function SignInScreen() {
                   email: email.trim(),
                   options: {
                     shouldCreateUser: true,
-                    emailRedirectTo: window.location.origin,
+                    emailRedirectTo:
+                      process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL ||
+                      window.location.origin,
                   },
                 });
-                if (result.error)
+                if (result.error) {
+                  if (result.error.status === 429) {
+                    const seconds =
+                      result.error.message.match(/after (\d+) seconds?/i)?.[1];
+                    setCooldown(
+                      seconds
+                        ? Math.min(3600, Math.max(1, Number(seconds)))
+                        : 60,
+                    );
+                    throw new Error(
+                      seconds
+                        ? `Please wait ${seconds} seconds before requesting another sign-in email.`
+                        : "Too many sign-in emails have been requested. Please try again later.",
+                    );
+                  }
+                  if (result.error.code === "email_address_not_authorized")
+                    throw new Error(
+                      "Sign-in emails aren’t available for this address yet. Please contact the app owner.",
+                    );
                   throw new Error(
-                    "We couldn’t send your sign-in email. Please check the address and try again later.",
+                    "Your sign-in email could not be sent. Please try again later.",
                   );
+                }
                 setSent(true);
+                setCooldown(60);
               }
             } catch (err) {
               setError((err as Error).message);
@@ -91,12 +124,17 @@ export function SignInScreen() {
           )}
           {error && <p role="alert">{error}</p>}
           {(!sent || useCode) && (
-            <button className="cozy-button" disabled={busy}>
+            <button
+              className="cozy-button"
+              disabled={busy || (!sent && coolingDown)}
+            >
               {busy
                 ? "Please wait…"
                 : sent
                   ? "Sign in"
-                  : "Email me a sign-in link"}
+                  : coolingDown
+                    ? `Try again in ${cooldown}s`
+                    : "Email me a sign-in link"}
             </button>
           )}
           {sent && !useCode && (

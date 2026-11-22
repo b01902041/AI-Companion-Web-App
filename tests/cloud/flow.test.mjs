@@ -17,9 +17,19 @@ const users = {
   bob: { id: "22222222-2222-4222-8222-222222222222", email: "bob@example.com" },
 };
 const callbackToken = [
-  Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url"),
-  Buffer.from(JSON.stringify({sub:users.alice.id,aud:"authenticated",role:"authenticated",iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600})).toString("base64url"),
-  "fixture-signature"
+  Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString(
+    "base64url",
+  ),
+  Buffer.from(
+    JSON.stringify({
+      sub: users.alice.id,
+      aud: "authenticated",
+      role: "authenticated",
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    }),
+  ).toString("base64url"),
+  "fixture-signature",
 ].join(".");
 const photo = await readFile(
   new URL("../../public/photos/bear.webp", import.meta.url),
@@ -33,6 +43,7 @@ const rows = {
 const prompts = [];
 let failAI = false,
   denyQuota = false;
+let otpCooldownOnce = true;
 const server = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
@@ -62,7 +73,23 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(data));
   };
-  if (path === "/auth/v1/otp") return send({});
+  if (path === "/auth/v1/otp") {
+    if (otpCooldownOnce) {
+      otpCooldownOnce = false;
+      return send(
+        {
+          code: "over_email_send_rate_limit",
+          msg: "For security purposes, you can only request this after 2 seconds.",
+        },
+        429,
+      );
+    }
+    assert.equal(
+      url.searchParams.get("redirect_to"),
+      `http://localhost:${PORT}`,
+    );
+    return send({});
+  }
   if (path === "/auth/v1/verify") {
     if (body.token !== "123456") return send({ msg: "Invalid code" }, 400);
     const user = body.email === "bob@example.com" ? users.bob : users.alice;
@@ -208,6 +235,7 @@ test(
           ...process.env,
           NEXT_DIST_DIR: ".next-cloud-test",
           NEXT_TEST_TSCONFIG: ".tsconfig.cloud-test.json",
+          NEXT_PUBLIC_AUTH_REDIRECT_URL: `http://localhost:${PORT}`,
           NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${SERVICE}`,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "fixture-public-key",
           OPENAI_API_KEY: "fixture-server-key",
@@ -260,12 +288,35 @@ test(
           .click();
       };
       await page.getByLabel("Email address").fill("alice@example.com");
-      await page.getByRole("button",{name:"Email me a sign-in link"}).click();
-      await page.getByRole("status").filter({hasText:"Check your inbox"}).waitFor();
-      assert.equal(await page.getByLabel("Code from your email").count(),0);
+      await page
+        .getByRole("button", { name: "Email me a sign-in link" })
+        .click();
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "Please wait 2 seconds" })
+        .waitFor();
+      assert.equal(
+        await page
+          .getByRole("button", { name: /Try again in [12]s/ })
+          .isDisabled(),
+        true,
+      );
+      await page
+        .getByRole("button", { name: "Email me a sign-in link" })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Email me a sign-in link" })
+        .click();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "Check your inbox" })
+        .waitFor();
+      assert.equal(await page.getByLabel("Code from your email").count(), 0);
       // A fresh document receives the implicit callback used by the default Supabase email.
       await page.goto("about:blank");
-      await page.goto(`http://localhost:${PORT}/#access_token=${callbackToken}&refresh_token=fixture-refresh&expires_in=3600&token_type=bearer`);
+      await page.goto(
+        `http://localhost:${PORT}/#access_token=${callbackToken}&refresh_token=fixture-refresh&expires_in=3600&token_type=bearer`,
+      );
 
       await page.getByRole("link", { name: "Create your first buddy" }).click();
       await page.getByLabel("Plush photo").setInputFiles({
