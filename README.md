@@ -25,13 +25,17 @@ If the checkout has local changes, is on a branch other than `main`, or cannot b
 
 Remote and local environments are separate. After changes are pushed to GitHub, run the launcher again to sync your local checkout. An open browser tab does not automatically download new GitHub commits. To run the current local version without syncing from GitHub, use `npm run dev` as described below.
 
-## Published app
+## Showcase and test app
 
-Production: https://ai-companion-web-app-lake.vercel.app
+Original public showcase: https://ai-companion-web-app-lake.vercel.app
+
+Account-backed test app: https://ai-companion-web-6ab9fd41h-claires-projects-8d9f1972.vercel.app
+
+The showcase intentionally remains the illustrated demo. New functionality must use a separate test/preview URL. Do not publish new work to the showcase without an explicit request.
 
 Hosted on Vercel as `ai-companion-web-app`, using the Next.js preset in `vercel.json`. The source remains in the original `b01902041/AI-Companion-Web-App` GitHub repository. The initial release was deployed with the Vercel CLI; the Vercel GitHub repository connection has not succeeded, so pushing to GitHub does not automatically publish changes yet.
 
-To publish from an authenticated, linked checkout:
+Only after the owner explicitly requests a production release, publish from an authenticated, linked checkout:
 
 ```sh
 npx vercel deploy --prod
@@ -123,6 +127,6 @@ The lower-left room controls use **coolicons:bear-fill**, **coolicons:shirt-fill
 
 The initial hosted setup uses the **CC** organization, project **ai-companion**, region **us-east-1**. The initial project creation quote was **US$0/month**. Supabase credentials are stored in ignored local environment files and Vercel environment variables, never in this repository.
 
-The project's production Site URL is `https://ai-companion-web-app-lake.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.
+The project's authentication Site URL is `https://ai-companion-web-6ab9fd41h-claires-projects-8d9f1972.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.
 
-Production is now configured with Supabase and a server-only `OPENAI_API_KEY` stored as a Vercel Secret. The public site opens the email sign-in page. The production OpenAI secret is not downloaded into local development files; configure a separate development key when testing live AI locally. The first live conversation check requires the owner to sign in through the email link.
+The existing account-backed test deployment has Supabase configuration and a server-only `OPENAI_API_KEY` stored as a Vercel Secret. The test app opens the email sign-in page; the original showcase remains the demo. The OpenAI secret is not downloaded into local development files; configure a separate development key when testing live AI locally. The first live conversation check requires the owner to sign in through the email link.

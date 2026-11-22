@@ -5,3 +5,9 @@ The user has authorized committing completed work and pushing it directly to thi
 Keep the local launchers and README current. `npm run open` is the user's workflow to pull the latest main branch, install dependencies, start the app, and open the browser. The macOS `.command` and Windows `.cmd` files invoke that launcher. Never claim that pushing to GitHub has updated the user's physical computer: that computer must run the launcher or pull changes itself.
 
 Preserve the local demo when Supabase is not configured. The user has requested a real account-backed MVP: use authenticated Supabase data and server-side AI for configured environments. Never commit secrets. Validate relevant changes with lint, type checking, and a production build; use the existing browser suite when UI behavior changes. Do not publish cloud environment configuration as part of repository delivery unless requested.
+
+# Deployment preferences
+
+The user explicitly requested that new work must not replace the original public showcase. Do not deploy to production, promote a deployment, change the original production alias, or enable automatic production deployment without a new explicit user request. GitHub commits and pushes remain authorized, but do not treat them as permission to publish to production. Keep feature work local or on a separate test/preview URL.
+
+The original showcase is https://ai-companion-web-app-lake.vercel.app and must remain on the illustrated demo. The account-backed MVP is available separately at https://ai-companion-web-6ab9fd41h-claires-projects-8d9f1972.vercel.app. No new deployment was needed to retain that existing test URL after restoring the showcase.
