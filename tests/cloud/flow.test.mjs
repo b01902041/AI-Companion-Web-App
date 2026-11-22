@@ -354,7 +354,7 @@ test(
       await page.getByRole("button", { name: "Bring my buddy home" }).click();
       await page.getByRole("button", { name: "Expand conversation" }).click();
       assert.equal(imageRequests.length, 1);
-      assert.match(imageRequests[0], /gpt-image-2/);
+      assert.match(imageRequests[0], /gpt-image-2\.6-flare/);
       assert.match(imageRequests[0], /transparent/);
       for (const name of ["subject.png", "bear.webp", "star-bunny.webp", "pistachio.webp"]) assert.ok(imageRequests[0].includes(name));
       const created = rows.companion_buddies[0];
