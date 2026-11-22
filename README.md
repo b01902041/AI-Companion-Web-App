@@ -29,9 +29,11 @@ Remote and local environments are separate. After changes are pushed to GitHub, 
 
 Original public showcase: https://ai-companion-web-app-lake.vercel.app
 
-Account-backed test app: https://ai-companion-web-6ab9fd41h-claires-projects-8d9f1972.vercel.app
+Account-backed test app: https://ai-companion-web-app-test.vercel.app
 
 The showcase intentionally remains the illustrated demo. New functionality must use a separate test/preview URL. Do not publish new work to the showcase without an explicit request.
+
+The fixed test alias points to Preview deployment `dpl_A5CmrsyUtytJtFJvCHuahThr2Ato` (source `3bd6c30`). Preview has its own Supabase and server-only OpenAI configuration. Supabase's Site URL is the fixed test address; localhost remains an allowed redirect. A domain-specific protection exception makes this test alias accessible while retaining the project's other deployment protections. Signing in once at the new test address restores the same account and saved characters. Older generated deployment URLs are immutable and may still show older code. Future test releases should deploy with `--target preview`, move only the test alias, and verify the `lake` alias still points to its original deployment.
 
 Hosted on Vercel as `ai-companion-web-app`, using the Next.js preset in `vercel.json`. The source remains in the original `b01902041/AI-Companion-Web-App` GitHub repository. The initial release was deployed with the Vercel CLI; the Vercel GitHub repository connection has not succeeded, so pushing to GitHub does not automatically publish changes yet.
 
@@ -102,7 +104,7 @@ An authenticated database quota allows up to 5 chat attempts per minute and 80 p
 
 Apply all migrations, including `20261122093642_companion_character_art.sql`, before running this version. The schema retains original `photo_path` and adds `art_path` plus a leased generation job. A database lock deduplicates concurrent calls; completed art is reused without another image request. Interrupted jobs can be retried after ten minutes. Generation attempts, including failures, are limited to 3 per rolling hour and 10 per rolling 24 hours per account. These are separate from chat quotas. The endpoint allows up to 300 seconds and the OpenAI call up to 240 seconds; confirm the hosting plan supports that duration. Sharp and the three reference assets are included in the server deployment.
 
-For local generation, set the server-only `OPENAI_API_KEY` in the ignored `.env.local` file and restart the development server. A sensitive key stored only in Vercel Production cannot be downloaded to localhost. It must be configured independently for the local or preview environment. Never paste a key into chat, Git, or a `NEXT_PUBLIC_` variable. This feature has not been deployed to the original showcase.
+For local generation, set the server-only `OPENAI_API_KEY` in the ignored `.env.local` file and restart the development server. A sensitive key stored only in Vercel Production cannot be downloaded to localhost. It must be configured independently for the local or preview environment. Never paste a key into chat, Git, or a `NEXT_PUBLIC_` variable. This feature is deployed to the separate test site, not the original showcase.
 
 ## Existing illustrated demo
 
@@ -135,7 +137,7 @@ The lower-left room controls use **coolicons:bear-fill**, **coolicons:shirt-fill
 
 The initial hosted setup uses the **CC** organization, project **ai-companion**, region **us-east-1**. The initial project creation quote was **US$0/month**. Supabase credentials are stored in ignored local environment files and Vercel environment variables, never in this repository.
 
-The project's authentication Site URL is `https://ai-companion-web-6ab9fd41h-claires-projects-8d9f1972.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.
+The project's authentication Site URL is `https://ai-companion-web-app-test.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.
 
 The existing account-backed test deployment has Supabase configuration and a server-only `OPENAI_API_KEY` stored as a Vercel Secret. The test app opens the email sign-in page; the original showcase remains the demo. The OpenAI secret is not downloaded into local development files; configure a separate development key when testing live AI locally. The first live conversation check requires the owner to sign in through the email link.
 
