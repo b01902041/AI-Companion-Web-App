@@ -156,7 +156,7 @@ export function CreateBuddyFlow() {
               </select>
               <p>
                 This personality stays with your buddy in every conversation.
-                We’ll use your photo as their appearance.
+                We’ll send your plush photo to OpenAI to create a matching illustrated character with a transparent background. Your original photo stays in their album.
               </p>
               {error && <p role="alert">{error}</p>}
               {!account && (
@@ -169,7 +169,7 @@ export function CreateBuddyFlow() {
                 className="cozy-button"
                 disabled={busy || !file || !name.trim() || !account}
               >
-                {busy ? "Bringing your buddy home…" : "Bring my buddy home"}
+                {busy ? "Drawing your buddy… This may take a few minutes." : "Bring my buddy home"}
               </button>
             </div>
           </div>

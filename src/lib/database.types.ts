@@ -1,4 +1,4 @@
-// Keep this contract aligned with supabase/migrations/202611210001_companion.sql.
+// Keep this contract aligned with supabase/migrations/.
 export type Json =
   | string
   | number
@@ -12,6 +12,10 @@ type BuddyRow = {
   name: string;
   personality: string;
   photo_path: string;
+  art_path: string | null;
+  art_status: string;
+  art_job: string | null;
+  art_started_at: string | null;
   state: Json;
   created_at: string;
 };
@@ -53,6 +57,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      claim_character_art: { Args: { buddy_id: string; job_id: string }; Returns: string };
       reserve_companion_chat: { Args: Record<string, never>; Returns: boolean };
       complete_companion_reply: {
         Args: { message_id: string; reply_text: string };

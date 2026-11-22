@@ -3945,3 +3945,10 @@ h3 {
 .design-chat .message.user {
   align-self: flex-end;
 }
+
+/* Generation is explicit: never display the raw photograph as finished room art. */
+.character-generation { position: absolute; z-index: 12; top: 22px; left: 18%; width: min(420px, 52%); padding: 18px 22px; border: 2px solid #dfb675; border-radius: 22px; background: #fff8e9f5; color: #784316; box-shadow: 0 5px 14px #7843161a; }
+.character-generation strong { font-size: 20px; font-weight: 900; }
+.character-generation p { font-size: 16px; line-height: 1.5; margin: 8px 0 12px; }
+.character-generation button { font-size: 15px; }
+@media (max-width:650px) { .character-generation { left: 8%; top: 10px; width: 76%; padding: 12px; } .character-generation strong { font-size: 17px; } .character-generation p { font-size: 14px; } }

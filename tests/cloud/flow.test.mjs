@@ -6,6 +6,7 @@ import http from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { randomUUID } from "node:crypto";
 const PORT = 3217,
   SERVICE = 4317;
@@ -34,6 +35,10 @@ const callbackToken = [
 const photo = await readFile(
   new URL("../../public/photos/bear.webp", import.meta.url),
 );
+const generated = await sharp(await readFile(new URL("../../public/art/bear.webp", import.meta.url))).png().toBuffer();
+const imageRequests = [];
+let failImage = false;
+const storedImages = new Map();
 const rows = {
   companion_buddies: [],
   companion_messages: [],
@@ -112,6 +117,11 @@ const server = http.createServer(async (req, res) => {
   if (path === "/auth/v1/user")
     return who ? send(who) : send({ message: "Invalid token" }, 401);
   if (path === "/auth/v1/logout") return send({});
+  if (path === "/v1/images/edits") {
+    imageRequests.push(raw.toString("latin1"));
+    if (failImage) return send({ error: { message: "Image fixture outage", type: "server_error" } }, 500);
+    return send({ data: [{ b64_json: generated.toString("base64") }] });
+  }
   if (path === "/v1/responses") {
     prompts.push(body);
     if (failAI)
@@ -144,15 +154,30 @@ const server = http.createServer(async (req, res) => {
   if (path.startsWith("/storage/v1/object/sign/")) {
     if (req.method === "GET") {
       res.writeHead(200, { "content-type": "image/webp" });
-      return res.end(photo);
+      return res.end(storedImages.get(path.replace("/storage/v1/object/sign/", "")) || photo);
     }
     return send({
       signedURL: path.replace("/storage/v1", "") + "?token=fixture",
     });
   }
-  if (path.startsWith("/storage/v1/object/"))
+  if (path.startsWith("/storage/v1/object/")) {
+    if (req.method === "GET") {
+      res.writeHead(200, { "content-type": "image/webp" });
+      return res.end(photo);
+    }
+    if (req.method === "POST") storedImages.set(path.split("/object/")[1], raw);
     return send({ Key: path.split("/object/")[1] });
+  }
   if (!who) return send({ message: "Unauthorized" }, 401);
+  if (path === "/rest/v1/rpc/claim_character_art") {
+    const buddy = rows.companion_buddies.find((b) => b.id === body.buddy_id && b.user_id === who.id);
+    if (!buddy) return send("missing");
+    if (buddy.art_path) return send("ready");
+    if (buddy.art_status === "processing") return send("busy");
+    buddy.art_job = body.job_id;
+    buddy.art_status = "processing";
+    return send("claimed");
+  }
   if (path === "/rest/v1/rpc/reserve_companion_chat") return send(!denyQuota);
   if (path === "/rest/v1/rpc/complete_companion_reply") {
     const msg = rows.companion_messages.find(
@@ -205,7 +230,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "PATCH") {
     found.forEach((row) => Object.assign(row, body));
-    return send(found);
+    return send(req.headers.accept?.includes("object+json") ? found[0] || null : found);
   }
   if (url.searchParams.get("order")?.includes("desc"))
     found = found.toReversed();
@@ -327,6 +352,40 @@ test(
       await page.getByLabel("What’s your buddy’s name?").fill("Moon");
       await page.getByLabel("Their personality").selectOption("quiet");
       await page.getByRole("button", { name: "Bring my buddy home" }).click();
+      await page.getByRole("button", { name: "Expand conversation" }).click();
+      assert.equal(imageRequests.length, 1);
+      assert.match(imageRequests[0], /gpt-image-2/);
+      assert.match(imageRequests[0], /transparent/);
+      for (const name of ["subject.png", "bear.webp", "star-bunny.webp", "pistachio.webp"]) assert.ok(imageRequests[0].includes(name));
+      const created = rows.companion_buddies[0];
+      assert.equal(created.art_status, "ready");
+      assert.notEqual(created.art_path, created.photo_path);
+      const art = storedImages.get(`companion-photos/${created.art_path}`);
+      assert.ok(art);
+      assert.equal((await sharp(art).metadata()).hasAlpha, true);
+      assert.match(await page.locator(".design-room .buddy-artwork img").first().getAttribute("src"), /characters/);
+      const already = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer alice" }, body: JSON.stringify({ buddyId: created.id }) });
+      assert.equal(already.status, 200);
+      assert.equal(imageRequests.length, 1); // Retry reuses art, never charges again.
+      const intrusion = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer bob" }, body: JSON.stringify({ buddyId: created.id }) });
+      assert.equal(intrusion.status, 404);
+      const anonymous = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ buddyId: created.id }) });
+      assert.equal(anonymous.status, 401);
+      // An older photo-only buddy can convert in place, survive failure, and retry.
+      created.art_path = null;
+      created.art_status = "pending";
+      failImage = true;
+      await page.reload();
+      await page.getByRole("button", { name: "Create illustrated character" }).click();
+      await page.getByText("Your character could not be drawn this time.", { exact: false }).waitFor();
+      assert.equal(rows.companion_buddies.length, 1);
+      assert.equal(created.art_status, "failed");
+      assert.match(await page.locator(".design-room .buddy-artwork img").first().getAttribute("src"), /character-pending/);
+      failImage = false;
+      await page.getByRole("button", { name: "Create illustrated character" }).click();
+      await page.locator(".character-generation").waitFor({ state: "detached" });
+      assert.equal(created.art_status, "ready");
+      assert.equal(imageRequests.length, 3);
       await page.getByRole("button", { name: "Expand conversation" }).click();
       await page
         .getByRole("textbox", { name: "Your message" })

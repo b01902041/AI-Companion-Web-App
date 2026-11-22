@@ -164,7 +164,7 @@ export function SignInScreen() {
         </form>
         <p className="account-small">
           Your chat text and selected memories are sent to OpenAI to generate
-          replies. Photos stay in private account storage. Only save information
+          replies. Photos stay in private account storage. Your plush photo is also sent to OpenAI to draw your character. Only save information
           you want your buddy to remember.
         </p>
       </div>

@@ -210,3 +210,23 @@ test("anonymous sessions cannot read data or reserve paid chat calls", async () 
     0,
   );
 });
+test("image jobs are isolated, deduplicated and limited across all buddies", async () => {
+  await asUser(bob);
+  const job = "33333333-3333-4333-8333-333333333333";
+  assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "missing");
+  await asUser(alice);
+  assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "claimed");
+  assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "busy");
+  for (let i = 0; i < 2; i++) {
+    await db.query("update companion_buddies set art_status='failed' where id=$1", [buddy]);
+    assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "claimed");
+  }
+  await db.query("update companion_buddies set art_status='failed' where id=$1", [buddy]);
+  assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "limit");
+  await assert.rejects(db.query("delete from companion_private.image_usage"));
+  await assert.rejects(db.query("update companion_buddies set art_path=$1 where id=$2", [`${bob}/stolen.png`, buddy]));
+  await db.query("update companion_buddies set art_path=$1,art_status='ready' where id=$2", [`${alice}/generated.png`, buddy]);
+  assert.equal((await db.query("select claim_character_art($1,$2) as status", [buddy, job])).rows[0].status, "ready");
+  await db.exec("reset role; set role anon");
+  await assert.rejects(db.query("select claim_character_art($1,$2)", [buddy, job]));
+});

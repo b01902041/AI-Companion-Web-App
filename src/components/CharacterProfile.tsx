@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronLeft, Pencil } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
+import { CharacterGeneration } from "./CharacterGeneration";
 import { BuddyArtwork } from "./BuddyArtwork";
 import { BookClothes, BookMemories } from "./BookCollections";
 import { FriendshipMeter } from "./FriendshipMeter";
@@ -52,6 +53,7 @@ export function CharacterProfile({
       >
         <ChevronLeft size={52} strokeWidth={3} />
       </Link>
+      <CharacterGeneration key={plush.id} plush={plush} />
       <div className="design-book">
         <div className="design-book-left">
           {tab === "profile" ? (

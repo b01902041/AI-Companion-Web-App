@@ -33,6 +33,8 @@ interface Account {
     personality: string,
     file: File,
   ) => Promise<string>;
+  generateCharacter: (buddyId: string) => Promise<void>;
+  artErrors: Record<string, string>;
   remember: (buddyId: string, text: string) => Promise<void>;
   forget: (id: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -74,6 +76,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState("");
   const [favoriteIds, setFavorites] = useState<string[]>([]);
   const [notes, setNotes] = useState<Record<string, GuestEntry[]>>({});
+  const [artErrors, setArtErrors] = useState<Record<string, string>>({});
+  const artFlights = useRef(new Set<string>());
   const inFlight = useRef(new Set<string>());
   const generation = useRef(0);
   const sessionUser = useRef<string | undefined>(undefined);
@@ -99,6 +103,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       if (next?.user.id !== sessionUser.current) {
         generation.current++;
         inFlight.current.clear();
+        artFlights.current.clear();
+        setArtErrors({});
         sessionUser.current = next?.user.id;
         setLoading(true);
         setBuddies([]);
@@ -140,7 +146,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
           );
         const loaded = await Promise.all(
           bs.data.map(async (b) => {
-            const image = await photoUrl(b.photo_path);
+            const originalPhoto = await photoUrl(b.photo_path);
+            const image = b.art_path ? await photoUrl(b.art_path) : "/art/character-pending.svg";
             return {
               ...plushies[0],
               ...(b.state as Partial<Plush>),
@@ -148,7 +155,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
               name: b.name,
               personality: b.personality,
               image,
-              originalPhoto: image,
+              originalPhoto,
+              artStatus: b.art_path ? "ready" : b.art_status,
               createdAt: b.created_at,
             } as Plush;
           }),
@@ -205,7 +213,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     const refresh = setInterval(
       async () => {
         const [bs, ms] = await Promise.all([
-          supabase().from("companion_buddies").select("id,photo_path"),
+          supabase().from("companion_buddies").select("id,photo_path,art_path,art_status"),
           supabase()
             .from("companion_messages")
             .select("id,photo_path")
@@ -216,7 +224,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
           const images = new Map(
             await Promise.all(
               bs.data.map(
-                async (b) => [b.id, await photoUrl(b.photo_path)] as const,
+                async (b) => [b.id, { originalPhoto: await photoUrl(b.photo_path), image: b.art_path ? await photoUrl(b.art_path) : "/art/character-pending.svg", artStatus: b.art_path ? "ready" : b.art_status }] as const,
               ),
             ),
           );
@@ -231,8 +239,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
           setBuddies((old) =>
             old.map((b) => ({
               ...b,
-              image: images.get(b.id) || b.image,
-              originalPhoto: images.get(b.id) || b.originalPhoto,
+              ...(images.get(b.id) as Partial<Plush>),
             })),
           );
           setConversations((old) =>
@@ -298,9 +305,37 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       .upsert({ user_id: session.user.id, ...patch });
     if (error) report(new Error("Your room preference could not be saved."));
   };
+  const generateCharacter = async (buddyId: string) => {
+    if (artFlights.current.has(buddyId)) return;
+    artFlights.current.add(buddyId);
+    const epoch = current();
+    setArtErrors((old) => ({ ...old, [buddyId]: "" }));
+    setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, artStatus: "processing" } : b));
+    try {
+      const { data } = await supabase().auth.getSession();
+      if (!data.session) throw new Error("Please sign in again.");
+      const response = await fetch("/api/character", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+        body: JSON.stringify({ buddyId }),
+        signal: AbortSignal.timeout(280000),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Your character could not be drawn. Please retry.");
+      if (valid(epoch)) setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, image: result.image, artStatus: "ready" } : b));
+    } catch (error) {
+      const message = error instanceof Error && error.name !== "TimeoutError" ? error.message : "Drawing took longer than expected. Please wait a few minutes, then retry to load your character.";
+      if (valid(epoch)) {
+        setArtErrors((old) => ({ ...old, [buddyId]: message }));
+        setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, artStatus: "failed" } : b));
+      }
+      throw new Error(message);
+    } finally { if (valid(epoch)) artFlights.current.delete(buddyId); }
+  };
   const createBuddy = async (name: string, personality: string, file: File) => {
     const epoch = current();
     let path: string | undefined;
+    let saved = false;
     try {
       path = await uploadPhoto(file, session.user.id);
       const image = await photoUrl(path);
@@ -328,6 +363,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
         .single();
       if (error)
         throw new Error("Your buddy could not be saved. Please try again.");
+      saved = true;
       if (valid(epoch)) {
         setBuddies((old) => [
           ...old,
@@ -337,7 +373,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
             id: data.id,
             name: data.name,
             personality: data.personality,
-            image,
+            image: "/art/character-pending.svg",
+            artStatus: "pending",
             originalPhoto: image,
             createdAt: data.created_at,
           },
@@ -345,9 +382,12 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
         setActive(data.id);
         void settings({ active_id: data.id });
       }
+      if (valid(epoch)) {
+        try { await generateCharacter(data.id); } catch { /* The saved buddy can retry from their room. */ }
+      }
       return data.id as string;
     } catch (error) {
-      if (path)
+      if (path && !saved)
         await supabase().storage.from("companion-photos").remove([path]);
       throw error;
     }
@@ -450,6 +490,8 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     }
   };
   const account: Account = {
+    generateCharacter,
+    artErrors,
     email: session.user.email || "",
     buddies,
     memories,

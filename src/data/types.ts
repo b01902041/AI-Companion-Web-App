@@ -18,6 +18,7 @@ export interface Plush {
   name: string;
   image: string;
   originalPhoto?: string;
+  artStatus?: "pending" | "processing" | "ready" | "failed";
   createdAt?: string;
   description: string;
   personality: string;

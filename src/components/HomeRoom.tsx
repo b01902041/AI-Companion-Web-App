@@ -7,6 +7,7 @@ import { Check, LayoutGrid, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { ChatPanel } from "./ChatPanel";
 import { Dialog } from "./Dialog";
+import { CharacterGeneration } from "./CharacterGeneration";
 import { BuddyArtwork } from "./BuddyArtwork";
 import { buddySayings } from "@/data/conversations";
 const poses = ["bear", "sleepy", "happy", "curious", "surprised"];
@@ -99,6 +100,7 @@ export function HomeRoom() {
       className={`design-room room-${background} room-v2 ${chat ? "chat-open" : ""}`}
       aria-label={`${plush.name}’s room`}
     >
+      <CharacterGeneration key={plush.id} plush={plush} />
       <link rel="preload" as="image" href="/art/room-sage.webp" />
       <button
         key={plush.id}
