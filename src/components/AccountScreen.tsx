@@ -7,6 +7,7 @@ export function SignInScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
+  const [useCode, setUseCode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -24,7 +25,7 @@ export function SignInScreen() {
             setBusy(true);
             setError("");
             try {
-              if (sent) {
+              if (sent && useCode) {
                 const result = await supabase().auth.verifyOtp({
                   email: email.trim(),
                   token: code.trim(),
@@ -37,11 +38,14 @@ export function SignInScreen() {
               } else {
                 const result = await supabase().auth.signInWithOtp({
                   email: email.trim(),
-                  options: { shouldCreateUser: true },
+                  options: {
+                    shouldCreateUser: true,
+                    emailRedirectTo: window.location.origin,
+                  },
                 });
                 if (result.error)
                   throw new Error(
-                    "We couldn’t send a code. Please check your email and try again later.",
+                    "We couldn’t send your sign-in email. Please check the address and try again later.",
                   );
                 setSent(true);
               }
@@ -64,6 +68,13 @@ export function SignInScreen() {
             maxLength={254}
           />
           {sent && (
+            <p role="status">
+              Check your inbox and spam folder, then open the sign-in link to
+              continue. If your email contains a code instead, choose “Use a
+              sign-in code” below.
+            </p>
+          )}
+          {sent && useCode && (
             <>
               <label htmlFor="account-code">Code from your email</label>
               <input
@@ -79,9 +90,24 @@ export function SignInScreen() {
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className="cozy-button" disabled={busy}>
-            {busy ? "Please wait…" : sent ? "Sign in" : "Email me a code"}
-          </button>
+          {(!sent || useCode) && (
+            <button className="cozy-button" disabled={busy}>
+              {busy
+                ? "Please wait…"
+                : sent
+                  ? "Sign in"
+                  : "Email me a sign-in link"}
+            </button>
+          )}
+          {sent && !useCode && (
+            <button
+              className="quiet-button"
+              type="button"
+              onClick={() => setUseCode(true)}
+            >
+              Use a sign-in code
+            </button>
+          )}
           {sent && (
             <button
               type="button"
@@ -89,11 +115,12 @@ export function SignInScreen() {
               disabled={busy}
               onClick={() => {
                 setSent(false);
+                setUseCode(false);
                 setCode("");
                 setError("");
               }}
             >
-              Use another email or request a new code
+              Use another email or resend
             </button>
           )}
         </form>

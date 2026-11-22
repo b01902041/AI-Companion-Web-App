@@ -70,10 +70,10 @@ The PostgreSQL tests execute the real migration in PGlite and verify account iso
 
 ## Account-backed MVP setup
 
-1. Create a Supabase project. In its SQL editor, run `supabase/migrations/202611210001_companion.sql` once. It creates the tables, row-level security policies, private `companion-photos` bucket, chat quota, memory limit, and transactional reply/progress function. For CLI-managed projects, use `supabase db push` instead. Do not rerun the initial migration over existing tables.
-2. Enable the Email provider in Supabase Authentication. Under Email Templates, change **Magic Link** (and the signup confirmation template, if used) to show the sign-in token, for example `<p>Your AI Companion sign-in code is {{ .Token }}</p>`. This app verifies a code inside the sign-in form; it does not use a magic-link callback. Keep email confirmation enabled. Configure custom SMTP before inviting public users; Supabase's default mail service has recipient restrictions and low sending limits.
+1. Create a Supabase project. In its SQL editor, run both files in `supabase/migrations/` in filename order, once each. It creates the tables, row-level security policies, private `companion-photos` bucket, chat quota, memory limit, and transactional reply/progress function. For CLI-managed projects, use `supabase db push` instead. Do not rerun the initial migration over existing tables.
+2. Enable the Email provider in Supabase Authentication. Set the Site URL to your deployment URL and allow `http://localhost:3000` as a redirect URL for local development. The app supports the default email sign-in link and an optional code-entry form. If your custom SMTP template sends a code, include `{{ .Token }}` in it. Keep email confirmation enabled. Configure custom SMTP before inviting public users; Supabase's default mail service has recipient restrictions and low sending limits.
 3. Create a server-side OpenAI project API key and configure billing and project budget alerts. A ChatGPT subscription does not provide API credits.
-4. Copy `.env.example` to `.env.local` and replace its placeholders. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are Supabase's project URL and public anon key. `OPENAI_API_KEY` is server-only. Never put a Supabase secret/service-role key or OpenAI key in a `NEXT_PUBLIC_` variable. No service-role key is required by this app.
+4. Copy `.env.example` to `.env.local` and replace its placeholders. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are Supabase's project URL and public publishable key (a legacy anon key is also supported; the existing environment variable name is retained for compatibility). `OPENAI_API_KEY` is server-only. Never put a Supabase secret/service-role key or OpenAI key in a `NEXT_PUBLIC_` variable. No service-role key is required by this app.
 5. Restart `npm run dev`. A configured app opens the email sign-in screen. Sign in, create a buddy with a JPG/PNG/WEBP photo (up to 5 MB), choose a name and one of three fixed personalities, then start chatting.
 6. For Vercel, add these environment variables through the project's **Settings → Environment Variables** for the intended environment, run the migration against that same Supabase project, and redeploy. Public environment variables are embedded at build time, so a redeploy is required when they change. Keep real credentials out of Git and chat messages.
 
@@ -118,3 +118,9 @@ The lower-left room controls use **coolicons:bear-fill**, **coolicons:shirt-fill
 - [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data)
 - [Supabase passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless)
 - [Supabase Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
+
+## Connected Supabase project
+
+The initial hosted setup uses the **CC** organization, project **ai-companion**, region **us-east-1**. The initial project creation quote was **US$0/month**. Supabase credentials are stored in ignored local environment files and Vercel environment variables, never in this repository.
+
+The project's production Site URL is `https://ai-companion-web-app-lake.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.

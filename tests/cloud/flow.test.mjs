@@ -16,6 +16,11 @@ const users = {
   },
   bob: { id: "22222222-2222-4222-8222-222222222222", email: "bob@example.com" },
 };
+const callbackToken = [
+  Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url"),
+  Buffer.from(JSON.stringify({sub:users.alice.id,aud:"authenticated",role:"authenticated",iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600})).toString("base64url"),
+  "fixture-signature"
+].join(".");
 const photo = await readFile(
   new URL("../../public/photos/bear.webp", import.meta.url),
 );
@@ -46,7 +51,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${SERVICE}`),
     path = url.pathname;
   const key = (req.headers.authorization || "").replace("Bearer ", "");
-  const who = users[key];
+  const who = key === callbackToken ? users.alice : users[key];
   let raw = Buffer.alloc(0);
   for await (const chunk of req) raw = Buffer.concat([raw, chunk]);
   let body = {};
@@ -228,8 +233,7 @@ test(
         await wait(500);
       }
       browser = await chromium.launch({
-        executablePath:
-          process.env.CHROMIUM_PATH || undefined,
+        executablePath: process.env.CHROMIUM_PATH || undefined,
         args: ["--no-sandbox"],
       });
       const page = await browser.newPage({
@@ -240,13 +244,29 @@ test(
       await page.goto(`http://localhost:${PORT}`);
       const signIn = async (email) => {
         await page.getByLabel("Email address").fill(email);
-        await page.getByRole("button", { name: "Email me a code" }).click();
+        await page
+          .getByRole("button", { name: "Email me a sign-in link" })
+          .click();
+        await page
+          .getByRole("status")
+          .filter({ hasText: "Check your inbox" })
+          .waitFor();
+        await page
+          .getByRole("button", { name: "Use a sign-in code", exact: true })
+          .click();
         await page.getByLabel("Code from your email").fill("123456");
         await page
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
       };
-      await signIn("alice@example.com");
+      await page.getByLabel("Email address").fill("alice@example.com");
+      await page.getByRole("button",{name:"Email me a sign-in link"}).click();
+      await page.getByRole("status").filter({hasText:"Check your inbox"}).waitFor();
+      assert.equal(await page.getByLabel("Code from your email").count(),0);
+      // A fresh document receives the implicit callback used by the default Supabase email.
+      await page.goto("about:blank");
+      await page.goto(`http://localhost:${PORT}/#access_token=${callbackToken}&refresh_token=fixture-refresh&expires_in=3600&token_type=bearer`);
+
       await page.getByRole("link", { name: "Create your first buddy" }).click();
       await page.getByLabel("Plush photo").setInputFiles({
         name: "bear.webp",
@@ -303,7 +323,10 @@ test(
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(500);
       const pane = await page.locator(".room-conversation").boundingBox();
-      assert.ok(pane.x+pane.width<=390, `Conversation overflows mobile: ${JSON.stringify(pane)}`);
+      assert.ok(
+        pane.x + pane.width <= 390,
+        `Conversation overflows mobile: ${JSON.stringify(pane)}`,
+      );
       await page.screenshot({
         path: "/tmp/ai-companion-chat-mobile.png",
         fullPage: true,
@@ -322,13 +345,11 @@ test(
       await page.reload();
       await page.getByRole("button", { name: "Expand conversation" }).click();
       await page.getByText("Hello Moon", { exact: true }).waitFor();
-      await page
-        .getByLabel("Choose a photo", { exact: true })
-        .setInputFiles({
-          name: "memory.webp",
-          mimeType: "image/webp",
-          buffer: photo,
-        });
+      await page.getByLabel("Choose a photo", { exact: true }).setInputFiles({
+        name: "memory.webp",
+        mimeType: "image/webp",
+        buffer: photo,
+      });
       await page.locator(".conversation-photo").waitFor();
       await page.getByText("Moon is thinking…").waitFor({ state: "hidden" });
       failAI = true;

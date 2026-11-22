@@ -1,6 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 const db = new PGlite();
 const alice = "11111111-1111-4111-8111-111111111111";
@@ -22,15 +22,12 @@ before(async () => {
  create function storage.foldername(text) returns text[] language sql immutable as $$select string_to_array($1,'/')$$;
  grant usage on schema public,auth,storage to anon,authenticated;
  grant select,insert,delete on storage.objects to authenticated;`);
-  await db.exec(
-    await readFile(
-      new URL(
-        "../../supabase/migrations/202611210001_companion.sql",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
+  const migrations = new URL("../../supabase/migrations/", import.meta.url);
+  for (const file of (await readdir(migrations))
+    .filter((f) => f.endsWith(".sql"))
+    .sort()) {
+    await db.exec(await readFile(new URL(file, migrations), "utf8"));
+  }
   await db.query("insert into auth.users values ($1),($2)", [alice, bob]);
   await asUser(alice);
   buddy = (
