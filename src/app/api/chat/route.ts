@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     error: authError,
   } = await db.auth.getUser(token.slice(7));
   if (authError || !user) return fail("Please sign in again.", 401);
+  if (user.is_anonymous) return fail("Guest adventures use local demo replies. Sign in to use saved companions and AI.", 403);
   let messageId: string;
   try {
     const body = await request.json();

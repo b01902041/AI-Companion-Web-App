@@ -4,7 +4,7 @@ import type { Database } from "./database.types";
 
 export const cloudConfigured = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );
 let client: SupabaseClient<Database> | undefined;
 export function supabase() {
@@ -13,6 +13,14 @@ export function supabase() {
   return (client ??= createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        flowType: "implicit",
+      },
+    },
   ));
 }
 export async function uploadPhoto(file: File, userId: string) {

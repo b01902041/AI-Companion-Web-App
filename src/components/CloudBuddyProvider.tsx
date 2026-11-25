@@ -8,8 +8,11 @@ import {
   ReactNode,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Context } from "./BuddyProvider";
-import { SignInScreen } from "./AccountScreen";
+import { Context, DemoBuddyProvider } from "./BuddyProvider";
+import { usePathname, useRouter } from "next/navigation";
+import { PasswordResetScreen, SignInScreen } from "./AuthScreens";
+import { createPortal } from "react-dom";
+import { Dialog } from "./Dialog";
 import { photoUrl, supabase, uploadPhoto } from "@/lib/supabase";
 import { Plush, Message, GuestEntry } from "@/data/types";
 import { plushies } from "@/data/plushies";
@@ -59,6 +62,12 @@ const toMessage = async (m: Row): Promise<Message> => ({
     : {}),
 });
 export function CloudBuddyProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [guest, setGuest] = useState(false);
+  const [guestAuth, setGuestAuth] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [authIssue, setAuthIssue] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -93,6 +102,15 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     notify(message);
   };
   useEffect(() => {
+    let tabGuest = false;
+    try {
+      tabGuest = sessionStorage.getItem("companion:guest") === "1";
+    } catch {
+      /* Guest access still works without tab storage. */
+    }
+    const callbackFailed =
+      new URLSearchParams(window.location.hash.slice(1)).has("error") ||
+      new URLSearchParams(window.location.search).has("error");
     const db = supabase();
     let alive = true;
     const lifecycle = generation;
@@ -100,6 +118,34 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = db.auth.onAuthStateChange((_event, next) => {
       if (!alive) return;
+      if (_event === "INITIAL_SESSION" && !next && !callbackFailed)
+        setGuest(tabGuest);
+      // An authenticated Postgres role is not proof of a permanent identity.
+      if (next?.user.is_anonymous) next = null;
+      if (next) {
+        setGuest(false);
+        setGuestAuth(false);
+        setAuthIssue("");
+        try {
+          sessionStorage.removeItem("companion:guest");
+        } catch {
+          /* In-memory state is cleared too. */
+        }
+      } else if (callbackFailed)
+        setAuthIssue(
+          "That sign-in or reset link expired or was cancelled. Please try again.",
+        );
+      if (_event === "PASSWORD_RECOVERY") setRecovery(true);
+      if (_event === "SIGNED_OUT") {
+        setGuest(false);
+        setGuestAuth(false);
+        setRecovery(false);
+        try {
+          sessionStorage.removeItem("companion:guest");
+        } catch {
+          /* No guest resume after sign-out. */
+        }
+      }
       if (next?.user.id !== sessionUser.current) {
         generation.current++;
         inFlight.current.clear();
@@ -147,7 +193,9 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
         const loaded = await Promise.all(
           bs.data.map(async (b) => {
             const originalPhoto = await photoUrl(b.photo_path);
-            const image = b.art_path ? await photoUrl(b.art_path) : "/art/character-pending.svg";
+            const image = b.art_path
+              ? await photoUrl(b.art_path)
+              : "/art/character-pending.svg";
             return {
               ...plushies[0],
               ...(b.state as Partial<Plush>),
@@ -213,7 +261,9 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     const refresh = setInterval(
       async () => {
         const [bs, ms] = await Promise.all([
-          supabase().from("companion_buddies").select("id,photo_path,art_path,art_status"),
+          supabase()
+            .from("companion_buddies")
+            .select("id,photo_path,art_path,art_status"),
           supabase()
             .from("companion_messages")
             .select("id,photo_path")
@@ -224,7 +274,17 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
           const images = new Map(
             await Promise.all(
               bs.data.map(
-                async (b) => [b.id, { originalPhoto: await photoUrl(b.photo_path), image: b.art_path ? await photoUrl(b.art_path) : "/art/character-pending.svg", artStatus: b.art_path ? "ready" : b.art_status }] as const,
+                async (b) =>
+                  [
+                    b.id,
+                    {
+                      originalPhoto: await photoUrl(b.photo_path),
+                      image: b.art_path
+                        ? await photoUrl(b.art_path)
+                        : "/art/character-pending.svg",
+                      artStatus: b.art_path ? "ready" : b.art_status,
+                    },
+                  ] as const,
               ),
             ),
           );
@@ -269,7 +329,83 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
         Opening your little world…
       </div>
     );
-  if (!session) return <SignInScreen />;
+  const startGuest = () => {
+    try {
+      sessionStorage.setItem("companion:guest", "1");
+    } catch {
+      /* Local demo does not require storage. */
+    }
+    setGuest(true);
+    setGuestAuth(false);
+    router.replace("/");
+  };
+  if (!session) {
+    if (guest && pathname !== "/auth/reset-password")
+      return (
+        <DemoBuddyProvider>
+          {children}
+          <aside className="guest-ribbon" aria-label="Guest adventure">
+            <span>
+              <strong>Guest adventure</strong>
+              <small>Local demo · resets on refresh</small>
+            </span>
+            <button onClick={() => setGuestAuth(true)}>
+              Create an Account
+            </button>
+            <button
+              className="guest-leave"
+              onClick={() => {
+                setGuest(false);
+                setGuestAuth(false);
+                try {
+                  sessionStorage.removeItem("companion:guest");
+                } catch {
+                  /* Always clear in-memory access. */
+                }
+              }}
+            >
+              Leave demo
+            </button>
+          </aside>
+          {guestAuth &&
+            createPortal(
+              <Dialog
+                title="Your own little adventure"
+                className="guest-auth-dialog"
+                onClose={() => setGuestAuth(false)}
+              >
+                <SignInScreen
+                  onGuest={() => setGuestAuth(false)}
+                  initialMode="signup"
+                  fromGuest
+                />
+              </Dialog>,
+              document.body,
+            )}
+        </DemoBuddyProvider>
+      );
+    return (
+      <SignInScreen
+        onGuest={startGuest}
+        initialMode={pathname === "/auth/reset-password" ? "forgot" : "signin"}
+        initialError={
+          authIssue ||
+          (pathname === "/auth/reset-password"
+            ? "Open the password reset link from your email, or request a fresh one below."
+            : "")
+        }
+      />
+    );
+  }
+  if (recovery || pathname === "/auth/reset-password")
+    return (
+      <PasswordResetScreen
+        onDone={() => {
+          setRecovery(false);
+          router.replace("/account");
+        }}
+      />
+    );
   if (loading)
     return (
       <div className="account-page" role="status">
@@ -310,27 +446,53 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     artFlights.current.add(buddyId);
     const epoch = current();
     setArtErrors((old) => ({ ...old, [buddyId]: "" }));
-    setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, artStatus: "processing" } : b));
+    setBuddies((old) =>
+      old.map((b) =>
+        b.id === buddyId ? { ...b, artStatus: "processing" } : b,
+      ),
+    );
     try {
       const { data } = await supabase().auth.getSession();
       if (!data.session) throw new Error("Please sign in again.");
       const response = await fetch("/api/character", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
         body: JSON.stringify({ buddyId }),
         signal: AbortSignal.timeout(280000),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Your character could not be drawn. Please retry.");
-      if (valid(epoch)) setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, image: result.image, artStatus: "ready" } : b));
+      if (!response.ok)
+        throw new Error(
+          result.error || "Your character could not be drawn. Please retry.",
+        );
+      if (valid(epoch))
+        setBuddies((old) =>
+          old.map((b) =>
+            b.id === buddyId
+              ? { ...b, image: result.image, artStatus: "ready" }
+              : b,
+          ),
+        );
     } catch (error) {
-      const message = error instanceof Error && error.name !== "TimeoutError" ? error.message : "Drawing took longer than expected. Please wait a few minutes, then retry to load your character.";
+      const message =
+        error instanceof Error && error.name !== "TimeoutError"
+          ? error.message
+          : "Drawing took longer than expected. Please wait a few minutes, then retry to load your character.";
       if (valid(epoch)) {
         setArtErrors((old) => ({ ...old, [buddyId]: message }));
-        setBuddies((old) => old.map((b) => b.id === buddyId ? { ...b, artStatus: "failed" } : b));
+        setBuddies((old) =>
+          old.map((b) =>
+            b.id === buddyId ? { ...b, artStatus: "failed" } : b,
+          ),
+        );
       }
       throw new Error(message);
-    } finally { if (valid(epoch)) artFlights.current.delete(buddyId); }
+    } finally {
+      if (valid(epoch)) artFlights.current.delete(buddyId);
+    }
   };
   const createBuddy = async (name: string, personality: string, file: File) => {
     const epoch = current();
@@ -383,7 +545,11 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
         void settings({ active_id: data.id });
       }
       if (valid(epoch)) {
-        try { await generateCharacter(data.id); } catch { /* The saved buddy can retry from their room. */ }
+        try {
+          await generateCharacter(data.id);
+        } catch {
+          /* The saved buddy can retry from their room. */
+        }
       }
       return data.id as string;
     } catch (error) {

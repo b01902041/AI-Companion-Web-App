@@ -15,6 +15,7 @@ const users = {
     id: "11111111-1111-4111-8111-111111111111",
     email: "alice@example.com",
   },
+  anonymous: { id: "33333333-3333-4333-8333-333333333333", is_anonymous: true },
   bob: { id: "22222222-2222-4222-8222-222222222222", email: "bob@example.com" },
 };
 const callbackToken = [
@@ -35,7 +36,11 @@ const callbackToken = [
 const photo = await readFile(
   new URL("../../public/photos/bear.webp", import.meta.url),
 );
-const generated = await sharp(await readFile(new URL("../../public/art/bear.webp", import.meta.url))).png().toBuffer();
+const generated = await sharp(
+  await readFile(new URL("../../public/art/bear.webp", import.meta.url)),
+)
+  .png()
+  .toBuffer();
 const imageRequests = [];
 let failImage = false;
 const storedImages = new Map();
@@ -49,6 +54,23 @@ const prompts = [];
 let failAI = false,
   denyQuota = false;
 let otpCooldownOnce = true;
+let googleEnabled = false;
+const authRequests = [];
+const sessionFor = (user) => ({
+  access_token: user === users.alice ? "alice" : "bob",
+  refresh_token: user === users.alice ? "refresh-alice" : "refresh-bob",
+  token_type: "bearer",
+  expires_in: 3600,
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  user: {
+    ...user,
+    aud: "authenticated",
+    role: "authenticated",
+    app_metadata: {},
+    user_metadata: {},
+    created_at: new Date().toISOString(),
+  },
+});
 const server = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
@@ -57,7 +79,7 @@ const server = http.createServer(async (req, res) => {
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
-    "GET,POST,PATCH,DELETE,OPTIONS",
+    "GET,POST,PUT,PATCH,DELETE,OPTIONS",
   );
   if (req.method === "OPTIONS") {
     res.writeHead(204);
@@ -78,6 +100,61 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(status, { "content-type": "application/json" });
     res.end(JSON.stringify(data));
   };
+  if (path.startsWith("/auth/v1/"))
+    authRequests.push({
+      path,
+      grant: url.searchParams.get("grant_type"),
+      redirect: url.searchParams.get("redirect_to"),
+      email: body.email,
+      hasPassword: !!body.password,
+    });
+  if (path === "/auth/v1/settings")
+    return send({ external: { google: googleEnabled } });
+  if (path === "/auth/v1/authorize") {
+    assert.equal(url.searchParams.get("provider"), "google");
+    assert.equal(
+      url.searchParams.get("redirect_to"),
+      `http://localhost:${PORT}/`,
+    );
+    res.writeHead(302, {
+      location: `http://localhost:${PORT}/#access_token=${callbackToken}&refresh_token=refresh-alice&expires_in=3600&token_type=bearer`,
+    });
+    return res.end();
+  }
+  if (path === "/auth/v1/signup")
+    return send({
+      ...users.alice,
+      identities: [],
+      confirmation_sent_at: new Date().toISOString(),
+    });
+  if (path === "/auth/v1/recover") {
+    assert.equal(
+      url.searchParams.get("redirect_to"),
+      `http://localhost:${PORT}/auth/reset-password`,
+    );
+    return send({});
+  }
+  if (path === "/auth/v1/token") {
+    if (url.searchParams.get("grant_type") === "refresh_token")
+      return send(
+        sessionFor(
+          body.refresh_token === "refresh-bob" ? users.bob : users.alice,
+        ),
+      );
+    if (body.password !== "cozy-password-123")
+      return send(
+        { code: "invalid_credentials", msg: "Invalid login credentials" },
+        400,
+      );
+    return send(
+      sessionFor(body.email === users.bob.email ? users.bob : users.alice),
+    );
+  }
+  if (path === "/auth/v1/user" && req.method === "PUT") {
+    assert.ok(who);
+    assert.ok(body.password?.length >= 8);
+    return send({ ...who, app_metadata: {}, user_metadata: {} });
+  }
   if (path === "/auth/v1/otp") {
     if (otpCooldownOnce) {
       otpCooldownOnce = false;
@@ -119,7 +196,11 @@ const server = http.createServer(async (req, res) => {
   if (path === "/auth/v1/logout") return send({});
   if (path === "/v1/images/edits") {
     imageRequests.push(raw.toString("latin1"));
-    if (failImage) return send({ error: { message: "Image fixture outage", type: "server_error" } }, 500);
+    if (failImage)
+      return send(
+        { error: { message: "Image fixture outage", type: "server_error" } },
+        500,
+      );
     return send({ data: [{ b64_json: generated.toString("base64") }] });
   }
   if (path === "/v1/responses") {
@@ -154,7 +235,9 @@ const server = http.createServer(async (req, res) => {
   if (path.startsWith("/storage/v1/object/sign/")) {
     if (req.method === "GET") {
       res.writeHead(200, { "content-type": "image/webp" });
-      return res.end(storedImages.get(path.replace("/storage/v1/object/sign/", "")) || photo);
+      return res.end(
+        storedImages.get(path.replace("/storage/v1/object/sign/", "")) || photo,
+      );
     }
     return send({
       signedURL: path.replace("/storage/v1", "") + "?token=fixture",
@@ -170,7 +253,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (!who) return send({ message: "Unauthorized" }, 401);
   if (path === "/rest/v1/rpc/claim_character_art") {
-    const buddy = rows.companion_buddies.find((b) => b.id === body.buddy_id && b.user_id === who.id);
+    const buddy = rows.companion_buddies.find(
+      (b) => b.id === body.buddy_id && b.user_id === who.id,
+    );
     if (!buddy) return send("missing");
     if (buddy.art_path) return send("ready");
     if (buddy.art_status === "processing") return send("busy");
@@ -230,7 +315,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "PATCH") {
     found.forEach((row) => Object.assign(row, body));
-    return send(req.headers.accept?.includes("object+json") ? found[0] || null : found);
+    return send(
+      req.headers.accept?.includes("object+json") ? found[0] || null : found,
+    );
   }
   if (url.searchParams.get("order")?.includes("desc"))
     found = found.toReversed();
@@ -296,6 +383,12 @@ test(
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(`http://localhost:${PORT}`);
       const signIn = async (email) => {
+        await page
+          .getByRole("button", {
+            name: "Use an email sign-in link instead",
+            exact: true,
+          })
+          .click();
         await page.getByLabel("Email address").fill(email);
         await page
           .getByRole("button", { name: "Email me a sign-in link" })
@@ -312,6 +405,111 @@ test(
           .getByRole("button", { name: "Sign in", exact: true })
           .click();
       };
+      await page
+        .getByRole("heading", { name: "A little friend awaits.", exact: true })
+        .waitFor();
+      await page.screenshot({
+        path: "/tmp/ai-companion-login-desktop.png",
+        fullPage: true,
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({
+        path: "/tmp/ai-companion-login-mobile.png",
+        fullPage: true,
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page
+        .getByRole("button", { name: "Continue with Google", exact: true })
+        .click();
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "Google sign-in isn’t connected yet" })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Try as Guest", exact: true })
+        .click();
+      await page
+        .getByRole("complementary", { name: "Guest adventure" })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Expand conversation", exact: true })
+        .click();
+      await page
+        .getByRole("textbox", { name: "Your message" })
+        .fill("A guest hello");
+      await page
+        .getByRole("button", { name: "Send message", exact: true })
+        .click();
+      await page
+        .getByText(
+          "Come sit with me for a moment. You don’t have to figure everything out today. I’m right here, and I’d love to hear more.",
+          { exact: true },
+        )
+        .waitFor();
+      assert.equal(prompts.length, 0);
+      assert.equal(imageRequests.length, 0);
+      assert.equal(rows.companion_messages.length, 0);
+      await page
+        .getByRole("button", { name: "Close conversation", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Change room", exact: true })
+        .click();
+      await page.getByRole("button", { name: /Sage lounge/ }).click();
+      await page.locator(".room-sage").waitFor();
+      await page.getByRole("link", { name: "Dress up", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Wear Basketball jersey", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Remove Basketball jersey", exact: true })
+        .waitFor();
+      await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
+      await page.locator(".design-shelf-buddy").first().waitFor();
+      await page.getByRole("link", { name: "FRIENDS", exact: true }).click();
+      await page
+        .getByRole("link", { name: "Visit Mia's Home", exact: true })
+        .click();
+      await page
+        .getByRole("heading", { name: "Mia's Home", exact: true })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Create an Account", exact: true })
+        .click();
+      await page
+        .getByText("Create your own saved adventure.", { exact: false })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Back to Guest Adventure", exact: true })
+        .click();
+      await page
+        .getByRole("heading", { name: "Mia's Home", exact: true })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Leave demo", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Sign In", exact: true })
+        .waitFor();
+      await page.reload();
+      assert.equal(
+        await page
+          .getByRole("complementary", { name: "Guest adventure" })
+          .count(),
+        0,
+      );
+      assert.equal(rows.companion_buddies.length, 0);
+      await page
+        .getByRole("button", {
+          name: "Use an email sign-in link instead",
+          exact: true,
+        })
+        .click();
       await page.getByLabel("Email address").fill("alice@example.com");
       await page
         .getByRole("button", { name: "Email me a sign-in link" })
@@ -356,34 +554,80 @@ test(
       assert.equal(imageRequests.length, 1);
       assert.match(imageRequests[0], /gpt-image-2\.6-flare/);
       assert.match(imageRequests[0], /transparent/);
-      for (const name of ["subject.png", "bear.webp", "star-bunny.webp", "pistachio.webp"]) assert.ok(imageRequests[0].includes(name));
+      for (const name of [
+        "subject.png",
+        "bear.webp",
+        "star-bunny.webp",
+        "pistachio.webp",
+      ])
+        assert.ok(imageRequests[0].includes(name));
       const created = rows.companion_buddies[0];
       assert.equal(created.art_status, "ready");
       assert.notEqual(created.art_path, created.photo_path);
       const art = storedImages.get(`companion-photos/${created.art_path}`);
       assert.ok(art);
       assert.equal((await sharp(art).metadata()).hasAlpha, true);
-      assert.match(await page.locator(".design-room .buddy-artwork img").first().getAttribute("src"), /characters/);
-      const already = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer alice" }, body: JSON.stringify({ buddyId: created.id }) });
+      assert.match(
+        await page
+          .locator(".design-room .buddy-artwork img")
+          .first()
+          .getAttribute("src"),
+        /characters/,
+      );
+      const already = await fetch(`http://localhost:${PORT}/api/character`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer alice",
+        },
+        body: JSON.stringify({ buddyId: created.id }),
+      });
       assert.equal(already.status, 200);
       assert.equal(imageRequests.length, 1); // Retry reuses art, never charges again.
-      const intrusion = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer bob" }, body: JSON.stringify({ buddyId: created.id }) });
+      const intrusion = await fetch(`http://localhost:${PORT}/api/character`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer bob",
+        },
+        body: JSON.stringify({ buddyId: created.id }),
+      });
       assert.equal(intrusion.status, 404);
-      const anonymous = await fetch(`http://localhost:${PORT}/api/character`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ buddyId: created.id }) });
+      const anonymous = await fetch(`http://localhost:${PORT}/api/character`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ buddyId: created.id }),
+      });
       assert.equal(anonymous.status, 401);
       // An older photo-only buddy can convert in place, survive failure, and retry.
       created.art_path = null;
       created.art_status = "pending";
       failImage = true;
       await page.reload();
-      await page.getByRole("button", { name: "Create illustrated character" }).click();
-      await page.getByText("Your character could not be drawn this time.", { exact: false }).waitFor();
+      await page
+        .getByRole("button", { name: "Create illustrated character" })
+        .click();
+      await page
+        .getByText("Your character could not be drawn this time.", {
+          exact: false,
+        })
+        .waitFor();
       assert.equal(rows.companion_buddies.length, 1);
       assert.equal(created.art_status, "failed");
-      assert.match(await page.locator(".design-room .buddy-artwork img").first().getAttribute("src"), /character-pending/);
+      assert.match(
+        await page
+          .locator(".design-room .buddy-artwork img")
+          .first()
+          .getAttribute("src"),
+        /character-pending/,
+      );
       failImage = false;
-      await page.getByRole("button", { name: "Create illustrated character" }).click();
-      await page.locator(".character-generation").waitFor({ state: "detached" });
+      await page
+        .getByRole("button", { name: "Create illustrated character" })
+        .click();
+      await page
+        .locator(".character-generation")
+        .waitFor({ state: "detached" });
       assert.equal(created.art_status, "ready");
       assert.equal(imageRequests.length, 3);
       await page.getByRole("button", { name: "Expand conversation" }).click();
@@ -485,7 +729,12 @@ test(
         .getByRole("button", { name: "Retry reply" })
         .waitFor({ state: "hidden" });
       await page.getByRole("link", { name: "Memories", exact: true }).click();
-      await page.getByRole("button", { name: "Delete memory: My exam is on Monday", exact: true }).click();
+      await page
+        .getByRole("button", {
+          name: "Delete memory: My exam is on Monday",
+          exact: true,
+        })
+        .click();
       await page
         .getByText("My exam is on Monday", { exact: true })
         .waitFor({ state: "hidden" });
@@ -498,55 +747,151 @@ test(
       await page.getByRole("link", { name: "Visit Mia's Home" }).click();
       await page.getByRole("heading", { name: "Mia's Home" }).waitFor();
       await page.getByRole("button", { name: "ME", exact: true }).click();
-      await page.getByRole("heading", { name: "A little about you", exact: true }).waitFor();
-      assert.equal(await page.getByLabel("What would you like them to remember?").count(), 0);
+      await page
+        .getByRole("heading", { name: "A little about you", exact: true })
+        .waitFor();
+      assert.equal(
+        await page.getByLabel("What would you like them to remember?").count(),
+        0,
+      );
       await page.getByText("Not connected yet", { exact: true }).waitFor();
-      await page.getByRole("button", { name: "Edit Profile", exact: true }).click();
-      await page.getByLabel("Display name", { exact: true }).fill("A little Alice");
-      await page.getByRole("button", { name: "flower avatar", exact: true }).click();
-      await page.getByRole("button", { name: "Save changes", exact: true }).click();
-      await page.getByRole("heading", { name: "A little Alice", exact: true }).waitFor();
+      await page
+        .getByRole("button", { name: "Edit Profile", exact: true })
+        .click();
+      await page
+        .getByLabel("Display name", { exact: true })
+        .fill("A little Alice");
+      await page
+        .getByRole("button", { name: "flower avatar", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Save changes", exact: true })
+        .click();
+      await page
+        .getByRole("heading", { name: "A little Alice", exact: true })
+        .waitFor();
       await page.reload();
-      await page.getByRole("heading", { name: "A little Alice", exact: true }).waitFor();
-      await page.getByRole("button", { name: "Account Settings", exact: true }).click();
-      await page.getByRole("dialog", { name: "Account Settings", exact: true }).getByText("alice@example.com", { exact: true }).waitFor();
+      await page
+        .getByRole("heading", { name: "A little Alice", exact: true })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Account Settings", exact: true })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Account Settings", exact: true })
+        .getByText("alice@example.com", { exact: true })
+        .waitFor();
       await page.getByRole("button", { name: "All done", exact: true }).click();
-      await page.screenshot({ path: "/tmp/ai-companion-profile-desktop.png", fullPage: true });
+      await page.screenshot({
+        path: "/tmp/ai-companion-profile-desktop.png",
+        fullPage: true,
+      });
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.screenshot({ path: "/tmp/ai-companion-profile-mobile.png", fullPage: true });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await page.getByRole("button", { name: "Manage Memories", exact: true }).click();
-      await page.getByLabel("What would you like them to remember?").fill("I love rainy afternoons.");
-      await page.getByRole("button", { name: "Save memory", exact: true }).click();
-      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor();
+      await page.screenshot({
+        path: "/tmp/ai-companion-profile-mobile.png",
+        fullPage: true,
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page
+        .getByRole("button", { name: "Manage Memories", exact: true })
+        .click();
+      await page
+        .getByLabel("What would you like them to remember?")
+        .fill("I love rainy afternoons.");
+      await page
+        .getByRole("button", { name: "Save memory", exact: true })
+        .click();
+      await page
+        .getByText("I love rainy afternoons.", { exact: true })
+        .waitFor();
       assert.equal(rows.companion_memories.length, 1);
-      await page.screenshot({ path: "/tmp/ai-companion-profile-memories-mobile.png", fullPage: true });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.waitForFunction(
+        () =>
+          Number(
+            getComputedStyle(document.querySelector('[role="dialog"]')).opacity,
+          ) > 0.99,
+      );
+      await page.screenshot({
+        path: "/tmp/ai-companion-profile-memories-mobile.png",
+        fullPage: true,
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Manage Memories", exact: true }).waitFor();
+      await page
+        .getByRole("button", { name: "Manage Memories", exact: true })
+        .waitFor();
       await page.setViewportSize({ width: 1280, height: 900 });
-      const secondBuddy = { ...rows.companion_buddies[0], id: randomUUID(), name: "Sunny" };
+      const secondBuddy = {
+        ...rows.companion_buddies[0],
+        id: randomUUID(),
+        name: "Sunny",
+      };
       rows.companion_buddies.push(secondBuddy);
       await page.reload();
-      await page.getByRole("button", { name: "Manage Memories", exact: true }).click();
-      await page.getByLabel("Buddy", { exact: true }).selectOption(secondBuddy.id);
-      assert.equal(await page.getByText("I love rainy afternoons.", { exact: true }).count(), 0);
-      await page.getByLabel("What would you like them to remember?").fill("Tea is my favorite.");
-      await page.getByRole("button", { name: "Save memory", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Manage Memories", exact: true })
+        .click();
+      await page
+        .getByLabel("Buddy", { exact: true })
+        .selectOption(secondBuddy.id);
+      assert.equal(
+        await page
+          .getByText("I love rainy afternoons.", { exact: true })
+          .count(),
+        0,
+      );
+      await page
+        .getByLabel("What would you like them to remember?")
+        .fill("Tea is my favorite.");
+      await page
+        .getByRole("button", { name: "Save memory", exact: true })
+        .click();
       await page.getByText("Tea is my favorite.", { exact: true }).waitFor();
-      assert.equal(rows.companion_memories.find(m => m.content === "Tea is my favorite.").buddy_id, secondBuddy.id);
-      await page.getByLabel("Buddy", { exact: true }).selectOption(rows.companion_buddies[0].id);
-      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor();
-      await page.getByRole("button", { name: "Delete memory: I love rainy afternoons.", exact: true }).click();
-      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor({ state: "hidden" });
+      assert.equal(
+        rows.companion_memories.find((m) => m.content === "Tea is my favorite.")
+          .buddy_id,
+        secondBuddy.id,
+      );
+      await page
+        .getByLabel("Buddy", { exact: true })
+        .selectOption(rows.companion_buddies[0].id);
+      await page
+        .getByText("I love rainy afternoons.", { exact: true })
+        .waitFor();
+      await page
+        .getByRole("button", {
+          name: "Delete memory: I love rainy afternoons.",
+          exact: true,
+        })
+        .click();
+      await page
+        .getByText("I love rainy afternoons.", { exact: true })
+        .waitFor({ state: "hidden" });
       assert.equal(rows.companion_memories.length, 1);
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-      await page.getByLabel("Email address").waitFor();
+      await page
+        .getByRole("button", { name: "Sign In", exact: true })
+        .waitFor();
+      await page.reload();
+      await page
+        .getByRole("button", { name: "Sign In", exact: true })
+        .waitFor();
       await signIn("bob@example.com");
       await page.getByRole("button", { name: "ME", exact: true }).click();
       await page.getByRole("heading", { name: "bob", exact: true }).waitFor();
-      assert.equal(await page.getByText("A little Alice", { exact: true }).count(), 0);
+      assert.equal(
+        await page.getByText("A little Alice", { exact: true }).count(),
+        0,
+      );
       await page.getByRole("link", { name: "HOME", exact: true }).click();
       await page
         .getByRole("link", { name: "Create your first buddy" })
@@ -567,6 +912,144 @@ test(
         body: JSON.stringify({ messageId: rows.companion_messages[0].id }),
       });
       assert.equal(cross.status, 404);
+      for (const endpoint of ["chat", "character"]) {
+        const refused = await fetch(
+          `http://localhost:${PORT}/api/${endpoint}`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: "Bearer anonymous",
+            },
+            body: JSON.stringify({
+              messageId: rows.companion_messages[0].id,
+              buddyId: rows.companion_buddies[0].id,
+            }),
+          },
+        );
+        assert.equal(refused.status, 403);
+      }
+      await page.getByRole("button", { name: "ME", exact: true }).click();
+      await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Create an Account", exact: true })
+        .click();
+      await page.getByLabel("Email", { exact: true }).fill("new@example.com");
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill("cozy-password-123");
+      await page
+        .getByRole("button", { name: "Create Account", exact: true })
+        .click();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "confirm your email" })
+        .waitFor();
+      assert.equal(rows.companion_buddies.length, 2); // Signup never creates or merges app records.
+      await page
+        .getByRole("button", { name: "Back to Sign In", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Forgot Password?", exact: true })
+        .click();
+      await page.getByLabel("Email", { exact: true }).fill("alice@example.com");
+      await page
+        .getByRole("button", { name: "Send Reset Link", exact: true })
+        .click();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "If an account uses this address" })
+        .waitFor();
+      assert.ok(authRequests.some((r) => r.path === "/auth/v1/recover"));
+      await page.goto(
+        `http://localhost:${PORT}/auth/reset-password#access_token=${callbackToken}&refresh_token=refresh-alice&expires_in=3600&token_type=bearer&type=recovery`,
+      );
+      await page
+        .getByLabel("New password", { exact: true })
+        .fill("cozy-password-123");
+      await page
+        .getByLabel("Confirm password", { exact: true })
+        .fill("cozy-password-123");
+      await page
+        .getByRole("button", { name: "Save new password", exact: true })
+        .click();
+      await page
+        .getByRole("status")
+        .filter({ hasText: "Your password is updated" })
+        .waitFor();
+      await page
+        .getByRole("button", { name: "Back to my buddies", exact: true })
+        .click();
+      await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+      const emailsBefore = authRequests.filter(
+        (r) => r.path === "/auth/v1/otp",
+      ).length;
+      await page.getByLabel("Email", { exact: true }).fill("alice@example.com");
+      await page.getByLabel("Password", { exact: true }).fill("wrong-password");
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page
+        .getByRole("alert")
+        .filter({ hasText: "We couldn’t sign you in" })
+        .waitFor();
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill("cozy-password-123");
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Sign Out", exact: true })
+        .waitFor();
+      assert.equal(
+        authRequests.filter((r) => r.path === "/auth/v1/otp").length,
+        emailsBefore,
+      );
+      await page.reload();
+      await page
+        .getByRole("heading", { name: "A little Alice", exact: true })
+        .waitFor();
+      // A new browser context restores the SDK session from persisted storage.
+      const state = await page.context().storageState();
+      const persisted = state.origins
+        .flatMap((o) => o.localStorage)
+        .find((v) => v.name.endsWith("-auth-token"));
+      assert.ok(persisted);
+      const persistedSession = JSON.parse(persisted.value);
+      persistedSession.expires_at = Math.floor(Date.now() / 1000) - 60;
+      persisted.value = JSON.stringify(persistedSession);
+      const refreshesBefore = authRequests.filter(
+        (r) => r.grant === "refresh_token",
+      ).length;
+      const reopened = await browser.newContext({ storageState: state });
+      const reopenedPage = await reopened.newPage();
+      await reopenedPage.goto(`http://localhost:${PORT}/account`);
+      await reopenedPage
+        .getByRole("heading", { name: "A little Alice", exact: true })
+        .waitFor();
+      assert.ok(
+        authRequests.filter((r) => r.grant === "refresh_token").length >
+          refreshesBefore,
+      );
+      await reopenedPage
+        .getByRole("button", { name: "Sign Out", exact: true })
+        .click();
+      await reopenedPage
+        .getByRole("button", { name: "Sign In", exact: true })
+        .waitFor();
+      await reopenedPage.reload();
+      await reopenedPage
+        .getByRole("button", { name: "Sign In", exact: true })
+        .waitFor();
+      await reopened.close();
+      await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+      googleEnabled = true;
+      await page
+        .getByRole("button", { name: "Continue with Google", exact: true })
+        .click();
+      await page.getByRole("button", { name: "ME", exact: true }).click();
+      await page
+        .getByRole("heading", { name: "A little Alice", exact: true })
+        .waitFor();
+      assert.ok(authRequests.some((r) => r.path === "/auth/v1/authorize"));
+      assert.equal(rows.companion_buddies.length, 2);
       denyQuota = true;
       const pending = {
         id: randomUUID(),
