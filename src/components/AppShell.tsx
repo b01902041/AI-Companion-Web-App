@@ -50,6 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="design-nav-button"
           type="button"
           aria-label="ME"
+          aria-current={path === "/account" ? "page" : undefined}
         >
           <Image src="/art/user-bold.svg" alt="" width={42} height={42} />
           <span>ME</span>

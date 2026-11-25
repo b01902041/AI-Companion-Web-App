@@ -98,6 +98,12 @@ The AI receives the buddy's saved personality, the latest 30 messages, and up to
 
 An authenticated database quota allows up to 5 chat attempts per minute and 80 per rolling 24 hours per account, including failed attempts. Replies have a 600-token output cap. These controls reduce accidental spending but do not replace billing monitoring and provider budget alerts. The first version is suitable for controlled testing; billing, account deletion/export, moderation operations, abuse management and a production privacy policy remain future product work.
 
+## Personal profile
+
+The ME / account route is a cozy Profile page with an avatar, display name, email, live buddy and saved-memory totals, and a separate **Manage Memories** dialog. Friends are marked **Not connected yet**, rather than showing a fictional count. The dialog retains buddy selection, adding memories, the 50-memory limit, and deletion through the existing account methods. Chat's **Memories** link opens this dialog directly.
+
+**Edit Profile** saves the chosen name and avatar only on the current device, separately for each signed-in email; this limitation is shown in the editor and account details. No authentication or memory APIs were changed. Account Settings shows the current email and sign-in information. Demo profiles are explicitly labeled and do not present demo memories or friends as real account data.
+
 ## Character generation
 
 `POST /api/character` requires the signed-in user's bearer token and a buddy ID. The server downloads that user's original photo from private storage, sends it with three app-owned style references to OpenAI, validates real alpha transparency, trims empty margins, and stores the PNG separately under the user's private folder. The room, shelf, profile and chat avatar use the illustration; the album keeps the original photo. Failed generation shows an explicit retry and never treats a raw photo as finished character artwork. An unsupported image model/access/transparent output produces an error; there is no silent model fallback.

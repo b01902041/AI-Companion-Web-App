@@ -67,7 +67,7 @@ export function ChatPanel({
         <div className="chat-tools">
           <FriendshipMeter plush={plush} className="conversation-friendship" />
           {account && (
-            <Link className="quiet-button" href="/account">
+            <Link className="quiet-button" href="/account#memories">
               Memories
             </Link>
           )}

@@ -417,6 +417,7 @@ test(
         .waitFor({ state: "hidden" });
       await page.getByRole("link", { name: "Memories", exact: true }).click();
       await page.getByText("My exam is on Monday", { exact: true }).waitFor();
+      await page.keyboard.press("Escape");
       await page.getByRole("link", { name: "HOME", exact: true }).click();
       await page.getByRole("button", { name: "Expand conversation" }).click();
       await page
@@ -484,7 +485,7 @@ test(
         .getByRole("button", { name: "Retry reply" })
         .waitFor({ state: "hidden" });
       await page.getByRole("link", { name: "Memories", exact: true }).click();
-      await page.getByRole("button", { name: "Delete memory" }).click();
+      await page.getByRole("button", { name: "Delete memory: My exam is on Monday", exact: true }).click();
       await page
         .getByText("My exam is on Monday", { exact: true })
         .waitFor({ state: "hidden" });
@@ -492,13 +493,60 @@ test(
         path: "/tmp/ai-companion-memories.png",
         fullPage: true,
       });
+      await page.keyboard.press("Escape");
       await page.getByRole("link", { name: "FRIENDS", exact: true }).click();
       await page.getByRole("link", { name: "Visit Mia's Home" }).click();
       await page.getByRole("heading", { name: "Mia's Home" }).waitFor();
       await page.getByRole("button", { name: "ME", exact: true }).click();
-      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await page.getByRole("heading", { name: "A little about you", exact: true }).waitFor();
+      assert.equal(await page.getByLabel("What would you like them to remember?").count(), 0);
+      await page.getByText("Not connected yet", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Edit Profile", exact: true }).click();
+      await page.getByLabel("Display name", { exact: true }).fill("A little Alice");
+      await page.getByRole("button", { name: "flower avatar", exact: true }).click();
+      await page.getByRole("button", { name: "Save changes", exact: true }).click();
+      await page.getByRole("heading", { name: "A little Alice", exact: true }).waitFor();
+      await page.reload();
+      await page.getByRole("heading", { name: "A little Alice", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Account Settings", exact: true }).click();
+      await page.getByRole("dialog", { name: "Account Settings", exact: true }).getByText("alice@example.com", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "All done", exact: true }).click();
+      await page.screenshot({ path: "/tmp/ai-companion-profile-desktop.png", fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: "/tmp/ai-companion-profile-mobile.png", fullPage: true });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.getByRole("button", { name: "Manage Memories", exact: true }).click();
+      await page.getByLabel("What would you like them to remember?").fill("I love rainy afternoons.");
+      await page.getByRole("button", { name: "Save memory", exact: true }).click();
+      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor();
+      assert.equal(rows.companion_memories.length, 1);
+      await page.screenshot({ path: "/tmp/ai-companion-profile-memories-mobile.png", fullPage: true });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Manage Memories", exact: true }).waitFor();
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const secondBuddy = { ...rows.companion_buddies[0], id: randomUUID(), name: "Sunny" };
+      rows.companion_buddies.push(secondBuddy);
+      await page.reload();
+      await page.getByRole("button", { name: "Manage Memories", exact: true }).click();
+      await page.getByLabel("Buddy", { exact: true }).selectOption(secondBuddy.id);
+      assert.equal(await page.getByText("I love rainy afternoons.", { exact: true }).count(), 0);
+      await page.getByLabel("What would you like them to remember?").fill("Tea is my favorite.");
+      await page.getByRole("button", { name: "Save memory", exact: true }).click();
+      await page.getByText("Tea is my favorite.", { exact: true }).waitFor();
+      assert.equal(rows.companion_memories.find(m => m.content === "Tea is my favorite.").buddy_id, secondBuddy.id);
+      await page.getByLabel("Buddy", { exact: true }).selectOption(rows.companion_buddies[0].id);
+      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Delete memory: I love rainy afternoons.", exact: true }).click();
+      await page.getByText("I love rainy afternoons.", { exact: true }).waitFor({ state: "hidden" });
+      assert.equal(rows.companion_memories.length, 1);
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Sign Out", exact: true }).click();
       await page.getByLabel("Email address").waitFor();
       await signIn("bob@example.com");
+      await page.getByRole("button", { name: "ME", exact: true }).click();
+      await page.getByRole("heading", { name: "bob", exact: true }).waitFor();
+      assert.equal(await page.getByText("A little Alice", { exact: true }).count(), 0);
       await page.getByRole("link", { name: "HOME", exact: true }).click();
       await page
         .getByRole("link", { name: "Create your first buddy" })

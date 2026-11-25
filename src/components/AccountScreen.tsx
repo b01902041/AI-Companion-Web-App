@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { cloudConfigured, supabase } from "@/lib/supabase";
-import { useCloudAccount } from "./CloudBuddyProvider";
-import Link from "next/link";
+import { supabase } from "@/lib/supabase";
+import { ProfilePage } from "./ProfilePage";
 export function SignInScreen() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -172,114 +171,5 @@ export function SignInScreen() {
   );
 }
 export function AccountScreen() {
-  const account = useCloudAccount();
-  const [draft, setDraft] = useState("");
-  const [buddyId, setBuddyId] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!cloudConfigured || !account)
-    return (
-      <section className="account-page">
-        <div className="account-card">
-          <h1>Your account</h1>
-          <p>
-            This site is currently in demo mode. Sign-in and cloud saving will
-            become available when account services are connected.
-          </p>
-          <Link className="cozy-button" href="/">
-            Back to home
-          </Link>
-        </div>
-      </section>
-    );
-  const selected = buddyId || account.buddies[0]?.id || "";
-  return (
-    <section className="account-page">
-      <div className="account-card">
-        <h1>Your account</h1>
-        <p>{account.email}</p>
-        <h2>Things to remember</h2>
-        <p>
-          Choose exactly what your buddy can keep in mind in future
-          conversations. Delete a memory at any time to stop using it in future
-          replies.
-        </p>
-        {account.buddies.length ? (
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              try {
-                await account.remember(selected, draft);
-                setDraft("");
-              } catch {
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label htmlFor="memory-buddy">Buddy</label>
-            <select
-              id="memory-buddy"
-              value={selected}
-              onChange={(e) => setBuddyId(e.target.value)}
-            >
-              {account.buddies.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-            <label htmlFor="memory-text">
-              What would you like them to remember?
-            </label>
-            <textarea
-              id="memory-text"
-              maxLength={500}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="For example: I like a little encouragement before an exam."
-              required
-            />
-            <button
-              className="cozy-button"
-              disabled={
-                busy ||
-                !draft.trim() ||
-                account.memories.filter((m) => m.buddy_id === selected)
-                  .length >= 50
-              }
-            >
-              Save memory
-            </button>
-          </form>
-        ) : (
-          <Link className="cozy-button" href="/create">
-            Create your first buddy
-          </Link>
-        )}
-        <ul className="saved-memories">
-          {account.memories
-            .filter((m) => m.buddy_id === selected)
-            .map((m) => (
-              <li key={m.id}>
-                <p>{m.content}</p>
-                <button
-                  className="quiet-button"
-                  onClick={() => void account.forget(m.id)}
-                >
-                  Delete memory
-                </button>
-              </li>
-            ))}
-        </ul>
-        <p className="account-small">
-          Deleting a memory does not remove the original chat message. Future
-          replies receive your latest 30 messages and up to 50 saved memories.
-        </p>
-        <button className="cozy-button" onClick={() => void account.signOut()}>
-          Sign out
-        </button>
-      </div>
-    </section>
-  );
+  return <ProfilePage />;
 }
