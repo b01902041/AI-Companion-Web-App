@@ -455,10 +455,7 @@ function PersonalSpace() {
               <dt>Email address</dt>
               <dd>{account?.email || "Demo mode — no signed-in account"}</dd>
               <dt>Signing in</dt>
-              <dd>
-                Use Google, your email and password, or an optional email
-                sign-in link.
-              </dd>
+              <dd>Use Google or your email and password.</dd>
             </dl>
             <p className="personal-help">
               Your buddies and saved memories stay with your account. Your

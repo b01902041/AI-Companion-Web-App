@@ -1,12 +1,11 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Eye, EyeOff, Mail, Sparkles } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Mail } from "lucide-react";
 import type { AuthError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { MagicLinkForm } from "./MagicLinkForm";
 
-type Mode = "signin" | "signup" | "forgot" | "magic";
+type Mode = "signin" | "signup" | "forgot";
 export function authReturnUrl(path = "/") {
   const base =
     process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL || window.location.origin;
@@ -37,26 +36,48 @@ function GoogleMark() {
 function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <section className="welcome-page">
-      <div className="welcome-shell">
-        <aside
-          className="welcome-illustration"
-          aria-label="A cozy room with a teddy bear"
-        >
-          <div className="welcome-bear">
-            <Image
-              src="/art/bear.webp"
-              alt="A little plush friend waiting for you"
-              fill
-              priority
-              sizes="(max-width: 700px) 120px, 380px"
-            />
-          </div>
-          <span className="welcome-sparkle">
-            <Sparkles size={28} strokeWidth={1.4} />
+      <aside
+        className="welcome-illustration"
+        aria-label="Animated sample conversation with Chocolate"
+      >
+        <div className="welcome-demo-chat">
+          <span className="welcome-demo-label">
+            A little chat with Chocolate
           </span>
-        </aside>
-        <div className="welcome-content">{children}</div>
-      </div>
+          <ol className="welcome-demo-messages">
+            <li className="demo-message demo-message-one">
+              <span>Chocolate</span>
+              <p>Hi there! How has your day been?</p>
+            </li>
+            <li className="demo-message demo-message-two">
+              <span>You</span>
+              <p>A little busy… I could use a friend.</p>
+            </li>
+            <li className="demo-message demo-message-three">
+              <span>Chocolate</span>
+              <p>I’m right here. Tell me about it.</p>
+            </li>
+          </ol>
+        </div>
+        <div className="welcome-bear" aria-hidden="true">
+          <Image
+            className="welcome-pose-base"
+            src="/art/bear.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 700px) 200px, 40vw"
+          />
+          <Image
+            className="welcome-pose-happy"
+            src="/art/happy.webp"
+            alt=""
+            fill
+            sizes="(max-width: 700px) 200px, 40vw"
+          />
+        </div>
+      </aside>
+      <div className="welcome-content">{children}</div>
     </section>
   );
 }
@@ -110,14 +131,14 @@ export function SignInScreen({
       );
     else
       setError(
-        "We couldn’t complete that request. Please try again, or use an email sign-in link.",
+        "We couldn’t complete that request. Please try again in a little while.",
       );
   };
   return (
     <AuthFrame>
       <header className="welcome-heading">
-        <h1>A little friend awaits.</h1>
-        <p>Bring your plush to life and start your little adventure.</p>
+        <h1>Chat with your favorite plush.</h1>
+        <p>Bring your plush toys to life as AI companions you can chat with.</p>
       </header>
       {fromGuest && (
         <p className="welcome-guest-note">
@@ -131,7 +152,7 @@ export function SignInScreen({
           disabled={busy}
           onClick={onGuest}
         >
-          <Sparkles size={19} />
+          <Image src="/art/fluent-bear.svg" alt="" width={32} height={32} />
           {fromGuest ? "Back to Guest Adventure" : "Try as Guest"}
         </button>
       )}
@@ -175,7 +196,7 @@ export function SignInScreen({
         Continue with Google
       </button>
       <div className="welcome-divider">
-        <span>or settle in with email</span>
+        <span>or</span>
       </div>
       {mode !== "signin" && (
         <button
@@ -187,133 +208,125 @@ export function SignInScreen({
           Back to Sign In
         </button>
       )}
-      {mode === "magic" ? (
-        <div className="welcome-magic">
-          <h2>A little link to let you in.</h2>
-          <MagicLinkForm />
-        </div>
-      ) : (
-        <form
-          className="welcome-form"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (cooling) return;
-            setBusy(true);
-            setError("");
-            setNotice("");
-            try {
-              const auth = supabase().auth;
-              if (mode === "signin") {
-                const { error } = await auth.signInWithPassword({
-                  email: email.trim(),
-                  password,
-                });
-                if (error) throw error;
-              } else if (mode === "signup") {
-                const { error, data } = await auth.signUp({
-                  email: email.trim(),
-                  password,
-                  options: { emailRedirectTo: authReturnUrl() },
-                });
-                if (error) throw error;
-                if (!data.session)
-                  setNotice(
-                    "Check your inbox and spam folder to confirm your email. Once confirmed, you can sign in with your password.",
-                  );
-                setPassword("");
-              } else {
-                const { error } = await auth.resetPasswordForEmail(
-                  email.trim(),
-                  { redirectTo: authReturnUrl("/auth/reset-password") },
-                );
-                if (error) throw error;
+      <form
+        className="welcome-form"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (cooling) return;
+          setBusy(true);
+          setError("");
+          setNotice("");
+          try {
+            const auth = supabase().auth;
+            if (mode === "signin") {
+              const { error } = await auth.signInWithPassword({
+                email: email.trim(),
+                password,
+              });
+              if (error) throw error;
+            } else if (mode === "signup") {
+              const { error, data } = await auth.signUp({
+                email: email.trim(),
+                password,
+                options: { emailRedirectTo: authReturnUrl() },
+              });
+              if (error) throw error;
+              if (!data.session)
                 setNotice(
-                  "If an account uses this address, you’ll receive a password reset link. Check your inbox and spam folder.",
+                  "Check your inbox and spam folder to confirm your email. Once confirmed, you can sign in with your password.",
                 );
-                setCooldown(60);
-              }
-            } catch (err) {
-              showError(err as AuthError);
-            } finally {
-              setBusy(false);
+              setPassword("");
+            } else {
+              const { error } = await auth.resetPasswordForEmail(email.trim(), {
+                redirectTo: authReturnUrl("/auth/reset-password"),
+              });
+              if (error) throw error;
+              setNotice(
+                "If an account uses this address, you’ll receive a password reset link. Check your inbox and spam folder.",
+              );
+              setCooldown(60);
             }
-          }}
-        >
-          {mode === "signup" && <h2>Create an Account</h2>}
-          {mode === "forgot" && (
-            <>
-              <h2>A fresh start.</h2>
-              <p className="welcome-form-note">
-                We’ll email you a link to set a new password. Already use Magic
-                Links? This works for your existing account too.
-              </p>
-            </>
-          )}
-          <label htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            disabled={busy}
-            maxLength={254}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          {mode !== "forgot" && (
-            <>
-              <label htmlFor="login-password">Password</label>
-              <div className="welcome-password">
-                <input
-                  id="login-password"
-                  type={visible ? "text" : "password"}
-                  autoComplete={
-                    mode === "signup" ? "new-password" : "current-password"
-                  }
-                  minLength={mode === "signup" ? 8 : undefined}
-                  value={password}
-                  disabled={busy}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  aria-label={visible ? "Hide password" : "Show password"}
-                  aria-pressed={visible}
-                  onClick={() => setVisible(!visible)}
-                >
-                  {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </>
-          )}
-          {mode === "signup" && (
+          } catch (err) {
+            showError(err as AuthError);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {mode === "signup" && <h2>Create an Account</h2>}
+        {mode === "forgot" && (
+          <>
+            <h2>A fresh start.</h2>
             <p className="welcome-form-note">
-              Use at least 8 characters. We’ll ask you to verify your email.
+              We’ll email you a link to set a new password for your existing
+              account.
             </p>
-          )}
-          {mode === "signin" && (
-            <button
-              type="button"
-              className="welcome-text-link welcome-forgot"
-              onClick={() => switchMode("forgot")}
-            >
-              Forgot Password?
-            </button>
-          )}
-          <button className="welcome-signin" disabled={busy || cooling}>
-            {busy
-              ? "One little moment…"
-              : cooling
-                ? `Try again in ${cooldown}s`
-                : mode === "signin"
-                  ? "Sign In"
-                  : mode === "signup"
-                    ? "Create Account"
-                    : "Send Reset Link"}
+          </>
+        )}
+        <label htmlFor="login-email">Email</label>
+        <input
+          id="login-email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          disabled={busy}
+          maxLength={254}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        {mode !== "forgot" && (
+          <>
+            <label htmlFor="login-password">Password</label>
+            <div className="welcome-password">
+              <input
+                id="login-password"
+                type={visible ? "text" : "password"}
+                autoComplete={
+                  mode === "signup" ? "new-password" : "current-password"
+                }
+                minLength={mode === "signup" ? 8 : undefined}
+                value={password}
+                disabled={busy}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                aria-label={visible ? "Hide password" : "Show password"}
+                aria-pressed={visible}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </>
+        )}
+        {mode === "signup" && (
+          <p className="welcome-form-note">
+            Use at least 8 characters. We’ll ask you to verify your email.
+          </p>
+        )}
+        {mode === "signin" && (
+          <button
+            type="button"
+            className="welcome-text-link welcome-forgot"
+            onClick={() => switchMode("forgot")}
+          >
+            Forgot Password?
           </button>
-        </form>
-      )}
+        )}
+        <button className="welcome-signin" disabled={busy || cooling}>
+          {busy
+            ? "One little moment…"
+            : cooling
+              ? `Try again in ${cooldown}s`
+              : mode === "signin"
+                ? "Sign In"
+                : mode === "signup"
+                  ? "Create Account"
+                  : "Send Reset Link"}
+        </button>
+      </form>
       {notice && (
         <p className="welcome-notice" role="status">
           <Mail size={18} />
@@ -328,27 +341,19 @@ export function SignInScreen({
       {mode === "signin" && (
         <>
           <p className="welcome-register">
-            New to this little world?{" "}
+            New here?{" "}
             <button
               className="welcome-text-link"
               disabled={busy}
               onClick={() => switchMode("signup")}
             >
-              Create an Account
+              Create an account
             </button>
           </p>
-          <button
-            className="welcome-text-link welcome-magic-link"
-            disabled={busy}
-            onClick={() => switchMode("magic")}
-          >
-            Use an email sign-in link instead
-          </button>
         </>
       )}
       <p className="welcome-footnote">
-        Guest adventures stay in this tab and reset on refresh. Accounts keep
-        your own buddies and memories safe.
+        Guest progress may be lost unless you save it to an account.
       </p>
     </AuthFrame>
   );

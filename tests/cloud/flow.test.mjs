@@ -383,31 +383,59 @@ test(
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(`http://localhost:${PORT}`);
       const signIn = async (email) => {
+        await page.getByLabel("Email", { exact: true }).fill(email);
+        await page
+          .getByLabel("Password", { exact: true })
+          .fill("cozy-password-123");
+        await page
+          .getByRole("button", { name: "Sign In", exact: true })
+          .click();
+      };
+      await page
+        .getByRole("heading", {
+          name: "Chat with your favorite plush.",
+          exact: true,
+        })
+        .waitFor();
+      assert.equal(
         await page
           .getByRole("button", {
             name: "Use an email sign-in link instead",
             exact: true,
           })
-          .click();
-        await page.getByLabel("Email address").fill(email);
-        await page
-          .getByRole("button", { name: "Email me a sign-in link" })
-          .click();
-        await page
-          .getByRole("status")
-          .filter({ hasText: "Check your inbox" })
-          .waitFor();
-        await page
-          .getByRole("button", { name: "Use a sign-in code", exact: true })
-          .click();
-        await page.getByLabel("Code from your email").fill("123456");
-        await page
-          .getByRole("button", { name: "Sign in", exact: true })
-          .click();
-      };
+          .count(),
+        0,
+      );
       await page
-        .getByRole("heading", { name: "A little friend awaits.", exact: true })
+        .getByText(
+          "Guest progress may be lost unless you save it to an account.",
+          { exact: true },
+        )
         .waitFor();
+      await page.waitForFunction(
+        () =>
+          Number(
+            getComputedStyle(document.querySelector(".demo-message-three"))
+              .opacity,
+          ) > 0.99 &&
+          Number(
+            getComputedStyle(document.querySelector(".welcome-pose-happy"))
+              .opacity,
+          ) > 0.99 &&
+          Number(
+            getComputedStyle(document.querySelector(".welcome-pose-base"))
+              .opacity,
+          ) < 0.01,
+      );
+      const formBox = await page.locator(".welcome-content").boundingBox();
+      const sceneBox = await page
+        .locator(".welcome-illustration")
+        .boundingBox();
+      assert.ok(formBox.x > sceneBox.x + sceneBox.width);
+      assert.equal(
+        await page.locator(".welcome-guest img").getAttribute("src"),
+        "/art/fluent-bear.svg",
+      );
       await page.screenshot({
         path: "/tmp/ai-companion-login-desktop.png",
         fullPage: true,
@@ -422,6 +450,14 @@ test(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.equal(
+        await page
+          .locator(".demo-message-three")
+          .evaluate((e) => getComputedStyle(e).animationName),
+        "none",
+      );
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.setViewportSize({ width: 1280, height: 900 });
       await page
         .getByRole("button", { name: "Continue with Google", exact: true })
@@ -479,7 +515,7 @@ test(
         .getByRole("heading", { name: "Mia's Home", exact: true })
         .waitFor();
       await page
-        .getByRole("button", { name: "Create an Account", exact: true })
+        .getByRole("button", { name: /^Create an account$/i, exact: true })
         .click();
       await page
         .getByText("Create your own saved adventure.", { exact: false })
@@ -504,41 +540,11 @@ test(
         0,
       );
       assert.equal(rows.companion_buddies.length, 0);
-      await page
-        .getByRole("button", {
-          name: "Use an email sign-in link instead",
-          exact: true,
-        })
-        .click();
-      await page.getByLabel("Email address").fill("alice@example.com");
-      await page
-        .getByRole("button", { name: "Email me a sign-in link" })
-        .click();
-      await page
-        .getByRole("alert")
-        .filter({ hasText: "Please wait 2 seconds" })
-        .waitFor();
+      await signIn("alice@example.com");
+      await page.getByRole("link", { name: "HOME", exact: true }).click();
       assert.equal(
-        await page
-          .getByRole("button", { name: /Try again in [12]s/ })
-          .isDisabled(),
-        true,
-      );
-      await page
-        .getByRole("button", { name: "Email me a sign-in link" })
-        .waitFor();
-      await page
-        .getByRole("button", { name: "Email me a sign-in link" })
-        .click();
-      await page
-        .getByRole("status")
-        .filter({ hasText: "Check your inbox" })
-        .waitFor();
-      assert.equal(await page.getByLabel("Code from your email").count(), 0);
-      // A fresh document receives the implicit callback used by the default Supabase email.
-      await page.goto("about:blank");
-      await page.goto(
-        `http://localhost:${PORT}/#access_token=${callbackToken}&refresh_token=fixture-refresh&expires_in=3600&token_type=bearer`,
+        authRequests.some((r) => r.path === "/auth/v1/otp"),
+        false,
       );
 
       await page.getByRole("link", { name: "Create your first buddy" }).click();
@@ -932,7 +938,7 @@ test(
       await page.getByRole("button", { name: "ME", exact: true }).click();
       await page.getByRole("button", { name: "Sign Out", exact: true }).click();
       await page
-        .getByRole("button", { name: "Create an Account", exact: true })
+        .getByRole("button", { name: /^Create an account$/i, exact: true })
         .click();
       await page.getByLabel("Email", { exact: true }).fill("new@example.com");
       await page

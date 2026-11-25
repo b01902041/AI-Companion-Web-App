@@ -1,6 +1,6 @@
 # AI Companion
 
-A cozy plush companion app built with Next.js App Router, React, TypeScript, Supabase, and OpenAI APIs. The account-backed version supports Google OAuth, email/password and optional Magic Link sign-in, a local guest adventure, private plush photos, names and stable personalities, real AI conversations, and user-approved memories.
+A cozy plush companion app built with Next.js App Router, React, TypeScript, Supabase, and OpenAI APIs. The account-backed version supports Google OAuth and email/password sign-in, a local guest adventure, private plush photos, names and stable personalities, real AI conversations, and user-approved memories.
 
 Without Supabase configuration, the existing illustrated demo remains available. Demo chat uses scripted replies and resets on refresh. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
 
@@ -77,10 +77,10 @@ The PostgreSQL tests execute the real migration in PGlite and verify account iso
 ## Account-backed MVP setup
 
 1. Create a Supabase project. In its SQL editor, run all files in `supabase/migrations/` in filename order, once each. It creates the tables, row-level security policies, private `companion-photos` bucket, chat quota, memory limit, and transactional reply/progress function. For CLI-managed projects, use `supabase db push` instead. Do not rerun the initial migration over existing tables.
-2. Follow [Authentication setup](docs/auth-setup.md) to enable Email/password and Google, keep email confirmation on, configure root/recovery redirect URLs, and set up production SMTP. Keep anonymous sign-in disabled: guests use the existing local demo. Optional Magic Links and email-code entry remain available.
+2. Follow [Authentication setup](docs/auth-setup.md) to enable Email/password and Google, keep email confirmation on, configure root/recovery redirect URLs, and set up production SMTP. Keep anonymous sign-in disabled: guests use the existing local demo. The email Magic Link/OTP sign-in UI has been removed; email confirmation and password recovery remain supported.
 3. Create a server-side OpenAI project API key and configure billing and project budget alerts. A ChatGPT subscription does not provide API credits.
 4. Copy `.env.example` to `.env.local` and replace its placeholders. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are Supabase's project URL and public publishable key (a legacy anon key is also supported; the existing environment variable name is retained for compatibility). `OPENAI_API_KEY` is server-only. Never put a Supabase secret/service-role key or OpenAI key in a `NEXT_PUBLIC_` variable. No service-role key is required by this app.
-5. Restart `npm run dev`. The welcome page offers **Try as Guest**, **Continue with Google**, and email/password sign-in, with sign-up, password recovery, and optional Magic Link fallback. Sign in to create a buddy with a JPG/PNG/WEBP photo (up to 5 MB), choose a name and personality, then start chatting.
+5. Restart `npm run dev`. The welcome page offers **Try as Guest**, **Continue with Google**, and email/password sign-in, with sign-up and password recovery. Sign in to create a buddy with a JPG/PNG/WEBP photo (up to 5 MB), choose a name and personality, then start chatting.
 6. For Vercel, add these environment variables through the project's **Settings → Environment Variables** for the intended environment, run the migration against that same Supabase project, and redeploy. Public environment variables are embedded at build time, so a redeploy is required when they change. Keep real credentials out of Git and chat messages.
 
 Use separate Supabase projects and OpenAI project keys for development and production. The bundled tests use local adapters and never require real credentials or send paid API requests. Check real email delivery and a real AI reply with your own account after connecting the services; local tests do not verify external account setup.
@@ -143,8 +143,10 @@ The lower-left room controls use **coolicons:bear-fill**, **coolicons:shirt-fill
 
 The initial hosted setup uses the **CC** organization, project **ai-companion**, region **us-east-1**. The initial project creation quote was **US$0/month**. Supabase credentials are stored in ignored local environment files and Vercel environment variables, never in this repository.
 
-The project's authentication Site URL is `https://ai-companion-web-app-test.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The default mailer sends sign-in links, so custom email templates are optional.
+The project's authentication Site URL is `https://ai-companion-web-app-test.vercel.app`, with `http://localhost:3000` allowed for local email redirects. Email authentication and email confirmation remain enabled. Default Supabase mail delivery is intended for testing with organization-member email addresses; configure custom SMTP before inviting other users. The app uses password sign-in; confirmation and password recovery still require email delivery.
 
 The existing account-backed test deployment has Supabase configuration and a server-only `OPENAI_API_KEY` stored as a Vercel Secret. The test app opens the email sign-in page; the original showcase remains the demo. The OpenAI secret is not downloaded into local development files; configure a separate development key when testing live AI locally. The first live conversation check requires the owner to sign in through the email link.
 
 Local sign-in can return to the isolated test app by setting `NEXT_PUBLIC_AUTH_REDIRECT_URL` to that app's origin. Leaving it empty returns to `window.location.origin`. A link already sent keeps its original destination; request a new link after the mail cooldown to use the updated destination. The sign-in form shows an explicit wait after rate-limit errors and prevents rapid resends. These local fixes are not published automatically.
+
+The welcome screen uses the room artwork edge to edge, a floating sign-in card, and a local animated sample conversation. Messages and bear poses fade without movement; reduced-motion preferences show a static preview. The guest button uses Microsoft’s Fluent Emoji High Contrast `bear` icon (MIT; license in `public/licenses/fluent-emoji-MIT.txt`).

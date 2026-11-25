@@ -8,7 +8,7 @@ In **Supabase Dashboard → Authentication → Sign In / Providers → Email**:
 
 - Keep Email enabled and **Confirm email** enabled for production.
 - Require a password of at least 8 characters (or a stronger project policy). The app enforces the same minimum for sign-up/reset; Supabase remains authoritative.
-- Configure custom SMTP for public users. The default mail sender has recipient restrictions and low rate limits. Confirmation, reset, and optional Magic Link emails still require delivery; normal password sign-in does not send an email.
+- Configure custom SMTP for public users. The default mail sender has recipient restrictions and low rate limits. Confirmation and password-reset emails still require delivery; normal password sign-in does not send an email.
 - Keep the confirmation and recovery templates' Supabase confirmation links intact. Never replace a recovery link with an unverified app URL.
 
 Existing Magic Link users can select **Forgot Password?** to set a password using their current email and user ID. An already signed-in user can also open **ME → Account Settings → Set or change password**. No buddy or memory migration is needed.
@@ -60,7 +60,7 @@ A tab-scoped flag remembers that the user chose the demo; the sample progress it
 
 ## 5. Session persistence and sign-out
 
-This Next.js app renders authenticated account data in the browser and sends verified bearer tokens to its API routes. It retains the Supabase JavaScript browser client and implicit callback support so existing Magic Links continue working. OAuth uses Supabase's official browser redirect flow. It does not introduce SSR cookie authentication or trust a client-provided user ID.
+This Next.js app renders authenticated account data in the browser and sends verified bearer tokens to its API routes. The Magic Link/OTP sign-in UI has been removed. It retains the Supabase JavaScript browser client and implicit callback handling for OAuth, email confirmation, recovery, and already-issued legacy links. OAuth uses Supabase's official browser redirect flow. It does not introduce SSR cookie authentication or trust a client-provided user ID.
 
 The singleton client explicitly enables `persistSession`, `autoRefreshToken`, and `detectSessionInUrl`. It keeps the existing Supabase local-storage key, allowing valid sessions to survive navigation, refresh, and browser reopening on the same origin. Refresh-token rotation/revocation remains Supabase's responsibility. Private browsing, cleared site data, expired/revoked sessions, and a different origin require sign-in again.
 
@@ -68,6 +68,6 @@ Sign-out uses Supabase's normal global sign-out, clears the local SDK session an
 
 ## 6. Verification
 
-Run `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:backend`, and `npm run test:cloud`. Cloud tests use local Auth/Storage/AI adapters, not real credentials or paid API requests. They cover guest exploration without account writes or paid requests, password sign-in without email, email confirmation notice, recovery and password update, Magic Link/OTP compatibility, OAuth redirect/callback handling, persisted/restored sessions, explicit sign-out, anonymous API rejection, account isolation, and the Profile/memory UI.
+Run `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:backend`, and `npm run test:cloud`. Cloud tests use local Auth/Storage/AI adapters, not real credentials or paid API requests. They cover guest exploration without account writes or paid requests, password sign-in without email, email confirmation notice, recovery and password update, OAuth redirect/callback handling, persisted/restored sessions, explicit sign-out, anonymous API rejection, account isolation, and the Profile/memory UI.
 
 After dashboard configuration, manually verify Google consent/callback and confirmation/recovery delivery on the intended test origin. Local adapter tests cannot verify your Google client credentials, consent-screen publishing status, SMTP delivery, or live Supabase dashboard settings. No production security settings are disabled by the code changes.
