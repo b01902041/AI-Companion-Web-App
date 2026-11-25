@@ -40,25 +40,36 @@ function AuthFrame({ children }: { children: React.ReactNode }) {
         className="welcome-illustration"
         aria-label="Animated sample conversation with Chocolate"
       >
-        <div className="welcome-demo-chat">
-          <span className="welcome-demo-label">
-            A little chat with Chocolate
-          </span>
-          <ol className="welcome-demo-messages">
-            <li className="demo-message demo-message-one">
-              <span>Chocolate</span>
-              <p>Hi there! How has your day been?</p>
+        <section
+          className="welcome-demo-chat room-conversation"
+          aria-label="Sample chat with Chocolate"
+        >
+          <header className="conversation-heading">
+            <div className="conversation-identity">
+              <span className="chat-avatar">
+                <Image src="/art/bear.webp" alt="" width={42} height={42} />
+              </span>
+              <h2>Chocolate</h2>
+            </div>
+          </header>
+          <ol className="welcome-demo-messages conversation-messages">
+            <li className="demo-message demo-message-one conversation-message buddy">
+              <p>Hello, my name is Chocolate</p>
             </li>
-            <li className="demo-message demo-message-two">
-              <span>You</span>
-              <p>A little busy… I could use a friend.</p>
+            <li className="demo-message demo-message-two conversation-message buddy">
+              <p>How are you doing today?</p>
             </li>
-            <li className="demo-message demo-message-three">
-              <span>Chocolate</span>
-              <p>I’m right here. Tell me about it.</p>
+            <li className="demo-message demo-message-three conversation-message user">
+              <p>Hello</p>
+            </li>
+            <li className="demo-message demo-message-four conversation-message buddy">
+              <p>
+                Come sit with me for a moment. You don’t have to figure
+                everything out today. I’m right here, and I’d love to hear more.
+              </p>
             </li>
           </ol>
-        </div>
+        </section>
         <div className="welcome-bear" aria-hidden="true">
           <Image
             className="welcome-pose-base"
@@ -152,7 +163,7 @@ export function SignInScreen({
           disabled={busy}
           onClick={onGuest}
         >
-          <Image src="/art/fluent-bear.svg" alt="" width={32} height={32} />
+          <Image src="/art/fluent-polar-bear.svg" alt="" width={24} height={24} />
           {fromGuest ? "Back to Guest Adventure" : "Try as Guest"}
         </button>
       )}

@@ -415,7 +415,7 @@ test(
       await page.waitForFunction(
         () =>
           Number(
-            getComputedStyle(document.querySelector(".demo-message-three"))
+            getComputedStyle(document.querySelector(".demo-message-four"))
               .opacity,
           ) > 0.99 &&
           Number(
@@ -427,6 +427,14 @@ test(
               .opacity,
           ) < 0.01,
       );
+      const preview = page.getByRole("region", {
+        name: "Sample chat with Chocolate",
+        exact: true,
+      });
+      await preview
+        .getByRole("heading", { name: "Chocolate", exact: true })
+        .waitFor();
+      assert.equal(await preview.getByRole("progressbar").count(), 0);
       const formBox = await page.locator(".welcome-content").boundingBox();
       const sceneBox = await page
         .locator(".welcome-illustration")
@@ -434,7 +442,7 @@ test(
       assert.ok(formBox.x > sceneBox.x + sceneBox.width);
       assert.equal(
         await page.locator(".welcome-guest img").getAttribute("src"),
-        "/art/fluent-bear.svg",
+        "/art/fluent-polar-bear.svg",
       );
       await page.screenshot({
         path: "/tmp/ai-companion-login-desktop.png",
