@@ -64,6 +64,7 @@
 }
 .welcome-demo-chat .demo-message {
   max-width: 96%;
+  transform-origin: top left;
 }
 .welcome-demo-chat .demo-message p {
   font-size: 16px;
@@ -73,6 +74,7 @@
   box-shadow: 0 3px 10px #82512115;
 }
 .welcome-demo-chat .demo-message.user {
+  transform-origin: bottom right;
   align-self: flex-start;
   margin-left: min(52%, 260px);
   margin-block: -4px;
@@ -92,56 +94,100 @@
 @keyframes welcome-chat-one {
   0% {
     opacity: 0;
+    transform: scale(0.88);
   }
-  2.5%,
+  2.5% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  4.5% {
+    opacity: 1;
+    transform: scale(0.985);
+  }
+  6.25%,
   85% {
     opacity: 1;
+    transform: scale(1);
   }
   92.5%,
   100% {
     opacity: 0;
+    transform: scale(1);
   }
 }
 @keyframes welcome-chat-two {
   0%,
   12.5% {
     opacity: 0;
+    transform: scale(0.88);
   }
-  15%,
+  15% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  17% {
+    opacity: 1;
+    transform: scale(0.985);
+  }
+  18.75%,
   85% {
     opacity: 1;
+    transform: scale(1);
   }
   92.5%,
   100% {
     opacity: 0;
+    transform: scale(1);
   }
 }
 @keyframes welcome-chat-three {
   0%,
   25% {
     opacity: 0;
+    transform: scale(0.88);
   }
-  27.5%,
+  27.5% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  29.5% {
+    opacity: 1;
+    transform: scale(0.985);
+  }
+  31.25%,
   85% {
     opacity: 1;
+    transform: scale(1);
   }
   92.5%,
   100% {
     opacity: 0;
+    transform: scale(1);
   }
 }
 @keyframes welcome-chat-four {
   0%,
   37.5% {
     opacity: 0;
+    transform: scale(0.88);
   }
-  40%,
+  40% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(0.985);
+  }
+  43.75%,
   85% {
     opacity: 1;
+    transform: scale(1);
   }
   92.5%,
   100% {
     opacity: 0;
+    transform: scale(1);
   }
 }
 .welcome-pose-happy {

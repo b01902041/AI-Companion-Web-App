@@ -418,6 +418,12 @@ test(
             getComputedStyle(document.querySelector(".demo-message-four"))
               .opacity,
           ) > 0.99 &&
+          Math.abs(
+            new DOMMatrixReadOnly(
+              getComputedStyle(document.querySelector(".demo-message-four"))
+                .transform,
+            ).a - 1,
+          ) < 0.001 &&
           Number(
             getComputedStyle(document.querySelector(".welcome-pose-happy"))
               .opacity,
