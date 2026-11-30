@@ -440,7 +440,7 @@ test(
         .getByRole("button", { name: "Leave demo", exact: true })
         .click();
       await page.getByRole("button", { name: "Open sign in" }).click();
-      await page.getByRole("dialog", { name: "Come on in" }).waitFor();
+      await page.getByRole("dialog", { name: "Sign in" }).waitFor();
       await page
         .getByLabel("Email", { exact: true })
         .fill("focus-check@example.com");

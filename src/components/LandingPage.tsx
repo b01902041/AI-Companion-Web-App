@@ -44,8 +44,7 @@ export function LandingPage({
             <BearFace /> <span>Plush Companion</span>
           </a>
           <nav aria-label="Welcome navigation">
-            <a href="#how-it-works">How It Works</a>
-            <a href="#experience">About</a>
+            <a href="#how-it-works">How it works</a>
             <button
               className="landing-button"
               ref={signInButton}
@@ -103,7 +102,7 @@ export function LandingPage({
                 <div className="landing-hero-actions">
                   <button className="landing-button" onClick={onGuest}>
                     <Image
-                      src="/art/fluent-polar-bear.svg"
+                      src="/art/switch-buddy.svg"
                       alt=""
                       width={22}
                       height={22}
@@ -270,7 +269,7 @@ export function LandingPage({
       {signInOpen &&
         createPortal(
           <Dialog
-            title="Come on in"
+            title="Sign in"
             className="landing-auth-dialog"
             onClose={closeSignIn}
           >

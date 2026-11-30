@@ -140,7 +140,7 @@
   background: #fff6e7f7;
   border-radius: 28% 25% 23% 28% / 29% 30% 27% 29%;
   filter: drop-shadow(0 4px 2px #c38b4f0b);
-  text-align: center;
+  text-align: left;
 }
 .landing-cloud::before,
 .landing-cloud::after {
@@ -175,8 +175,8 @@
 }
 .landing-doodle {
   position: absolute;
-  right: 6%;
-  top: 1%;
+  right: 10%;
+  top: 7%;
   width: 43px;
   height: 40px;
   color: #d78e30;
@@ -249,6 +249,7 @@
   transform: scaleX(-1);
 }
 .landing-steps {
+  padding-top: 65px;
   position: relative;
 }
 .landing-step-grid {
@@ -369,7 +370,7 @@
   right: 31.5%;
 }
 .landing-experience {
-  padding-top: 54px;
+  padding-top: 85px;
 }
 .landing-feature-grid {
   display: grid;
@@ -637,7 +638,7 @@
   .landing-doodle {
     width: 32px;
     height: 30px;
-    top: 0;
+    top: 6%;
     right: 10%;
   }
   .landing-hero-bear {
@@ -684,7 +685,7 @@
     margin: auto;
   }
   .landing-experience {
-    padding-top: 44px;
+    padding-top: 65px;
   }
   .landing-feature-copy {
     padding: 20px 25px 25px;
@@ -730,3 +731,15 @@
 
 .landing-feature-outfit > .landing-supplied-art,
 .landing-feature-home > .landing-supplied-art { transform: scale(1.035); }
+
+.landing-cloud h1, .landing-cloud p, .landing-hero-actions { max-width: 420px; margin-left: auto; margin-right: auto; }
+.landing-hero-actions { justify-content: flex-start; }
+.landing-button { transition: transform .18s, box-shadow .18s; box-shadow: 0 5px 0 #a56a12, 0 8px 5px #7a512326, inset 0 1px 0 #ffe7bb55; text-shadow: 0 2px 0 #92580f70; }
+.landing-button:hover { transform: translateY(-2px); filter: none; box-shadow: 0 5px 0 #a56a12, 0 8px 5px #7a512326, inset 0 1px 0 #ffe7bb55; }
+.landing-button:active { transform: translateY(3px); filter: none; box-shadow: 0 2px 0 #a56a12; }
+.landing-outline { box-shadow: 0 5px 0 #875426; }
+.landing-outline:hover { box-shadow: 0 5px 0 #875426; }
+.landing-auth-dialog .dialog-heading { justify-content: flex-end; }
+.landing-auth-dialog .dialog-heading h2 { display: none; }
+.welcome-guest img, .landing-hero-actions .landing-button img { filter: brightness(0) invert(1) drop-shadow(0 2px 0 #92580f70); }
+@media(max-width:700px) { .landing-steps { padding-top: 50px; } }

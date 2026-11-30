@@ -153,7 +153,7 @@ export function SignInScreen({
           onClick={onGuest}
         >
           <Image
-            src="/art/fluent-polar-bear.svg"
+            src="/art/switch-buddy.svg"
             alt=""
             width={24}
             height={24}
