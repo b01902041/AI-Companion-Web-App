@@ -383,14 +383,14 @@
 .landing-feature-art {
   position: relative;
   height: auto;
-  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #fae5c7;
   border-radius: 26px;
 }
 .landing-feature-art > .landing-supplied-art {
-  object-fit: contain;
-  object-position: center;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .landing-bear-logo {
   position: relative;

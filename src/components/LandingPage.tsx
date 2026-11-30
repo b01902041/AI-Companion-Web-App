@@ -203,7 +203,8 @@ export function LandingPage({
                     className="landing-supplied-art"
                     src="/art/landing-chat-1906201268.png"
                     alt="A happy teddy bear chatting in its cozy room"
-                    fill
+                    width={960}
+                    height={540}
                     sizes="(max-width: 700px) 360px, 33vw"
                   />
                 </div>
@@ -219,7 +220,8 @@ export function LandingPage({
                     className="landing-supplied-art"
                     src="/art/landing-dress-up-3a106ebd4c.png"
                     alt="A teddy bear in a beret and scarf with outfit choices"
-                    fill
+                    width={960}
+                    height={540}
                     sizes="(max-width: 700px) 360px, 33vw"
                   />
                 </div>
@@ -242,7 +244,8 @@ export function LandingPage({
                     className="landing-supplied-art"
                     src="/art/landing-neighborhood-1346add49c.png"
                     alt="A cozy illustrated neighborhood with a cottage and bear sign"
-                    fill
+                    width={960}
+                    height={540}
                     sizes="(max-width: 700px) 360px, 33vw"
                   />
                 </div>
