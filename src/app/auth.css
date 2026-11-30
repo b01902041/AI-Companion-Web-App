@@ -702,3 +702,39 @@
     transition: none;
   }
 }
+/* Desktop card shares the preview's first-message and bear baselines. */
+@media (min-width: 701px) {
+  .welcome-page > .welcome-content {
+    align-self: end;
+    height: 96%;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 28px;
+  }
+  .welcome-content > * {
+    flex-shrink: 0;
+  }
+  .welcome-heading > p {
+    margin-bottom: 0;
+  }
+  .welcome-guest {
+    margin-bottom: 0;
+  }
+  .welcome-divider {
+    margin-block: 4px;
+  }
+  .welcome-form {
+    gap: 10px;
+  }
+  .welcome-register,
+  .welcome-footnote {
+    margin-block: 0;
+  }
+  .guest-auth-dialog .welcome-page > .welcome-content {
+    height: auto;
+    display: block;
+  }
+}

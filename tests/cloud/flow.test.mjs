@@ -472,6 +472,26 @@ test(
           ),
           "Login page should fit without vertical page scrolling",
         );
+        const alignedCard = await page
+          .locator(".welcome-content")
+          .boundingBox();
+        const firstMessage = await page
+          .locator(".demo-message-one")
+          .boundingBox();
+        const alignedBear = await page.locator(".welcome-bear").boundingBox();
+        assert.ok(
+          Math.abs(alignedCard.y - firstMessage.y) < 2,
+          "Card top should align with the first message",
+        );
+        assert.ok(
+          Math.abs(
+            alignedCard.y +
+              alignedCard.height -
+              alignedBear.y -
+              alignedBear.height,
+          ) < 2,
+          "Card bottom should align with the bear base",
+        );
         const title = await page
           .locator(".welcome-heading h1")
           .evaluate((e) => ({
