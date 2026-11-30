@@ -397,6 +397,66 @@ test(
           exact: true,
         })
         .waitFor();
+      await page
+        .getByRole("heading", { name: "How It Works", exact: true })
+        .waitFor();
+      assert.equal(await page.locator(".landing-step-grid > li").count(), 3);
+      assert.equal(await page.locator(".landing-feature").count(), 3);
+      await page
+        .locator(".plush-landing img")
+        .evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
+      await page.screenshot({
+        path: "/tmp/ai-companion-landing-desktop.png",
+        fullPage: true,
+      });
+      await page
+        .getByRole("link", { name: "How It Works", exact: true })
+        .first()
+        .click();
+      await page
+        .getByRole("heading", { name: "How It Works", exact: true })
+        .waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => scrollTo(0, 0));
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "Mobile welcome page should not overflow horizontally",
+      );
+      await page.screenshot({
+        path: "/tmp/ai-companion-landing-mobile.png",
+        fullPage: true,
+      });
+      await page
+        .getByRole("button", { name: "Try for Free", exact: true })
+        .click();
+      await page
+        .getByRole("complementary", { name: "Guest adventure" })
+        .waitFor();
+      assert.equal(prompts.length, 0);
+      assert.equal(imageRequests.length, 0);
+      await page
+        .getByRole("button", { name: "Leave demo", exact: true })
+        .click();
+      await page.getByRole("button", { name: "Open sign in" }).click();
+      await page.getByRole("dialog", { name: "Come on in" }).waitFor();
+      await page
+        .getByLabel("Email", { exact: true })
+        .fill("focus-check@example.com");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.getByRole("dialog").count(), 0);
+      await page.waitForFunction(
+        () =>
+          document.activeElement?.getAttribute("aria-label") === "Open sign in",
+      );
+      await page.getByRole("button", { name: "Open sign in" }).click();
+      await page
+        .getByText(
+          "Guest progress may be lost unless you save it to an account.",
+          { exact: true },
+        )
+        .waitFor();
       assert.equal(
         await page
           .getByRole("button", {
@@ -406,173 +466,15 @@ test(
           .count(),
         0,
       );
-      await page
-        .getByText(
-          "Guest progress may be lost unless you save it to an account.",
-          { exact: true },
-        )
-        .waitFor();
-      await page.waitForFunction(
-        () =>
-          Number(
-            getComputedStyle(document.querySelector(".demo-message-four"))
-              .opacity,
-          ) > 0.99 &&
-          Math.abs(
-            new DOMMatrixReadOnly(
-              getComputedStyle(document.querySelector(".demo-message-four"))
-                .transform,
-            ).a - 1,
-          ) < 0.001 &&
-          Number(
-            getComputedStyle(document.querySelector(".welcome-pose-happy"))
-              .opacity,
-          ) > 0.99 &&
-          Number(
-            getComputedStyle(document.querySelector(".welcome-pose-base"))
-              .opacity,
-          ) < 0.01,
-      );
-      const preview = page.getByRole("region", {
-        name: "Sample chat with Chocolate",
-        exact: true,
-      });
-      await preview
-        .getByText("Hello, my name is Chocolate", { exact: true })
-        .waitFor();
-      assert.equal(await preview.locator(".conversation-heading").count(), 0);
-      assert.equal(await preview.getByRole("progressbar").count(), 0);
-      const formBox = await page.locator(".welcome-content").boundingBox();
-      const sceneBox = await page
-        .locator(".welcome-illustration")
-        .boundingBox();
-      assert.ok(formBox.x > sceneBox.x + sceneBox.width);
-      assert.ok(formBox.width <= 580, "Desktop login card should stay compact");
-      const fourthBubble = await preview
-        .locator(".demo-message-four")
-        .boundingBox();
-      const helloBubble = await preview
-        .locator(".demo-message-three")
-        .boundingBox();
-      assert.ok(
-        helloBubble.x > fourthBubble.x + fourthBubble.width * 0.6 &&
-          helloBubble.x < fourthBubble.x + fourthBubble.width + 40,
-        "Hello should sit near the fourth message’s right edge",
-      );
-      assert.ok(
-        helloBubble.y + helloBubble.height <= fourthBubble.y + 1,
-        "Hello should sit immediately above the fourth message",
-      );
-      assert.equal(
-        await page.locator(".welcome-guest img").getAttribute("src"),
-        "/art/fluent-polar-bear.svg",
-      );
-      for (const size of [
-        { width: 1280, height: 768 },
-        { width: 1440, height: 900 },
-      ]) {
-        await page.setViewportSize(size);
-        assert.ok(
-          await page.evaluate(
-            () => document.documentElement.scrollHeight <= innerHeight,
-          ),
-          "Login page should fit without vertical page scrolling",
-        );
-        const alignedCard = await page
-          .locator(".welcome-content")
-          .boundingBox();
-        const firstMessage = await page
-          .locator(".demo-message-one")
-          .boundingBox();
-        const alignedBear = await page.locator(".welcome-bear").boundingBox();
-        assert.ok(
-          Math.abs(alignedCard.y - firstMessage.y) < 2,
-          "Card top should align with the first message",
-        );
-        assert.ok(
-          Math.abs(
-            alignedCard.y +
-              alignedCard.height -
-              alignedBear.y -
-              alignedBear.height,
-          ) < 2,
-          "Card bottom should align with the bear base",
-        );
-        const title = await page
-          .locator(".welcome-heading h1")
-          .evaluate((e) => ({
-            height: e.getBoundingClientRect().height,
-            lineHeight: parseFloat(getComputedStyle(e).lineHeight),
-          }));
-        assert.ok(
-          title.height <= title.lineHeight + 1,
-          "Desktop headline should fit on one line",
-        );
-        assert.ok(
-          await page
-            .locator(".welcome-content")
-            .evaluate((e) => e.scrollHeight <= e.clientHeight + 1),
-          "Normal login card should fit without internal scrolling",
-        );
-      }
-      await page.setViewportSize({ width: 1280, height: 768 });
-      await page.screenshot({
-        path: "/tmp/ai-companion-login-desktop.png",
-        fullPage: true,
-      });
-      await page.setViewportSize({ width: 390, height: 844 });
-      const mobileMessages = await page
-        .locator(".welcome-demo-chat")
-        .boundingBox();
-      const mobileBear = await page.locator(".welcome-bear").boundingBox();
-      const mobileCard = await page.locator(".welcome-content").boundingBox();
-      const mobileScene = await page
-        .locator(".welcome-illustration")
-        .boundingBox();
-      assert.ok(
-        mobileScene.y >= mobileCard.y + mobileCard.height,
-        "Mobile demo should follow the login card",
-      );
-      assert.ok(
-        mobileBear.x < mobileMessages.x && mobileBear.height > 150,
-        "Mobile bear should be larger and sit left of the messages",
-      );
       await page.screenshot({
         path: "/tmp/ai-companion-login-mobile.png",
         fullPage: true,
       });
-      assert.ok(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
-      assert.ok(
-        await page.evaluate(
-          () => document.documentElement.scrollHeight <= innerHeight,
-        ),
-        "Mobile login page should fit the viewport",
-      );
-      await page.setViewportSize({ width: 390, height: 667 });
-      await page.locator(".welcome-illustration").waitFor({ state: "visible" });
-      const shortCard = await page.locator(".welcome-content").boundingBox();
-      const shortDemo = await page
-        .locator(".welcome-illustration")
-        .boundingBox();
-      assert.ok(
-        shortDemo.y >= shortCard.y + shortCard.height &&
-          shortDemo.height >= 200,
-        "Short phones must keep the larger demo accessible below the card",
-      );
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      assert.equal(
-        await page
-          .locator(".demo-message-three")
-          .evaluate((e) => getComputedStyle(e).animationName),
-        "none",
-      );
-      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.setViewportSize({ width: 1280, height: 900 });
+      await page.screenshot({
+        path: "/tmp/ai-companion-login-desktop.png",
+        fullPage: true,
+      });
       await page
         .getByRole("button", { name: "Continue with Google", exact: true })
         .click();

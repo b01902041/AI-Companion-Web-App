@@ -4,6 +4,7 @@ import "./refinements.css";
 import "./room-updates.css";
 import "./profile.css";
 import "./auth.css";
+import "./landing.css";
 import { BuddyProvider } from "@/components/BuddyProvider";
 import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {

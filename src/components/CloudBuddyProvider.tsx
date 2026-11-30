@@ -11,6 +11,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Context, DemoBuddyProvider } from "./BuddyProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { PasswordResetScreen, SignInScreen } from "./AuthScreens";
+import { LandingPage } from "./LandingPage";
 import { createPortal } from "react-dom";
 import { Dialog } from "./Dialog";
 import { photoUrl, supabase, uploadPhoto } from "@/lib/supabase";
@@ -383,6 +384,14 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
               document.body,
             )}
         </DemoBuddyProvider>
+      );
+    if (pathname !== "/auth/reset-password")
+      return (
+        <LandingPage
+          onGuest={startGuest}
+          initialOpen={pathname !== "/" || !!authIssue}
+          initialError={authIssue}
+        />
       );
     return (
       <SignInScreen
