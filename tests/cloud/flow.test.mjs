@@ -441,6 +441,17 @@ test(
         .locator(".welcome-illustration")
         .boundingBox();
       assert.ok(formBox.x > sceneBox.x + sceneBox.width);
+      assert.ok(formBox.width <= 580, "Desktop login card should stay compact");
+      const buddyBubble = await preview
+        .locator(".demo-message-two")
+        .boundingBox();
+      const helloBubble = await preview
+        .locator(".demo-message-three")
+        .boundingBox();
+      assert.ok(
+        helloBubble.x < buddyBubble.x + 30,
+        "Hello should stay near the left-aligned buddy messages",
+      );
       assert.equal(
         await page.locator(".welcome-guest img").getAttribute("src"),
         "/art/fluent-polar-bear.svg",
@@ -479,6 +490,14 @@ test(
         fullPage: true,
       });
       await page.setViewportSize({ width: 390, height: 844 });
+      const mobileMessages = await page
+        .locator(".welcome-demo-chat")
+        .boundingBox();
+      const mobileBear = await page.locator(".welcome-bear").boundingBox();
+      assert.ok(
+        mobileBear.y >= mobileMessages.y + mobileMessages.height,
+        "Mobile bear should sit below the messages",
+      );
       await page.screenshot({
         path: "/tmp/ai-companion-login-mobile.png",
         fullPage: true,

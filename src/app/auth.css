@@ -4,7 +4,7 @@
   width: 100%;
   padding: 24px clamp(24px, 3vw, 56px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(540px, 650px);
+  grid-template-columns: minmax(0, 1fr) minmax(510px, 580px);
   gap: 30px;
   align-items: center;
   overflow: hidden;
@@ -73,7 +73,9 @@
   box-shadow: 0 3px 10px #82512115;
 }
 .welcome-demo-chat .demo-message.user {
-  align-self: flex-end;
+  align-self: flex-start;
+  margin-left: 20px;
+  margin-block: -4px;
 }
 .demo-message-one {
   animation: welcome-chat-one 8s ease-in-out infinite;
@@ -520,7 +522,7 @@
 @media (min-width: 701px) and (max-width: 1100px) {
   .welcome-page {
     padding: 20px;
-    grid-template-columns: minmax(0, 1fr) minmax(510px, 58%);
+    grid-template-columns: minmax(0, 1fr) minmax(470px, 55%);
     gap: 20px;
   }
   .welcome-content {
@@ -604,11 +606,19 @@
     font-size: 11px;
     margin-top: 9px;
   }
+  .welcome-illustration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-height: none;
+  }
   .welcome-demo-chat {
+    position: relative;
     left: auto;
-    right: 0;
-    top: 0;
-    width: 64%;
+    right: auto;
+    top: auto;
+    width: 100%;
+    flex: none;
   }
   .welcome-demo-messages {
     gap: 5px;
@@ -623,10 +633,14 @@
     border-radius: 12px 12px 0;
   }
   .welcome-bear {
-    width: 42%;
-    height: 100%;
-    left: -3%;
-    bottom: 0;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 1;
+    margin-top: 6px;
   }
   .guest-ribbon {
     top: auto;
