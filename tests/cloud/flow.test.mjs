@@ -442,15 +442,20 @@ test(
         .boundingBox();
       assert.ok(formBox.x > sceneBox.x + sceneBox.width);
       assert.ok(formBox.width <= 580, "Desktop login card should stay compact");
-      const buddyBubble = await preview
-        .locator(".demo-message-two")
+      const fourthBubble = await preview
+        .locator(".demo-message-four")
         .boundingBox();
       const helloBubble = await preview
         .locator(".demo-message-three")
         .boundingBox();
       assert.ok(
-        helloBubble.x < buddyBubble.x + 30,
-        "Hello should stay near the left-aligned buddy messages",
+        helloBubble.x > fourthBubble.x + fourthBubble.width * 0.6 &&
+          helloBubble.x < fourthBubble.x + fourthBubble.width + 40,
+        "Hello should sit near the fourth message’s right edge",
+      );
+      assert.ok(
+        helloBubble.y + helloBubble.height <= fourthBubble.y + 1,
+        "Hello should sit immediately above the fourth message",
       );
       assert.equal(
         await page.locator(".welcome-guest img").getAttribute("src"),
@@ -494,9 +499,17 @@ test(
         .locator(".welcome-demo-chat")
         .boundingBox();
       const mobileBear = await page.locator(".welcome-bear").boundingBox();
+      const mobileCard = await page.locator(".welcome-content").boundingBox();
+      const mobileScene = await page
+        .locator(".welcome-illustration")
+        .boundingBox();
       assert.ok(
-        mobileBear.y >= mobileMessages.y + mobileMessages.height,
-        "Mobile bear should sit below the messages",
+        mobileScene.y >= mobileCard.y + mobileCard.height,
+        "Mobile demo should follow the login card",
+      );
+      assert.ok(
+        mobileBear.x < mobileMessages.x && mobileBear.height > 150,
+        "Mobile bear should be larger and sit left of the messages",
       );
       await page.screenshot({
         path: "/tmp/ai-companion-login-mobile.png",
@@ -513,6 +526,18 @@ test(
         ),
         "Mobile login page should fit the viewport",
       );
+      await page.setViewportSize({ width: 390, height: 667 });
+      await page.locator(".welcome-illustration").waitFor({ state: "visible" });
+      const shortCard = await page.locator(".welcome-content").boundingBox();
+      const shortDemo = await page
+        .locator(".welcome-illustration")
+        .boundingBox();
+      assert.ok(
+        shortDemo.y >= shortCard.y + shortCard.height &&
+          shortDemo.height >= 200,
+        "Short phones must keep the larger demo accessible below the card",
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(
         await page
