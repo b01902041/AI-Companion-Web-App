@@ -41,17 +41,9 @@ function AuthFrame({ children }: { children: React.ReactNode }) {
         aria-label="Animated sample conversation with Chocolate"
       >
         <section
-          className="welcome-demo-chat room-conversation"
+          className="welcome-demo-chat"
           aria-label="Sample chat with Chocolate"
         >
-          <header className="conversation-heading">
-            <div className="conversation-identity">
-              <span className="chat-avatar">
-                <Image src="/art/bear.webp" alt="" width={42} height={42} />
-              </span>
-              <h2>Chocolate</h2>
-            </div>
-          </header>
           <ol className="welcome-demo-messages conversation-messages">
             <li className="demo-message demo-message-one conversation-message buddy">
               <p>Hello, my name is Chocolate</p>
@@ -63,10 +55,7 @@ function AuthFrame({ children }: { children: React.ReactNode }) {
               <p>Hello</p>
             </li>
             <li className="demo-message demo-message-four conversation-message buddy">
-              <p>
-                Come sit with me for a moment. You don’t have to figure
-                everything out today. I’m right here, and I’d love to hear more.
-              </p>
+              <p>I’m right here. Tell me about it.</p>
             </li>
           </ol>
         </section>
@@ -163,7 +152,12 @@ export function SignInScreen({
           disabled={busy}
           onClick={onGuest}
         >
-          <Image src="/art/fluent-polar-bear.svg" alt="" width={24} height={24} />
+          <Image
+            src="/art/fluent-polar-bear.svg"
+            alt=""
+            width={24}
+            height={24}
+          />
           {fromGuest ? "Back to Guest Adventure" : "Try as Guest"}
         </button>
       )}
@@ -207,7 +201,7 @@ export function SignInScreen({
         Continue with Google
       </button>
       <div className="welcome-divider">
-        <span>or</span>
+        <span>OR</span>
       </div>
       {mode !== "signin" && (
         <button

@@ -432,8 +432,9 @@ test(
         exact: true,
       });
       await preview
-        .getByRole("heading", { name: "Chocolate", exact: true })
+        .getByText("Hello, my name is Chocolate", { exact: true })
         .waitFor();
+      assert.equal(await preview.locator(".conversation-heading").count(), 0);
       assert.equal(await preview.getByRole("progressbar").count(), 0);
       const formBox = await page.locator(".welcome-content").boundingBox();
       const sceneBox = await page
@@ -444,6 +445,35 @@ test(
         await page.locator(".welcome-guest img").getAttribute("src"),
         "/art/fluent-polar-bear.svg",
       );
+      for (const size of [
+        { width: 1280, height: 768 },
+        { width: 1440, height: 900 },
+      ]) {
+        await page.setViewportSize(size);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= innerHeight,
+          ),
+          "Login page should fit without vertical page scrolling",
+        );
+        const title = await page
+          .locator(".welcome-heading h1")
+          .evaluate((e) => ({
+            height: e.getBoundingClientRect().height,
+            lineHeight: parseFloat(getComputedStyle(e).lineHeight),
+          }));
+        assert.ok(
+          title.height <= title.lineHeight + 1,
+          "Desktop headline should fit on one line",
+        );
+        assert.ok(
+          await page
+            .locator(".welcome-content")
+            .evaluate((e) => e.scrollHeight <= e.clientHeight + 1),
+          "Normal login card should fit without internal scrolling",
+        );
+      }
+      await page.setViewportSize({ width: 1280, height: 768 });
       await page.screenshot({
         path: "/tmp/ai-companion-login-desktop.png",
         fullPage: true,
@@ -457,6 +487,12 @@ test(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
+      );
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight <= innerHeight,
+        ),
+        "Mobile login page should fit the viewport",
       );
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(
