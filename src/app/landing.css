@@ -4,6 +4,8 @@
   background: #fff6e7;
   color: var(--landing-ink);
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   overflow: clip;
 }
 .plush-landing button,
@@ -15,6 +17,7 @@
   text-decoration: none;
 }
 .plush-landing > main {
+  flex: 1;
   max-width: none;
   margin: 0;
   padding: 0;
@@ -436,9 +439,14 @@
 
   padding: 0;
   margin: 45px 0 0;
+  flex-shrink: 0;
+  aspect-ratio: 2170 / 550;
   overflow: hidden;
 }
 .landing-footer-art {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
   width: 100%;
   height: auto;
