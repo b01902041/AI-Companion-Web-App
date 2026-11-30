@@ -128,15 +128,6 @@
   object-fit: contain;
   object-position: center bottom;
 }
-.landing-wave {
-  position: absolute;
-  right: 0;
-  top: 29%;
-  font-weight: 900;
-  color: #9b682e;
-  font-size: 28px;
-  transform: rotate(-10deg);
-}
 .landing-cloud {
   position: absolute;
   right: 5%;
@@ -146,6 +137,7 @@
   background: #fff6e7f7;
   border-radius: 28% 25% 23% 28% / 29% 30% 27% 29%;
   filter: drop-shadow(0 4px 2px #c38b4f0b);
+  text-align: center;
 }
 .landing-cloud::before,
 .landing-cloud::after {
@@ -175,21 +167,22 @@
 .landing-cloud p {
   font-size: clamp(17px, 1.6vw, 22px);
   line-height: 1.45;
-  margin: 0 0 29px;
+  margin: 0 auto 29px;
   max-width: 420px;
 }
 .landing-doodle {
   position: absolute;
-  right: 8%;
+  right: 6%;
   top: 1%;
-  font-size: 42px;
+  width: 43px;
+  height: 40px;
   color: #d78e30;
-  transform: rotate(15deg);
 }
 .landing-hero-actions {
   display: flex;
   align-items: center;
   gap: 15px;
+  justify-content: center;
 }
 .landing-hero-actions .landing-button {
   padding-inline: 24px;
@@ -429,40 +422,29 @@
   height: 48px;
   stroke-width: 1.3;
 }
-.landing-feature-outfit > img {
-  object-fit: contain;
-  width: 70% !important;
-  left: 0 !important;
-  padding-top: 12px;
-}
-.landing-outfit-options {
-  position: absolute;
-  right: 7%;
-  top: 13%;
-  bottom: 13%;
-  width: 25%;
-  border: 1px solid #dcb98b;
-  border-radius: 14px;
-  background: #fff8e9;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
-}
-.landing-outfit-options img {
-  object-fit: contain;
-}
-.landing-outfit-spark {
-  position: absolute;
-  left: 5%;
-  top: 40%;
-  color: #dc9839;
-  fill: #ffda8c;
-}
-.landing-feature-home > svg {
-  height: 100%;
-  width: 100%;
+.landing-feature-art > .landing-supplied-art {
   object-fit: cover;
+  object-position: center;
+}
+.landing-bear-logo {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.landing-bear-logo img {
+  object-fit: contain;
+  transform: scale(1.35);
+}
+.landing-chat-art > .landing-bear-logo {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  left: 12%;
+  top: 37%;
 }
 .landing-feature-copy {
   padding: 20px 25px 25px;
@@ -481,56 +463,19 @@
 }
 .landing-footer {
   position: relative;
-  height: 155px;
-  margin-top: 30px;
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1672 / 255;
+  padding: 0;
+  margin: 45px 0 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 25% 60% at 33% 115%, #fae2bf 99%, transparent),
-    radial-gradient(ellipse 27% 50% at 67% 110%, #fae2bf 99%, transparent);
 }
-.landing-footer-hill {
-  position: absolute;
-  bottom: -110px;
-  width: 32%;
-  height: 210px;
-  background: #bec58b;
-  border-radius: 50%;
-}
-.hill-left {
-  left: -8%;
-  transform: rotate(18deg);
-  box-shadow: 90px 20px 0 #cbd09a;
-}
-.hill-right {
-  right: -8%;
-  transform: rotate(-18deg);
-  box-shadow: -90px 20px 0 #cbd09a;
-}
-.landing-footer-bear {
-  width: 125px;
-  position: absolute;
-  bottom: -30px;
-  left: calc(50% - 62px);
-  transform: rotate(5deg);
-  opacity: 0.67;
-}
-.landing-flower {
-  position: absolute;
-  font-size: 43px;
-  color: #fffae2;
-  line-height: 1;
-  text-shadow: 0 2px 0 #aeb77d;
-  bottom: 9px;
-}
-.flower-one {
-  left: 4%;
-}
-.flower-two {
-  left: 13%;
-  bottom: 17px;
-}
-.flower-three {
-  right: 6%;
+.landing-footer-art {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .landing-auth-dialog {
   max-width: 540px;
@@ -719,18 +664,16 @@
     padding-inline: 15px;
   }
   .landing-doodle {
-    font-size: 32px;
+    width: 32px;
+    height: 30px;
     top: 0;
-    right: 11%;
+    right: 10%;
   }
   .landing-hero-bear {
     width: 69%;
     height: 350px;
     bottom: 13px;
     left: 12%;
-  }
-  .landing-wave {
-    right: -2%;
   }
   .landing-section {
     width: calc(100% - 40px);
@@ -786,14 +729,6 @@
   }
   .landing-footer {
     margin-top: 25px;
-    height: 130px;
-  }
-  .landing-footer-hill {
-    width: 55%;
-  }
-  .landing-footer-bear {
-    width: 100px;
-    left: calc(50% - 50px);
   }
   .landing-auth-dialog {
     width: calc(100vw - 28px);
@@ -813,8 +748,14 @@
   }
 }
 
-.landing-outfit-options img {
-  width: 40px;
-  height: auto;
-  max-height: 44px;
+@media (max-width: 700px) {
+  .landing-brand .landing-bear-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .landing-hero-actions .landing-button {
+    padding-inline: 12px;
+    font-size: 14px;
+    gap: 6px;
+  }
 }
