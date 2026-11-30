@@ -743,3 +743,29 @@
 .landing-auth-dialog .dialog-heading h2 { display: none; }
 .welcome-guest img, .landing-hero-actions .landing-button img { filter: brightness(0) invert(1) drop-shadow(0 2px 0 #92580f70); }
 @media(max-width:700px) { .landing-steps { padding-top: 50px; } }
+
+/* Match the sign-in actions while keeping the hero buttons side by side. */
+.landing-hero-actions .landing-button {
+  border-radius: 16px;
+  background: #ce842e;
+  border: 1px solid #e5ad62;
+  color: #fff !important;
+  letter-spacing: .02em;
+}
+.landing-hero-actions .landing-outline {
+  background: #fffdf8;
+  border-color: #dcc39d;
+  color: #79430f !important;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background .18s;
+}
+.landing-hero-actions .landing-outline:hover {
+  background: #f5e7cf;
+  transform: none;
+  box-shadow: none;
+}
+.landing-hero-actions .landing-outline:active {
+  transform: none;
+  box-shadow: none;
+}
