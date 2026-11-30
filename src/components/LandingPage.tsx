@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Dialog } from "./Dialog";
 import { SignInScreen } from "./AuthScreens";
 
@@ -155,15 +155,10 @@ export function LandingPage({
                 <div className="landing-step-art landing-transform-art">
                   <Image
                     loading="eager"
-                    src="/art/bear.webp"
-                    alt="The illustrated teddy bear companion"
+                    src="/art/landing-bring-to-life-b4922e6e79.png"
+                    alt="A smiling chibi teddy bear with golden sparkles"
                     fill
                     sizes="200px"
-                  />
-                  <Sparkles className="landing-spark-left" aria-hidden="true" />
-                  <Sparkles
-                    className="landing-spark-right"
-                    aria-hidden="true"
                   />
                 </div>
               </li>
@@ -205,23 +200,11 @@ export function LandingPage({
                 <div className="landing-feature-art landing-feature-chat">
                   <Image
                     loading="eager"
-                    className="landing-feature-room"
-                    src="/art/room.webp"
-                    alt=""
+                    className="landing-supplied-art"
+                    src="/art/landing-chat-1906201268.png"
+                    alt="A happy teddy bear chatting in its cozy room"
                     fill
-                    sizes="33vw"
-                  />
-                  <Image
-                    loading="eager"
-                    className="landing-feature-bear"
-                    src="/art/happy.webp"
-                    alt="A happy companion in its cozy room"
-                    fill
-                    sizes="240px"
-                  />
-                  <MessageCircle
-                    className="landing-feature-speech"
-                    aria-hidden="true"
+                    sizes="(max-width: 700px) 360px, 33vw"
                   />
                 </div>
                 <div className="landing-feature-copy">
@@ -234,7 +217,7 @@ export function LandingPage({
                   <Image
                     loading="eager"
                     className="landing-supplied-art"
-                    src="/art/landing-dress-up.png"
+                    src="/art/landing-dress-up-3a106ebd4c.png"
                     alt="A teddy bear in a beret and scarf with outfit choices"
                     fill
                     sizes="(max-width: 700px) 360px, 33vw"
@@ -257,7 +240,7 @@ export function LandingPage({
                   <Image
                     loading="eager"
                     className="landing-supplied-art"
-                    src="/art/landing-neighborhood.png"
+                    src="/art/landing-neighborhood-1346add49c.png"
                     alt="A cozy illustrated neighborhood with a cottage and bear sign"
                     fill
                     sizes="(max-width: 700px) 360px, 33vw"

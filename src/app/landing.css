@@ -310,23 +310,7 @@
 }
 .landing-transform-art > img {
   object-fit: contain;
-  padding: 11px;
-}
-.landing-spark-left,
-.landing-spark-right {
-  position: absolute;
-  color: #e09a35;
-  fill: #ffda83;
-  width: 30px;
-  height: 30px;
-  top: 43%;
-  left: 13%;
-}
-.landing-spark-right {
-  left: auto;
-  right: 12%;
-  top: 25%;
-  width: 25px;
+  padding: 0;
 }
 .landing-chat-art > svg {
   position: absolute;
@@ -403,26 +387,6 @@
   overflow: hidden;
   background: #fae5c7;
   border-radius: 26px;
-}
-.landing-feature-room {
-  object-fit: cover;
-}
-.landing-feature-art .landing-feature-bear {
-  object-fit: contain;
-  height: calc(100% - 20px) !important;
-  width: 75% !important;
-  left: 0 !important;
-  top: 20px !important;
-}
-.landing-feature-speech {
-  position: absolute;
-  right: 10%;
-  top: 20px;
-  color: #ae793f;
-  fill: #fff7e4;
-  width: 58px;
-  height: 48px;
-  stroke-width: 1.3;
 }
 .landing-feature-art > .landing-supplied-art {
   object-fit: contain;
