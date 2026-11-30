@@ -155,7 +155,7 @@ export function LandingPage({
                 <div className="landing-step-art landing-transform-art">
                   <Image
                     loading="eager"
-                    src="/art/landing-bring-to-life-b4922e6e79.png"
+                    src="/art/landing-bring-to-life-bfc719c746.png"
                     alt="A smiling chibi teddy bear with golden sparkles"
                     fill
                     sizes="200px"
@@ -264,47 +264,7 @@ export function LandingPage({
           className="landing-footer"
           aria-label="A little world of companionship"
         >
-          <svg
-            className="landing-footer-art"
-            viewBox="0 340 1672 255"
-            preserveAspectRatio="xMidYMax slice"
-            aria-hidden="true"
-          >
-            <defs>
-              <filter
-                id="landing-footer-background"
-                colorInterpolationFilters="sRGB"
-              >
-                <feColorMatrix
-                  type="matrix"
-                  in="SourceGraphic"
-                  values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  10 10 10 0 -13"
-                  result="light-art"
-                />
-                <feColorMatrix
-                  in="SourceGraphic"
-                  type="matrix"
-                  values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  10 -10 0 0 -1.2"
-                  result="warm-details"
-                />
-                <feComposite
-                  in="light-art"
-                  in2="warm-details"
-                  operator="arithmetic"
-                  k2="1"
-                  k3="1"
-                  result="art-mask"
-                />
-                <feComposite in="SourceGraphic" in2="art-mask" operator="in" />
-              </filter>
-            </defs>
-            <image
-              href="/art/landing-footer.png"
-              width="1672"
-              height="941"
-              filter="url(#landing-footer-background)"
-            />
-          </svg>
+          <Image className="landing-footer-art" src="/art/landing-footer-d8bc2d7090.png" alt="" width={2170} height={725} sizes="100vw" loading="eager" />
         </footer>
       </div>
       {signInOpen &&
