@@ -11,7 +11,7 @@ function BearFace({ className = "" }: { className?: string }) {
   return (
     <span className={`landing-bear-logo ${className}`} aria-hidden="true">
       <Image
-        src="/art/landing-logo.png"
+        src="/art/landing-logo-7ec7f3c9ba.png"
         alt=""
         fill
         sizes="70px"
