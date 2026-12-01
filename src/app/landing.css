@@ -860,3 +860,5 @@
 
 .landing-title-your { position: relative; display: inline-block; }
 .landing-title-your .landing-doodle { top: -.32em; left: calc(100% + 3px); right: auto; width: .8em; height: .75em; }
+
+.landing-nav nav > a { color: #79430f; }
