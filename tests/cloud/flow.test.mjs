@@ -427,7 +427,11 @@ test(
         await page.screenshot({ path: "/tmp/ai-companion-about.png", fullPage: true });
         await page.getByRole("link", { name: "Privacy information" }).click();
         await page.getByRole("heading", { name: "Privacy & Data", exact: true }).waitFor();
-        await page.getByRole("link", { name: "HOME", exact: true }).click();
+        await page.getByRole("link", { name: "Back to About", exact: true }).click();
+        await page.getByRole("link", { name: "Back to welcome", exact: true }).click();
+        await page.getByRole("heading", { name: "Chat with your favorite plush.", exact: true }).waitFor();
+        assert.equal(await page.getByRole("navigation", { name: "Main navigation" }).count(), 0);
+        await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
         await page.locator(".room-sunny").waitFor();
         await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
         assert.equal(await page.getByText("My temporary demo chat", { exact: true }).count(), 0);

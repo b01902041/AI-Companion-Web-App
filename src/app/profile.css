@@ -613,3 +613,5 @@
 .design-nav-button > svg { filter: drop-shadow(0 2px 0 #8b530b66); }
 
 @media(max-width:700px) { .profile-space:has(.demo-me), .profile-space:has(.about-space) { padding-top: 82px; } }
+
+.about-welcome-link { justify-self: start; display: inline-flex; }

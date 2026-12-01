@@ -22,6 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const profile = path.startsWith("/shelf/");
   const scene = path === "/" || path === "/shelf" || /^\/map\/.+/.test(path);
+  if (path === "/welcome") return <>{children}</>;
   return (
     <div
       className={`design-app ${scene ? "scene-page" : "content-page"} ${profile ? "profile-page" : ""}`}

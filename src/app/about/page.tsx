@@ -21,6 +21,7 @@ export default function AboutPage() {
   return (
     <section className="profile-space">
       <div className="profile-space-inner about-space">
+        <Link href="/welcome" className="personal-soft-button about-welcome-link">Back to welcome</Link>
         <header className="personal-header">
           <div>
             <h1>A little world for you and your plush.</h1>

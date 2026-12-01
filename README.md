@@ -158,3 +158,5 @@ The public UI defaults to guest-only: Sign In and Sign up remain visible but dis
 The demo Me page contains a local profile, collection shortcut, and confirmed Reset Demo action. Reset Demo clears the current in-memory demo state and temporary photo URLs, without calling Supabase. About links to the in-app Privacy & Data page, which distinguishes local scripted demo behavior from existing account services. There is no sound toggle because the app has no sound engine.
 
 Run `PUBLIC_DEMO_TEST=1 npm run test:cloud` to exercise the guest-only public flow. The standard cloud suite explicitly enables account UI in its isolated test server to verify retained authentication and account data behavior.
+
+About includes **Back to welcome**, which opens the standalone `/welcome` introduction without the game navigation. **Try for Free** returns to the demo. The guest notice collapses to a sparkle icon and can be reopened at any time.

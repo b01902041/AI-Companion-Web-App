@@ -344,6 +344,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
     setGuestAuth(false);
     router.replace("/");
   };
+  if (pathname === "/welcome") return <LandingPage onGuest={startGuest} />;
   if (!session) {
     if (guest && pathname !== "/auth/reset-password")
       return (
