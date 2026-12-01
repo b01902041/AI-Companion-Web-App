@@ -787,3 +787,16 @@
   .landing-reveal-pending { opacity: 1; transform: none; }
   .landing-reveal { transition: none; }
 }
+
+.landing-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  background: transparent;
+  border-bottom: 0;
+}
+.landing-section { scroll-margin-top: 90px; }
+@media(max-width:700px) {
+  .landing-hero { height: 808px; }
+  .landing-cloud { top: 100px; }
+}
