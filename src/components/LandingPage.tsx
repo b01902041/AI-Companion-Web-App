@@ -106,7 +106,8 @@ export function LandingPage({
                 />
               </div>
               <div className="landing-cloud">
-                <svg
+                <h1 id="landing-title">
+                  Chat with <span className="landing-title-your">your<svg
                   className="landing-doodle"
                   viewBox="0 0 48 44"
                   fill="none"
@@ -115,12 +116,10 @@ export function LandingPage({
                   <path
                     d="M9 15 12 3M23 23 34 11M29 34l15-4"
                     stroke="currentColor"
-                    strokeWidth="4"
+                    strokeWidth="6"
                     strokeLinecap="round"
                   />
-                </svg>
-                <h1 id="landing-title">
-                  Chat with your
+                </svg></span>
                   <br className="landing-desktop-break" /> favorite plush.
                 </h1>
                 <p>
