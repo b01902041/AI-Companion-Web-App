@@ -816,3 +816,23 @@
     padding-inline: 16px;
   }
 }
+
+.landing-nav {
+  inset: 16px 0 auto;
+  width: calc(100% - 96px);
+  max-width: 1180px;
+  margin-inline: auto;
+}
+@media(max-width:1000px) and (min-width:701px) {
+  .landing-nav { width: calc(100% - 70px); }
+}
+@media(max-width:700px) {
+  .landing-nav {
+    inset: 12px 0 auto;
+    width: calc(100% - 40px);
+    max-width: 360px;
+  }
+}
+
+.landing-brand > span:last-child { font-size: 16px; line-height: 1.15; }
+@media(max-width:700px) { .landing-brand > span:last-child { font-size: 14px; } }

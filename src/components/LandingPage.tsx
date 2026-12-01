@@ -69,7 +69,7 @@ export function LandingPage({
       <div ref={landing} className="plush-landing" inert={signInOpen} id="top">
         <header className="landing-nav">
           <a className="landing-brand" href="#top">
-            <BearFace /> <span>Plush Companion</span>
+            <BearFace /> <span>Plush<br />Companion</span>
           </a>
           <nav aria-label="Welcome navigation">
             <a href="#how-it-works" onClick={scrollToHowItWorks}>How it works</a>
