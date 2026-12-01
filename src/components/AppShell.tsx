@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Image src="/art/user-bold.svg" alt="" width={42} height={42} />
           <span>ME</span>
         </button>
-        <Link href="/about" className="design-nav-button" aria-label="ABOUT" aria-current={path === "/about" || path === "/privacy" ? "page" : undefined}><Image className="about-info-icon" src="/art/info-circle-bold.svg" alt="" width={24} height={24} /><span>ABOUT</span></Link>
+        <Link href="/about" className="design-nav-button" aria-label="ABOUT" aria-current={path === "/about" || path === "/privacy" ? "page" : undefined}><Image className="about-info-icon" src="/art/circle-info-fill-sharp.svg" alt="" width={24} height={24} /><span>ABOUT</span></Link>
       </nav>
       <main key={path} className="design-main page-transition">
         {children}
