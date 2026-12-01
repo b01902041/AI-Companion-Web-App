@@ -11,6 +11,11 @@ import { openingMessages, replyFor } from "@/data/conversations";
 import { plushies } from "@/data/plushies";
 import { Plush, Message, GuestEntry } from "@/data/types";
 import { CloudBuddyProvider } from "./CloudBuddyProvider";
+import {
+  loadGuestProgress,
+  saveGuestProgress,
+  clearGuestProgress,
+} from "@/lib/guest-cache";
 import { guestAIEnabled } from "@/lib/features";
 import { cloudConfigured } from "@/lib/supabase";
 export interface BuddyState {
@@ -44,12 +49,68 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
     {},
   );
   const [notes, setNotes] = useState<Record<string, GuestEntry[]>>({});
+  const [cacheReady, setCacheReady] = useState(false);
   const [toast, setToast] = useState("");
   const [typingIds, setTypingIds] = useState<string[]>([]);
   const photoUrls = useRef(new Set<string>());
   const aiFlights = useRef(new Map<string, AbortController>());
   const epoch = useRef({ value: 0 });
   const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    let active = true;
+    void loadGuestProgress()
+      .then((saved) => {
+        if (!active) {
+          saved?.urls.forEach((url) => URL.revokeObjectURL(url));
+          return;
+        }
+        if (saved) {
+          setBuddies(saved.progress.buddies);
+          setActiveId(saved.progress.activeId);
+          setBackground(saved.progress.background);
+          setFavorites(saved.progress.favoriteIds);
+          setConversations(saved.progress.conversations);
+          setNotes(saved.progress.notes);
+          saved.urls.forEach((url) => photoUrls.current.add(url));
+        }
+      })
+      .catch(() => {
+        if (active)
+          setToast(
+            "Browser storage is unavailable. Your progress may reset when you leave.",
+          );
+      })
+      .finally(() => {
+        if (active) setCacheReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!cacheReady) return;
+    void saveGuestProgress({
+      buddies,
+      activeId,
+      background,
+      favoriteIds,
+      conversations,
+      notes,
+    }).catch(() =>
+      setToast(
+        "Your browser couldn’t save this progress. Free some storage or keep this tab open.",
+      ),
+    );
+  }, [
+    cacheReady,
+    buddies,
+    activeId,
+    background,
+    favoriteIds,
+    conversations,
+    notes,
+  ]);
+
   useEffect(() => {
     const lifecycle = epoch.current;
     const flights = aiFlights.current;
@@ -233,6 +294,12 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
     ]);
     return id;
   };
+  if (!cacheReady)
+    return (
+      <div className="account-page" role="status">
+        Opening your little world…
+      </div>
+    );
   return (
     <Context.Provider
       value={{
@@ -288,6 +355,11 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
             }
           : undefined,
         resetDemo: () => {
+          void clearGuestProgress().catch(() =>
+            setToast(
+              "Your browser couldn’t clear saved progress. Please clear site data in browser settings.",
+            ),
+          );
           epoch.current.value++;
           aiFlights.current.forEach((controller) => controller.abort());
           aiFlights.current.clear();

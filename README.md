@@ -2,7 +2,7 @@
 
 A cozy plush companion app built with Next.js App Router, React, TypeScript, Supabase, and OpenAI APIs. The account-backed version supports Google OAuth and email/password sign-in, a local guest adventure, private plush photos, names and stable personalities, real AI conversations, and user-approved memories.
 
-Without Supabase configuration, the existing illustrated demo remains available. With guest AI disabled, demo chat uses scripted replies. Guest progress resets on refresh. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
+Without Supabase configuration, the existing illustrated demo remains available. With guest AI disabled, demo chat uses scripted replies. Guest progress is cached in IndexedDB in the current browser. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
 
 ## Sync and launch locally
 
@@ -165,8 +165,14 @@ About includes a subtle **Visit Website** footer link, which opens the standalon
 
 Set both `NEXT_PUBLIC_GUEST_AI_ENABLED=true` and server-only `GUEST_AI_ENABLED=true` to enable guest AI chat and plush photo conversion, then rebuild/redeploy. Keep `OPENAI_API_KEY` server-only. These flags do not enable account registration or sign-in. Set both flags to false to return to scripted replies and disable guest image conversion.
 
-Guest chat uses `/api/guest/chat`, sends the companion name and at most 12 recent text messages, and caps output at 250 tokens with `store: false`. Chat attachments are local album photos; the chatbot does not analyze them. Image conversion uses `/api/guest/character`, accepts JPG/PNG/WEBP files up to 3 MB, and reuses the existing illustrated style references. Guest originals and generated characters use temporary browser URLs and are cleared on refresh, reset, or leaving the demo. Neither route stores guest records in Supabase. Content explicitly submitted for AI chat or photo conversion is sent to OpenAI.
+Guest chat uses `/api/guest/chat`, sends the companion name and at most 12 recent text messages, and caps output at 250 tokens with `store: false`. Chat attachments are local album photos; the chatbot does not analyze them. Image conversion uses `/api/guest/character`, accepts JPG/PNG/WEBP files up to 3 MB, and reuses the existing illustrated style references. Guest originals and generated characters use temporary display URLs, with their Blob data saved in IndexedDB so they can be restored after refresh and return visits. Reset Demo clears the saved guest snapshot. Neither route stores guest records in Supabase. Content explicitly submitted for AI chat or photo conversion is sent to OpenAI.
 
 Both guest routes are public trial endpoints with same-origin browser checks, payload validation, timeouts, and **zero automatic OpenAI retries**. They do not implement per-user or global daily quotas. No Redis integration is installed. Cost control relies on the owner's separately configured **OpenAI Project monthly hard spend limit**. Application code cannot verify that setting; confirm the deployed key belongs to the intended Project. Provider enforcement can have a delay, and image requests cost differently from text requests. An OpenAI 429 shows a temporary usage/budget-limit message rather than a simulated AI answer. Existing signed-in API routes and database policies remain intact.
 
 `GUEST_REAL_AI_TEST=1 npm run test:cloud` exercises real application guest routes with local OpenAI fixtures: contextual chat, image conversion, invalid input rejection, and no automatic retry on upstream failure. Tests incur no OpenAI charges. `PUBLIC_DEMO_TEST=1 npm run test:cloud` and the standard account suite explicitly disable guest AI to retain offline-demo and account regression coverage.
+
+## Browser-cached guest progress
+
+Guest buddies, names, outfits, active buddy, room, favorites, chats, chat photos, original plush photos, generated character Blobs, and friend notes are stored in `companion-guest-progress` IndexedDB, separate from Supabase account data. Object URLs are recreated on restore and released on unmount/reset. Writes are serialized so old saves cannot overwrite a reset. Loading cached progress never triggers AI requests. Pending AI calls themselves do not resume automatically after closing the page.
+
+Reset Demo clears the old saved snapshot and writes the starting demo state. Private browsing, unavailable storage, quota limits, or clearing browser site data can remove guest progress; a save failure displays a notice. The cache is browser-local, not an account backup or cross-device sync. Use Reset Demo before leaving a shared computer.

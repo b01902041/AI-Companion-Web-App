@@ -360,7 +360,7 @@ export function SignInScreen({
         </>
       )}
       <p className="welcome-footnote">
-        Guest progress may be lost unless you save it to an account.
+        Guest progress stays in this browser. Clearing site data will remove it.
       </p>
     </AuthFrame>
   );

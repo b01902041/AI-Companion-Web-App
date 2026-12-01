@@ -5,7 +5,13 @@ export default function PrivacyPage() {
   return (
     <section className="profile-space">
       <div className="profile-space-inner about-space">
-        <Link href="/about" className="design-back privacy-back" aria-label="Back to About"><ChevronLeft size={33} strokeWidth={3} /></Link>
+        <Link
+          href="/about"
+          className="design-back privacy-back"
+          aria-label="Back to About"
+        >
+          <ChevronLeft size={33} strokeWidth={3} />
+        </Link>
         <header className="personal-header">
           <div>
             <h1>Privacy &amp; Data</h1>
@@ -14,15 +20,34 @@ export default function PrivacyPage() {
         </header>
         <section className="personal-card about-note">
           <h2>While exploring as a guest</h2>
-          {guestAIEnabled ? <p>Guest chat sends your companion’s name and up to 12 recent text messages through our server to OpenAI for a reply. Creating an illustrated buddy sends the photo you choose to OpenAI. We don’t save guest chats or generated buddies to the Supabase account database; they stay in this page session. OpenAI processes submitted content under its API data policies. Photos attached to chat stay local and are not analyzed by the chatbot.</p> : <p>Demo chat replies are scripted locally. Guest conversations and chat photos stay in the current page session and are not sent to OpenAI or saved to the Supabase account database.</p>}
+          {guestAIEnabled ? (
+            <p>
+              Guest chat sends your companion’s name and up to 12 recent text
+              messages through our server to OpenAI for a reply. Creating an
+              illustrated buddy sends the photo you choose to OpenAI. We don’t
+              save guest chats or generated buddies to the Supabase account
+              database; they stay in this browser. OpenAI processes submitted
+              content under its API data policies. Photos attached to chat stay
+              local and are not analyzed by the chatbot.
+            </p>
+          ) : (
+            <p>
+              Demo chat replies are scripted locally. Guest conversations and
+              chat photos stay in this browser and are not sent to OpenAI or
+              saved to the Supabase account database.
+            </p>
+          )}
           <p>
             Example friends and their rooms are fictional. Notes you leave there
             stay in the local demo and aren’t public messages.
           </p>
           <p>
             A session-storage flag remembers that you entered guest mode in this
-            tab. Refreshing the app resets demo progress. Reset Demo clears the
-            local demo state, including chats, photos, notes, and customization.
+            tab. IndexedDB stores demo conversations, buddies, photos, notes,
+            and customization in this browser so they can survive refreshes and
+            return visits. Reset Demo clears this saved progress. Browser
+            cleanup, private browsing, or storage limits can remove it. It does
+            not sync to other browsers or devices.
           </p>
         </section>
         <section className="personal-card about-note">

@@ -29,8 +29,8 @@ export function DemoMePage() {
             <span className="demo-mode-badge">Demo Mode</span>
             <h2>Little Explorer</h2>
             <p className="personal-guest-description">
-              You&apos;re exploring a demo. Your changes are temporary and may
-              reset when you leave.
+              You&apos;re exploring a demo. Progress stays in this browser and
+              may be lost if you clear site data.
             </p>
           </div>
         </section>

@@ -354,7 +354,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
             <span className="guest-notice-icon" aria-hidden="true"><Sparkles size={24} /></span>
             <span className="guest-notice-copy">
               <strong>You&apos;re exploring as a guest</strong>
-              <small>Your progress won&apos;t be saved.</small>
+              <small>Progress stays in this browser.</small>
             </span>
             <button className="guest-signup" disabled={!accountAccessEnabled} onClick={() => setGuestAuth(true)}>Sign up</button>
             <button className="guest-dismiss" aria-label="Dismiss guest notice" onClick={() => setGuestNotice(false)}><X size={22} /></button>

@@ -425,7 +425,14 @@ test(
         await page.getByLabel("What’s your buddy’s name?").fill("Little Moon");
         await page.getByRole("button", { name: "Bring my buddy home" }).click();
         await page.getByRole("button", { name: "Talk to Little Moon", exact: true }).waitFor();
-        assert.equal(imageRequests.length, 1);
+        await page.waitForFunction(() => new Promise(resolve => {
+          const open = indexedDB.open("companion-guest-progress", 1);
+          open.onsuccess = () => { const db = open.result; const req = db.transaction("progress").objectStore("progress").get("current"); req.onsuccess = () => { resolve(req.result?.progress?.buddies?.some(b => b.name === "Little Moon")); db.close(); }; };
+        }));
+        await page.reload();
+        await page.getByRole("button", { name: "Talk to Little Moon", exact: true }).waitFor();
+        await page.waitForFunction(() => document.querySelector(".design-room-bear img")?.naturalWidth > 0);
+        assert.equal(imageRequests.length, 1, "Restoring a cached character must not call OpenAI again");
         assert.equal(rows.companion_buddies.length, 0);
         assert.equal(rows.companion_messages.length, 0);
         const invalid = await page.request.post(`http://localhost:${PORT}/api/guest/character`, { multipart: { photo: { name: "bad.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } });
@@ -453,6 +460,15 @@ test(
         await page.getByRole("textbox", { name: "Your message" }).fill("My temporary demo chat");
         await page.getByRole("button", { name: "Send message", exact: true }).click();
         await page.getByText("My temporary demo chat", { exact: true }).waitFor();
+        await page.waitForFunction(() => new Promise(resolve => {
+          const open = indexedDB.open("companion-guest-progress", 1);
+          open.onsuccess = () => { const db = open.result; const req = db.transaction("progress").objectStore("progress").get("current"); req.onsuccess = () => { resolve(JSON.stringify(req.result).includes("My temporary demo chat")); db.close(); }; };
+        }));
+        await page.reload();
+        await page.locator(".room-sage").waitFor();
+        await page.getByRole("button", { name: "Dismiss guest notice" }).click();
+        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        await page.getByText("My temporary demo chat", { exact: true }).waitFor();
         await page.getByRole("button", { name: "ME", exact: true }).click();
         await page.getByRole("heading", { name: "My little corner", exact: true }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Create an Account", exact: true }).count(), 0);
@@ -475,6 +491,10 @@ test(
         await page.getByRole("heading", { name: "Chat with your favorite plush.", exact: true }).waitFor();
         assert.equal(await page.getByRole("navigation", { name: "Main navigation" }).count(), 0);
         await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
+        await page.locator(".room-sunny").waitFor();
+        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        assert.equal(await page.getByText("My temporary demo chat", { exact: true }).count(), 0);
+        await page.reload();
         await page.locator(".room-sunny").waitFor();
         await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
         assert.equal(await page.getByText("My temporary demo chat", { exact: true }).count(), 0);
@@ -577,7 +597,7 @@ test(
       await page.getByRole("button", { name: "Open sign in" }).click();
       await page
         .getByText(
-          "Guest progress may be lost unless you save it to an account.",
+          "Guest progress stays in this browser. Clearing site data will remove it.",
           { exact: true },
         )
         .waitFor();
