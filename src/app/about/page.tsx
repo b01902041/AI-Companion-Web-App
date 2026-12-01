@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { guestAIEnabled } from "@/lib/features";
 import { MessageCircle, Shirt, House, ShieldCheck, ArrowUpRight } from "lucide-react";
 const features = [
   {
@@ -49,8 +50,7 @@ export default function AboutPage() {
           <h2>About This Demo</h2>
           <p>
             This interactive prototype explores how beloved plush toys could
-            become playful digital companions. Some features use sample data and
-            simulated interactions.
+            become playful digital companions. {guestAIEnabled ? "Chat and plush photo conversion use real AI. Friends’ rooms and some game interactions use sample data and simulations." : "Some features use sample data and simulated interactions."}
           </p>
         </section>
         <section className="personal-card about-note">

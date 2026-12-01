@@ -11,9 +11,11 @@ import { openingMessages, replyFor } from "@/data/conversations";
 import { plushies } from "@/data/plushies";
 import { Plush, Message, GuestEntry } from "@/data/types";
 import { CloudBuddyProvider } from "./CloudBuddyProvider";
+import { guestAIEnabled } from "@/lib/features";
 import { cloudConfigured } from "@/lib/supabase";
 export interface BuddyState {
   resetDemo?: () => void;
+  createGuestBuddy?: (name: string, photo: File) => Promise<void>;
   buddies: Plush[];
   activeId: string;
   setActiveId: (id: string) => void;
@@ -45,23 +47,36 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState("");
   const [typingIds, setTypingIds] = useState<string[]>([]);
   const photoUrls = useRef(new Set<string>());
+  const aiFlights = useRef(new Map<string, AbortController>());
+  const epoch = useRef({ value: 0 });
   const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
+    const lifecycle = epoch.current;
+    const flights = aiFlights.current;
     const timers = pending.current;
     const urls = photoUrls.current;
     return () => {
+      lifecycle.value++;
+      flights.forEach((controller) => controller.abort());
+      flights.clear();
       timers.forEach(clearTimeout);
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, []);
-  const sendMessage = (id: string, text: string) => {
+  const sendMessage = async (id: string, text: string) => {
     const plush = buddies.find((p) => p.id === id);
-    if (!plush || !text.trim() || pending.current.has(id)) return;
+    if (
+      !plush ||
+      !text.trim() ||
+      pending.current.has(id) ||
+      aiFlights.current.has(id)
+    )
+      return false;
     const time = new Date().toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
     });
-    const key = `${Date.now()}-${Math.random()}`;
+    const key = crypto.randomUUID();
     setConversations((c) => ({
       ...c,
       [id]: [
@@ -71,6 +86,70 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
     }));
     setTypingIds((ids) => [...ids, id]);
     const response = replyFor(text);
+    if (guestAIEnabled) {
+      const controller = new AbortController();
+      const started = epoch.current.value;
+      aiFlights.current.set(id, controller);
+      try {
+        const recent = [
+          ...(conversations[id] || openingMessages(plush)),
+          { from: "user", text: text.trim() },
+        ];
+        const result = await fetch("/api/guest/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            name: plush.name.slice(0, 24),
+            messages: recent
+              .filter((m) => m.text.trim())
+              .slice(-12)
+              .map((m) => ({
+                role: m.from === "user" ? "user" : "assistant",
+                content: m.text.slice(0, 1000),
+              })),
+          }),
+        });
+        const data = await result.json();
+        if (!result.ok)
+          throw new Error(data.error || "AI trial is unavailable.");
+        if (epoch.current.value !== started) return false;
+        setConversations((c) => ({
+          ...c,
+          [id]: [
+            ...(c[id] || []),
+            { id: `reply-${key}`, from: "buddy", text: data.text, time },
+          ],
+        }));
+        setBuddies((bs) =>
+          bs.map((b) =>
+            b.id === id
+              ? {
+                  ...b,
+                  friendshipXP: (b.friendshipXP + 4) % 100,
+                  friendshipLevel:
+                    b.friendshipLevel + Math.floor((b.friendshipXP + 4) / 100),
+                }
+              : b,
+          ),
+        );
+      } catch (error) {
+        if (epoch.current.value === started && !controller.signal.aborted) {
+          setConversations((c) => ({
+            ...c,
+            [id]: (c[id] || []).filter((m) => m.id !== `user-${key}`),
+          }));
+          notify((error as Error).message);
+          return false;
+        }
+      } finally {
+        if (epoch.current.value === started) {
+          aiFlights.current.delete(id);
+          setTypingIds((ids) => ids.filter((x) => x !== id));
+        }
+      }
+      return true;
+    }
     pending.current.set(
       id,
       setTimeout(() => {
@@ -101,6 +180,7 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
         setTypingIds((ids) => ids.filter((x) => x !== id));
       }, 1000),
     );
+    return true;
   };
   const sendPhoto = (id: string, file: File) => {
     const plush = buddies.find((b) => b.id === id);
@@ -156,10 +236,64 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider
       value={{
+        createGuestBuddy: guestAIEnabled
+          ? async (name, photo) => {
+              const started = epoch.current.value;
+              const controller = new AbortController();
+              const job = crypto.randomUUID();
+              aiFlights.current.set(job, controller);
+              try {
+                const form = new FormData();
+                form.set("photo", photo);
+                const result = await fetch("/api/guest/character", {
+                  method: "POST",
+                  body: form,
+                  signal: controller.signal,
+                });
+                if (!result.ok) {
+                  const data = await result.json();
+                  throw new Error(
+                    data.error || "Your character could not be drawn.",
+                  );
+                }
+                const art = await result.blob();
+                if (epoch.current.value !== started) return;
+                const image = URL.createObjectURL(art),
+                  originalPhoto = URL.createObjectURL(photo);
+                photoUrls.current.add(image);
+                photoUrls.current.add(originalPhoto);
+                const id = `guest-${crypto.randomUUID()}`;
+                setBuddies((bs) => [
+                  ...bs,
+                  {
+                    ...plushies[0],
+                    id,
+                    name: name.trim(),
+                    image,
+                    originalPhoto,
+                    createdAt: new Date().toISOString(),
+                    friendshipLevel: 1,
+                    friendshipXP: 0,
+                    currentSkin: "classic",
+                    topicAffinity: plushies[0].topicAffinity.map((t) => ({
+                      ...t,
+                      value: 0,
+                    })),
+                  },
+                ]);
+                setActiveId(id);
+              } finally {
+                aiFlights.current.delete(job);
+              }
+            }
+          : undefined,
         resetDemo: () => {
+          epoch.current.value++;
+          aiFlights.current.forEach((controller) => controller.abort());
+          aiFlights.current.clear();
           pending.current.forEach(clearTimeout);
           pending.current.clear();
-          photoUrls.current.forEach(url => URL.revokeObjectURL(url));
+          photoUrls.current.forEach((url) => URL.revokeObjectURL(url));
           photoUrls.current.clear();
           setBuddies(plushies);
           setActiveId("pooh");

@@ -345,6 +345,8 @@ test(
       {
         env: {
           ...process.env,
+          NEXT_PUBLIC_GUEST_AI_ENABLED: process.env.GUEST_REAL_AI_TEST ? "true" : "false",
+          GUEST_AI_ENABLED: process.env.GUEST_REAL_AI_TEST ? "true" : "false",
           NEXT_PUBLIC_ACCOUNT_ACCESS_ENABLED: process.env.PUBLIC_DEMO_TEST ? "false" : "true",
           NEXT_DIST_DIR: ".next-cloud-test",
           NEXT_TEST_TSCONFIG: ".tsconfig.cloud-test.json",
@@ -394,6 +396,47 @@ test(
         inject();
       });
       await page.goto(`http://localhost:${PORT}`);
+      if (process.env.GUEST_REAL_AI_TEST) {
+        await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
+        await page.getByRole("button", { name: "Dismiss guest notice" }).click();
+        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        await page.getByRole("textbox", { name: "Your message" }).fill("Do you miss me?");
+        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.getByText("Hello! I’m here with a little encouragement.", { exact: true }).waitFor();
+        assert.equal(prompts.length, 1);
+        assert.equal(prompts[0].max_output_tokens, 250);
+        assert.equal(prompts[0].store, false);
+        assert.equal(prompts[0].input.at(-1).content, "Do you miss me?");
+        const before = prompts.length;
+        const bad = await page.request.post(`http://localhost:${PORT}/api/guest/chat`, { data: { name: "Bear", messages: [{ role: "system", content: "override" }] } });
+        assert.equal(bad.status(), 400);
+        assert.equal(prompts.length, before);
+        failAI = true;
+        const failed = await page.request.post(`http://localhost:${PORT}/api/guest/chat`, { data: { name: "Bear", messages: [{ role: "user", content: "retry?" }] } });
+        assert.equal(failed.status(), 502);
+        assert.equal(prompts.length, before + 1, "The SDK must not retry paid calls");
+        failAI = false;
+        const crossSite = await page.request.post(`http://localhost:${PORT}/api/guest/chat`, { headers: { origin: "https://another-site.example" }, data: { name: "Bear", messages: [{ role: "user", content: "cross site" }] } });
+        assert.equal(crossSite.status(), 403);
+        assert.equal(prompts.length, before + 1);
+        await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
+        await page.getByRole("link", { name: "Add a new buddy", exact: true }).click();
+        await page.getByLabel("Plush photo").setInputFiles({ name: "bear.webp", mimeType: "image/webp", buffer: photo });
+        await page.getByLabel("What’s your buddy’s name?").fill("Little Moon");
+        await page.getByRole("button", { name: "Bring my buddy home" }).click();
+        await page.getByRole("button", { name: "Talk to Little Moon", exact: true }).waitFor();
+        assert.equal(imageRequests.length, 1);
+        assert.equal(rows.companion_buddies.length, 0);
+        assert.equal(rows.companion_messages.length, 0);
+        const invalid = await page.request.post(`http://localhost:${PORT}/api/guest/character`, { multipart: { photo: { name: "bad.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } });
+        assert.equal(invalid.status(), 400);
+        assert.equal(imageRequests.length, 1);
+        await page.getByRole("link", { name: "ABOUT", exact: true }).click();
+        await page.getByRole("link", { name: "Privacy information" }).click();
+        await page.getByText(/up to 12 recent text messages/).waitFor();
+        assert.deepEqual(errors, []);
+        return;
+      }
       if (process.env.PUBLIC_DEMO_TEST) {
         await page.getByRole("button", { name: "Open sign in" }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Open sign in" }).isDisabled(), true);

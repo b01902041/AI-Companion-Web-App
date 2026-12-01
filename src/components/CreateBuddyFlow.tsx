@@ -4,10 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ImagePlus, Plus } from "lucide-react";
+import { useBuddies } from "./BuddyProvider";
 import { useCloudAccount } from "./CloudBuddyProvider";
-const defaultPersonality = "Gentle, patient, thoughtful listener. Offer calm encouragement, ask one thoughtful question at a time, and use light, cozy humor.";
+const defaultPersonality =
+  "Gentle, patient, thoughtful listener. Offer calm encouragement, ask one thoughtful question at a time, and use light, cozy humor.";
 export function CreateBuddyFlow() {
   const account = useCloudAccount();
+  const { createGuestBuddy } = useBuddies();
+  const maxMB = account ? 5 : 3;
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -40,15 +44,13 @@ export function CreateBuddyFlow() {
         className="upload-buddy-card"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!account || !file || !name.trim()) return;
+          if ((!account && !createGuestBuddy) || !file || !name.trim()) return;
           setBusy(true);
           setError("");
           try {
-            await account.createBuddy(
-              name.trim(),
-              defaultPersonality,
-              file,
-            );
+            if (!account) await createGuestBuddy!(name.trim(), file);
+            else
+              await account.createBuddy(name.trim(), defaultPersonality, file);
             router.push("/");
           } catch (error) {
             setError((error as Error).message);
@@ -100,9 +102,11 @@ export function CreateBuddyFlow() {
                   !["image/jpeg", "image/png", "image/webp"].includes(
                     selected.type,
                   ) ||
-                  selected.size > 5 * 1024 * 1024
+                  selected.size > maxMB * 1024 * 1024
                 ) {
-                  setError("Choose a JPG, PNG or WEBP photo under 5 MB.");
+                  setError(
+                    `Choose a JPG, PNG or WEBP photo under ${maxMB} MB.`,
+                  );
                   return;
                 }
                 setFile(selected);
@@ -111,7 +115,7 @@ export function CreateBuddyFlow() {
               }}
             />
             <span className="upload-formats">
-              JPG · PNG · WEBP · Up to 5 MB
+              JPG · PNG · WEBP · Up to {maxMB} MB
             </span>
             <div className="buddy-create-fields">
               <label htmlFor="new-buddy-name">What’s your buddy’s name?</label>
@@ -125,7 +129,14 @@ export function CreateBuddyFlow() {
                 placeholder="Give your little friend a name"
               />
               {error && <p role="alert">{error}</p>}
-              {!account && (
+              {!account && createGuestBuddy && (
+                <p>
+                  Your photo will be sent to OpenAI to create your illustrated
+                  buddy. It stays in this demo session and is not saved to an
+                  account.
+                </p>
+              )}
+              {!account && !createGuestBuddy && (
                 <p role="status">
                   You’re in demo mode. Account services must be connected before
                   you can save a buddy.
@@ -133,9 +144,16 @@ export function CreateBuddyFlow() {
               )}
               <button
                 className="cozy-button"
-                disabled={busy || !file || !name.trim() || !account}
+                disabled={
+                  busy ||
+                  !file ||
+                  !name.trim() ||
+                  (!account && !createGuestBuddy)
+                }
               >
-                {busy ? "Drawing your buddy… This may take a few minutes." : "Bring my buddy home"}
+                {busy
+                  ? "Drawing your buddy… This may take a few minutes."
+                  : "Bring my buddy home"}
               </button>
             </div>
           </div>

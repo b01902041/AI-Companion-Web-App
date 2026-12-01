@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { guestAIEnabled } from "@/lib/features";
 import { ChevronLeft } from "lucide-react";
 export default function PrivacyPage() {
   return (
@@ -13,12 +14,7 @@ export default function PrivacyPage() {
         </header>
         <section className="personal-card about-note">
           <h2>While exploring as a guest</h2>
-          <p>
-            Demo chat replies are scripted locally. Guest conversations and
-            uploaded chat photos are held in the current page session; they
-            aren’t sent to OpenAI or saved to the Supabase account database by
-            the guest demo. Photos selected in chat use temporary browser URLs.
-          </p>
+          {guestAIEnabled ? <p>Guest chat sends your companion’s name and up to 12 recent text messages through our server to OpenAI for a reply. Creating an illustrated buddy sends the photo you choose to OpenAI. We don’t save guest chats or generated buddies to the Supabase account database; they stay in this page session. OpenAI processes submitted content under its API data policies. Photos attached to chat stay local and are not analyzed by the chatbot.</p> : <p>Demo chat replies are scripted locally. Guest conversations and chat photos stay in the current page session and are not sent to OpenAI or saved to the Supabase account database.</p>}
           <p>
             Example friends and their rooms are fictional. Notes you leave there
             stay in the local demo and aren’t public messages.
