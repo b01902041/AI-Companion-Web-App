@@ -1,0 +1,11 @@
+.git
+node_modules
+.next
+.next-cloud-test
+.vercel
+.env*
+*.tsbuildinfo
+.tsconfig.cloud-test.json
+test-results
+playwright-report
+tests

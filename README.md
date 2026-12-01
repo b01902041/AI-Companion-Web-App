@@ -29,11 +29,11 @@ Remote and local environments are separate. After changes are pushed to GitHub, 
 
 Original public showcase: https://ai-companion-web-app-lake.vercel.app
 
-Account-backed test app: https://ai-companion-web-app-test.vercel.app
+Current guest-only test app: https://ai-companion-web-app-test.vercel.app
 
 The showcase intentionally remains the illustrated demo. New functionality must use a separate test/preview URL. Do not publish new work to the showcase without an explicit request.
 
-The fixed test alias points to Preview deployment `dpl_A5CmrsyUtytJtFJvCHuahThr2Ato` (source `3bd6c30`). Preview has its own Supabase and server-only OpenAI configuration. Supabase's Site URL is the fixed test address; localhost remains an allowed redirect. A domain-specific protection exception makes this test alias accessible while retaining the project's other deployment protections. Signing in once at the new test address restores the same account and saved characters. Older generated deployment URLs are immutable and may still show older code. Future test releases should deploy with `--target preview`, move only the test alias, and verify the `lake` alias still points to its original deployment.
+The fixed test alias points to Preview deployment `dpl_8Cx6TSuxvvw6eGdokacpXxtVN7Et` (app source `18f812c`, with `.vercelignore` excluding local build/test artifacts). Preview has its own Supabase and server-only OpenAI configuration. Supabase's Site URL is the fixed test address; localhost remains an allowed redirect. A domain-specific protection exception makes this test alias accessible while retaining the project's other deployment protections. The current test release presents the guest-only demo, with sign-up and sign-in entry points disabled. Existing account data and backend integrations remain intact. Guest AI chat still uses scripted local replies; limited real AI guest trials have not been implemented. Older generated deployment URLs are immutable and may still show older code. Future test releases should deploy with `--target preview`, move only the test alias, and verify the `lake` alias still points to its original deployment.
 
 Hosted on Vercel as `ai-companion-web-app`, using the Next.js preset in `vercel.json`. The source remains in the original `b01902041/AI-Companion-Web-App` GitHub repository. The initial release was deployed with the Vercel CLI; the Vercel GitHub repository connection has not succeeded, so pushing to GitHub does not automatically publish changes yet.
 
