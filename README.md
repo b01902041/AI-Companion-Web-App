@@ -159,4 +159,4 @@ The demo Me page contains a local profile, collection shortcut, and confirmed Re
 
 Run `PUBLIC_DEMO_TEST=1 npm run test:cloud` to exercise the guest-only public flow. The standard cloud suite explicitly enables account UI in its isolated test server to verify retained authentication and account data behavior.
 
-About includes **Back to welcome**, which opens the standalone `/welcome` introduction without the game navigation. **Try for Free** returns to the demo. The guest notice collapses to a sparkle icon and can be reopened at any time.
+About includes a subtle **Visit Website** footer link, which opens the standalone `/welcome` introduction without the game navigation. **Try for Free** returns to the demo. The guest notice collapses to a sparkle icon and can be reopened at any time.

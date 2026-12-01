@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageCircle, Shirt, House, ShieldCheck } from "lucide-react";
+import { MessageCircle, Shirt, House, ShieldCheck, ArrowUpRight } from "lucide-react";
 const features = [
   {
     title: "Chat with your buddy",
@@ -64,7 +64,7 @@ export default function AboutPage() {
             Privacy information
           </Link>
         </section>
-        <Link href="/welcome" className="personal-soft-button about-welcome-link">Back to welcome</Link>
+        <div className="about-website-footer"><Link href="/welcome">Visit Website<ArrowUpRight size={16} aria-hidden="true" /></Link></div>
       </div>
     </section>
   );

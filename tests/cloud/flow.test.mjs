@@ -428,7 +428,7 @@ test(
         await page.getByRole("link", { name: "Privacy information" }).click();
         await page.getByRole("heading", { name: "Privacy & Data", exact: true }).waitFor();
         await page.getByRole("link", { name: "Back to About", exact: true }).click();
-        await page.getByRole("link", { name: "Back to welcome", exact: true }).click();
+        await page.getByRole("link", { name: "Visit Website", exact: true }).click();
         await page.getByRole("heading", { name: "Chat with your favorite plush.", exact: true }).waitFor();
         assert.equal(await page.getByRole("navigation", { name: "Main navigation" }).count(), 0);
         await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
