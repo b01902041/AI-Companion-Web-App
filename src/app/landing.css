@@ -800,3 +800,19 @@
   .landing-hero { height: 808px; }
   .landing-cloud { top: 100px; }
 }
+
+.landing-nav {
+  inset: 16px 24px auto;
+  height: 70px;
+  padding-inline: clamp(22px, 3vw, 52px);
+  border-radius: 999px;
+  border: 1px solid rgb(220 195 157 / 30%);
+  box-shadow: 0 2px 8px rgb(121 67 15 / 5%);
+}
+@media(max-width:700px) {
+  .landing-nav {
+    inset: 12px 12px auto;
+    height: 60px;
+    padding-inline: 16px;
+  }
+}
