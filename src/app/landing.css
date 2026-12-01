@@ -780,3 +780,10 @@
 }
 
 .landing-brand { color: #79430f !important; }
+
+.landing-reveal { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.landing-reveal-pending { opacity: 0; transform: translateY(28px); }
+@media(prefers-reduced-motion:reduce) {
+  .landing-reveal-pending { opacity: 1; transform: none; }
+  .landing-reveal { transition: none; }
+}

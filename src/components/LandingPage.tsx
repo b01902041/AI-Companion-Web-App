@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { Dialog } from "./Dialog";
@@ -32,19 +32,47 @@ export function LandingPage({
 }) {
   const [signInOpen, setSignInOpen] = useState(initialOpen);
   const signInButton = useRef<HTMLButtonElement>(null);
+  const landing = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const nodes = landing.current?.querySelectorAll<HTMLElement>(".landing-section-title, .landing-step-grid > li, .landing-feature");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("landing-reveal-pending");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    nodes?.forEach(node => {
+      node.classList.add("landing-reveal");
+      if (node.getBoundingClientRect().top >= window.innerHeight) node.classList.add("landing-reveal-pending");
+      observer.observe(node);
+    });
+    return () => {
+      observer.disconnect();
+      nodes?.forEach(node => node.classList.remove("landing-reveal", "landing-reveal-pending"));
+    };
+  }, []);
+  const scrollToHowItWorks = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    document.getElementById("how-it-works")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    window.history.replaceState(null, "", "#how-it-works");
+  };
+
   const closeSignIn = () => {
     setSignInOpen(false);
     requestAnimationFrame(() => signInButton.current?.focus());
   };
   return (
     <>
-      <div className="plush-landing" inert={signInOpen} id="top">
+      <div ref={landing} className="plush-landing" inert={signInOpen} id="top">
         <header className="landing-nav">
           <a className="landing-brand" href="#top">
             <BearFace /> <span>Plush Companion</span>
           </a>
           <nav aria-label="Welcome navigation">
-            <a href="#how-it-works">How it works</a>
+            <a href="#how-it-works" onClick={scrollToHowItWorks}>How it works</a>
             <button
               className="landing-button"
               ref={signInButton}
@@ -112,6 +140,7 @@ export function LandingPage({
                   <a
                     className="landing-button landing-outline"
                     href="#how-it-works"
+                    onClick={scrollToHowItWorks}
                   >
                     How It Works
                   </a>
