@@ -615,3 +615,5 @@
 @media(max-width:700px) { .profile-space:has(.demo-me), .profile-space:has(.about-space) { padding-top: 82px; } }
 
 .about-welcome-link { justify-self: start; display: inline-flex; }
+
+.about-space > .privacy-back { position: relative; inset: auto; justify-self: start; flex: none; }

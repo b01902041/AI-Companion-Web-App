@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 export default function PrivacyPage() {
   return (
     <section className="profile-space">
       <div className="profile-space-inner about-space">
+        <Link href="/about" className="design-back privacy-back" aria-label="Back to About"><ChevronLeft size={33} strokeWidth={3} /></Link>
         <header className="personal-header">
           <div>
             <h1>Privacy &amp; Data</h1>
@@ -44,9 +46,6 @@ export default function PrivacyPage() {
             is not automatically transferred into an account.
           </p>
         </section>
-        <Link href="/about" className="personal-soft-button">
-          Back to About
-        </Link>
       </div>
     </section>
   );
