@@ -165,9 +165,10 @@
   letter-spacing: -0.025em;
   line-height: 1.13;
   margin: 0 0 20px;
-  color: #653715;
+  color: #79430f;
 }
 .landing-cloud p {
+  color: #946b3d;
   font-size: clamp(17px, 1.6vw, 22px);
   line-height: 1.45;
   margin: 0 auto 29px;
@@ -370,7 +371,7 @@
   right: 31.5%;
 }
 .landing-experience {
-  padding-top: 85px;
+  padding-top: 115px;
 }
 .landing-feature-grid {
   display: grid;
@@ -685,7 +686,7 @@
     margin: auto;
   }
   .landing-experience {
-    padding-top: 65px;
+    padding-top: 90px;
   }
   .landing-feature-copy {
     padding: 20px 25px 25px;
@@ -769,3 +770,13 @@
   transform: none;
   box-shadow: none;
 }
+
+.landing-nav .landing-button {
+  border-radius: 16px;
+  background: #ce842e;
+  border: 1px solid #e5ad62;
+  color: #fff !important;
+  letter-spacing: .02em;
+}
+
+.landing-brand { color: #79430f !important; }
