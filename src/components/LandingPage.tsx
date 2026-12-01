@@ -291,6 +291,12 @@ export function LandingPage({
               </article>
             </div>
           </section>
+          <div className="landing-hero-actions landing-bottom-cta">
+            <button className="landing-button" onClick={onGuest}>
+              <Image src="/art/switch-buddy.svg" alt="" width={22} height={22} />
+              Try for Free
+            </button>
+          </div>
         </main>
         <footer
           className="landing-footer"

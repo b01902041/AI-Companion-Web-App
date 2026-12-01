@@ -430,6 +430,7 @@ test(
       });
       await page
         .getByRole("button", { name: "Try for Free", exact: true })
+        .last()
         .click();
       await page
         .getByRole("complementary", { name: "Guest adventure" })

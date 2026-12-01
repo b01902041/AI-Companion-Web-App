@@ -883,3 +883,6 @@
 @media(prefers-reduced-motion:reduce) { .landing-hero-pose { transition: none; } }
 
 @media(max-width:700px) { .landing-hero-actions { justify-content: flex-start; } }
+
+.landing-bottom-cta { justify-content: center; margin: 64px auto 0; padding: 0 20px 6px; }
+@media(max-width:700px) { .landing-bottom-cta { justify-content: center; margin-top: 44px; } }
