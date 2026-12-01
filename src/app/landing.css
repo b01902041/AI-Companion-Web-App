@@ -839,3 +839,10 @@
 
 .landing-cloud { top: max(118px, 18%); }
 @media(max-width:700px) { .landing-cloud { top: 118px; } }
+
+@media(max-width:700px) {
+  .landing-nav {
+    width: calc(100% - 24px);
+    max-width: none;
+  }
+}
