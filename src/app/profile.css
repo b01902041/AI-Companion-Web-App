@@ -621,5 +621,3 @@
 .about-website-footer { border-top: 1px solid #e8cfaa; padding-top: 18px; display: flex; justify-content: flex-end; }
 .about-website-footer a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; color: #946b3d; font-size: 14px; font-weight: 700; transition: color .18s; }
 .about-website-footer a:hover { color: #79430f; text-decoration: underline; text-underline-offset: 4px; }
-
-.design-nav-button img.about-info-icon { width: 24px; height: 24px; }
