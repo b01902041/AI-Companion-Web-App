@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { cloudConfigured } from "@/lib/supabase";
+import { Info } from "lucide-react";
 
 const navigation = [
   { href: "/", label: "HOME", image: "/art/home.svg" },
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ))}
         <button
           onClick={() => {
-            if (cloudConfigured) router.push("/account");
+            router.push("/account");
           }}
           className="design-nav-button"
           type="button"
@@ -55,6 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Image src="/art/user-bold.svg" alt="" width={42} height={42} />
           <span>ME</span>
         </button>
+        <Link href="/about" className="design-nav-button" aria-label="ABOUT" aria-current={path === "/about" || path === "/privacy" ? "page" : undefined}><Info size={32} strokeWidth={2.8} /><span>ABOUT</span></Link>
       </nav>
       <main key={path} className="design-main page-transition">
         {children}

@@ -345,6 +345,7 @@ test(
       {
         env: {
           ...process.env,
+          NEXT_PUBLIC_ACCOUNT_ACCESS_ENABLED: process.env.PUBLIC_DEMO_TEST ? "false" : "true",
           NEXT_DIST_DIR: ".next-cloud-test",
           NEXT_TEST_TSCONFIG: ".tsconfig.cloud-test.json",
           NEXT_PUBLIC_AUTH_REDIRECT_URL: `http://localhost:${PORT}`,
@@ -393,6 +394,63 @@ test(
         inject();
       });
       await page.goto(`http://localhost:${PORT}`);
+      if (process.env.PUBLIC_DEMO_TEST) {
+        await page.getByRole("button", { name: "Open sign in" }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Open sign in" }).isDisabled(), true);
+        await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
+        assert.equal(await page.getByRole("button", { name: "Sign up", exact: true }).isDisabled(), true);
+        await page.getByRole("button", { name: "Dismiss guest notice" }).click();
+        await page.getByRole("button", { name: "Open guest notice" }).click();
+        await page.getByRole("complementary", { name: "Guest adventure" }).waitFor();
+        await page.getByRole("button", { name: "Dismiss guest notice" }).click();
+        await page.getByRole("button", { name: "Change room", exact: true }).click();
+        await page.getByRole("button", { name: /Sage lounge/ }).click();
+        await page.locator(".room-sage").waitFor();
+        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        await page.getByRole("textbox", { name: "Your message" }).fill("My temporary demo chat");
+        await page.getByRole("button", { name: "Send message", exact: true }).click();
+        await page.getByText("My temporary demo chat", { exact: true }).waitFor();
+        await page.getByRole("button", { name: "ME", exact: true }).click();
+        await page.getByRole("heading", { name: "My little corner", exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Create an Account", exact: true }).count(), 0);
+        await page.getByRole("button", { name: "Reset Demo", exact: true }).click();
+        await page.getByRole("button", { name: "Keep exploring" }).click();
+        await page.getByRole("link", { name: "HOME", exact: true }).click();
+        await page.locator(".room-sage").waitFor();
+        await page.getByRole("button", { name: "ME", exact: true }).click();
+        await page.getByRole("button", { name: "Reset Demo", exact: true }).click();
+        await page.getByRole("dialog").getByRole("button", { name: "Reset Demo", exact: true }).click();
+        await page.screenshot({ path: "/tmp/ai-companion-demo-me.png", fullPage: true });
+        await page.getByRole("link", { name: /My Collection/ }).click();
+        await page.getByRole("link", { name: "ABOUT", exact: true }).click();
+        await page.getByRole("heading", { name: "A little world for you and your plush." }).waitFor();
+        await page.screenshot({ path: "/tmp/ai-companion-about.png", fullPage: true });
+        await page.getByRole("link", { name: "Privacy information" }).click();
+        await page.getByRole("heading", { name: "Privacy & Data", exact: true }).waitFor();
+        await page.getByRole("link", { name: "HOME", exact: true }).click();
+        await page.locator(".room-sunny").waitFor();
+        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        assert.equal(await page.getByText("My temporary demo chat", { exact: true }).count(), 0);
+        await page.setViewportSize({ width: 320, height: 568 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const nav = await page.getByRole("navigation", { name: "Main navigation" }).boundingBox();
+        assert.ok(nav.y >= 0 && nav.y + nav.height <= 568);
+        await page.getByRole("button", { name: "ME", exact: true }).click();
+        await page.getByRole("heading", { name: "My little corner", exact: true }).waitFor();
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".design-main")).opacity === "1");
+        await page.screenshot({ path: "/tmp/ai-companion-demo-me-mobile.png", fullPage: true });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.getByRole("link", { name: "ABOUT", exact: true }).click();
+        await page.getByRole("heading", { name: "A little world for you and your plush." }).waitFor();
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".design-main")).opacity === "1");
+        await page.screenshot({ path: "/tmp/ai-companion-about-mobile.png", fullPage: true });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(rows.companion_messages.length, 0);
+        assert.equal(prompts.length, 0);
+        assert.equal(imageRequests.length, 0);
+        assert.deepEqual(errors, []);
+        return;
+      }
       const leaveDemo = async () => {
         await page.getByRole("button", { name: "Sign up", exact: true }).click();
         await page.getByRole("button", { name: "Leave demo", exact: true }).click();
@@ -453,15 +511,9 @@ test(
       assert.equal(prompts.length, 0);
       assert.equal(imageRequests.length, 0);
       await page.getByRole("button", { name: "ME", exact: true }).click();
-      const guestProfile = page.getByRole("region", { name: "Guest profile" });
-      await guestProfile.getByRole("heading", { name: "Enjoying your adventure?" }).waitFor();
+      await page.getByRole("heading", { name: "My little corner", exact: true }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Edit Profile", exact: true }).count(), 0);
-      await guestProfile.getByRole("button", { name: "Sign In", exact: true }).click();
-      assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("autocomplete"), "current-password");
-      await page.getByRole("button", { name: "Close dialog" }).click();
-      await guestProfile.getByRole("button", { name: "Create an Account", exact: true }).click();
-      assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("autocomplete"), "new-password");
-      await page.getByRole("button", { name: "Close dialog" }).click();
+      await page.getByRole("link", { name: /My Collection/ }).waitFor();
       await page.getByRole("link", { name: "HOME", exact: true }).click();
       await leaveDemo();
       await page.getByRole("button", { name: "Open sign in" }).click();

@@ -13,6 +13,7 @@ import { Plush, Message, GuestEntry } from "@/data/types";
 import { CloudBuddyProvider } from "./CloudBuddyProvider";
 import { cloudConfigured } from "@/lib/supabase";
 export interface BuddyState {
+  resetDemo?: () => void;
   buddies: Plush[];
   activeId: string;
   setActiveId: (id: string) => void;
@@ -155,6 +156,20 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider
       value={{
+        resetDemo: () => {
+          pending.current.forEach(clearTimeout);
+          pending.current.clear();
+          photoUrls.current.forEach(url => URL.revokeObjectURL(url));
+          photoUrls.current.clear();
+          setBuddies(plushies);
+          setActiveId("pooh");
+          setBackground("sunny");
+          setFavorites(["pooh"]);
+          setConversations({});
+          setNotes({});
+          setTypingIds([]);
+          setToast("");
+        },
         buddies,
         activeId,
         background,

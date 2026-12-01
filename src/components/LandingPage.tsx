@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { accountAccessEnabled } from "@/lib/features";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
@@ -32,7 +33,7 @@ export function LandingPage({
   initialOpen?: boolean;
   initialError?: string;
 }) {
-  const [signInOpen, setSignInOpen] = useState(initialOpen);
+  const [signInOpen, setSignInOpen] = useState(accountAccessEnabled && initialOpen);
   const [heroPose, setHeroPose] = useState(0);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -87,6 +88,7 @@ export function LandingPage({
               className="landing-button"
               ref={signInButton}
               aria-label="Open sign in"
+              disabled={!accountAccessEnabled}
               onClick={() => setSignInOpen(true)}
             >
               Sign In

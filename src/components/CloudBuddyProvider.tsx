@@ -12,6 +12,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Context, DemoBuddyProvider } from "./BuddyProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { PasswordResetScreen, SignInScreen } from "./AuthScreens";
+import { accountAccessEnabled } from "@/lib/features";
 import { LandingPage } from "./LandingPage";
 import { createPortal } from "react-dom";
 import { Dialog } from "./Dialog";
@@ -354,9 +355,10 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
               <strong>You&apos;re exploring as a guest</strong>
               <small>Your progress won&apos;t be saved.</small>
             </span>
-            <button className="guest-signup" onClick={() => setGuestAuth(true)}>Sign up</button>
+            <button className="guest-signup" disabled={!accountAccessEnabled} onClick={() => setGuestAuth(true)}>Sign up</button>
             <button className="guest-dismiss" aria-label="Dismiss guest notice" onClick={() => setGuestNotice(false)}><X size={22} /></button>
           </aside>}
+          {!guestNotice && <button className="guest-notice-reopen" aria-label="Open guest notice" onClick={() => setGuestNotice(true)}><Sparkles size={24} /></button>}
           {guestAuth &&
             createPortal(
               <Dialog

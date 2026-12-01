@@ -150,3 +150,11 @@ The existing account-backed test deployment has Supabase configuration and a ser
 Local sign-in can return to the isolated test app by setting `NEXT_PUBLIC_AUTH_REDIRECT_URL` to that app's origin. Leaving it empty returns to `window.location.origin`. A link already sent keeps its original destination; request a new link after the mail cooldown to use the updated destination. The sign-in form shows an explicit wait after rate-limit errors and prevents rapid resends. These local fixes are not published automatically.
 
 The public welcome page introduces the app with the existing illustrated room, a waving bear, three getting-started steps, and cards for conversations, outfits, and friend visits. **Try for Free** opens the local guest adventure. **Sign In** opens a keyboard-accessible dialog with the existing Google, email/password, registration, and password recovery flows. The layout stacks naturally on phones. Marketing artwork reuses local character and plush-photo assets; no paid generation runs on this page. The guest button uses the existing coolicons `bear-fill` icon (MIT; license in `public/art/coolicons-LICENSE.txt`).
+
+## Public demo account access
+
+The public UI defaults to guest-only: Sign In and Sign up remain visible but disabled. The existing handlers, Supabase authentication, and account database are retained. Set `NEXT_PUBLIC_ACCOUNT_ACCESS_ENABLED=true` and rebuild to reopen account entry points. This is a presentation switch, not an API authorization control; existing valid accounts and their data remain intact.
+
+The demo Me page contains a local profile, collection shortcut, and confirmed Reset Demo action. Reset Demo clears the current in-memory demo state and temporary photo URLs, without calling Supabase. About links to the in-app Privacy & Data page, which distinguishes local scripted demo behavior from existing account services. There is no sound toggle because the app has no sound engine.
+
+Run `PUBLIC_DEMO_TEST=1 npm run test:cloud` to exercise the guest-only public flow. The standard cloud suite explicitly enables account UI in its isolated test server to verify retained authentication and account data behavior.

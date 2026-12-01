@@ -18,6 +18,7 @@ import {
 import { useCloudAccount } from "./CloudBuddyProvider";
 import { useBuddies } from "./BuddyProvider";
 import { Dialog } from "./Dialog";
+import { DemoMePage } from "./DemoMePage";
 import { SignInScreen } from "./AuthScreens";
 
 type LocalProfile = { name: string; avatar: "person" | "sun" | "flower" };
@@ -270,7 +271,7 @@ function BuddyMemories({ onClose }: { onClose: () => void }) {
 export function ProfilePage() {
   const account = useCloudAccount();
   // Scope device-only personalization to the signed-in account, separate from demo.
-  return <PersonalSpace key={account?.email || "demo"} />;
+  return account ? <PersonalSpace key={account.email} /> : <DemoMePage />;
 }
 function PersonalSpace() {
   const [guestAuthMode, setGuestAuthMode] = useState<"signup" | "signin" | null>(null);

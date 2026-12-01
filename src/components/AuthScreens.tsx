@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { accountAccessEnabled } from "@/lib/features";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Mail } from "lucide-react";
 import type { AuthError } from "@supabase/supabase-js";
@@ -163,7 +164,8 @@ export function SignInScreen({
       )}
       <button
         className="welcome-google"
-        disabled={busy}
+        aria-disabled={!accountAccessEnabled}
+        disabled={!accountAccessEnabled || busy}
         onClick={async () => {
           setBusy(true);
           setError("");
@@ -320,7 +322,7 @@ export function SignInScreen({
             Forgot Password?
           </button>
         )}
-        <button className="welcome-signin" disabled={busy || cooling}>
+        <button className="welcome-signin" disabled={!accountAccessEnabled || busy || cooling}>
           {busy
             ? "One little moment…"
             : cooling
