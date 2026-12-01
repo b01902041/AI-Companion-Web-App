@@ -2,7 +2,7 @@
 
 A cozy plush companion app built with Next.js App Router, React, TypeScript, Supabase, and OpenAI APIs. The account-backed version supports Google OAuth and email/password sign-in, a local guest adventure, private plush photos, names and stable personalities, real AI conversations, and user-approved memories.
 
-Without Supabase configuration, the existing illustrated demo remains available. Demo chat uses scripted replies and resets on refresh. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
+Without Supabase configuration, the existing illustrated demo remains available. With guest AI disabled, demo chat uses scripted replies. Guest progress resets on refresh. Cloud functionality is enabled only after the setup below; deploying the code alone does not connect external services.
 
 ## Sync and launch locally
 
@@ -33,7 +33,7 @@ Current guest-only test app: https://ai-companion-web-app-test.vercel.app
 
 The showcase intentionally remains the illustrated demo. New functionality must use a separate test/preview URL. Do not publish new work to the showcase without an explicit request.
 
-The fixed test alias points to Preview deployment `dpl_GXHkbtL42rMnQMjpNnZAZahw6GnS` (source `fb68248`). Preview has its own Supabase and server-only OpenAI configuration. Supabase's Site URL is the fixed test address; localhost remains an allowed redirect. A domain-specific protection exception makes this test alias accessible while retaining the project's other deployment protections. The current test release presents the guest-only demo, with sign-up and sign-in entry points disabled. Existing account data and backend integrations remain intact. That recorded release used scripted guest replies. The current source also supports opt-in real guest AI through the flags documented below. Older generated deployment URLs are immutable and may still show older code. Future test releases should deploy with `--target preview`, move only the test alias, and verify the `lake` alias still points to its original deployment.
+The fixed test alias points to Preview deployment `dpl_Fg7D3jZStoSoV3t67TKkmL9RiqzV` (source `d5273ac`). Preview has its own Supabase and server-only OpenAI configuration. Supabase's Site URL is the fixed test address; localhost remains an allowed redirect. A domain-specific protection exception makes this test alias accessible while retaining the project's other deployment protections. The current test release presents the guest-only demo, with sign-up and sign-in entry points disabled. Existing account data and backend integrations remain intact. This release enables real guest chat and plush photo conversion with both guest AI flags enabled in Preview. Both features were verified with one live OpenAI request each; the generated guest buddy was displayed in the room. No Redis or daily request counter is configured. Older generated deployment URLs are immutable and may still show older code. Future test releases should deploy with `--target preview`, move only the test alias, and verify the `lake` alias still points to its original deployment.
 
 Hosted on Vercel as `ai-companion-web-app`, using the Next.js preset in `vercel.json`. The source remains in the original `b01902041/AI-Companion-Web-App` GitHub repository. The initial release was deployed with the Vercel CLI; the Vercel GitHub repository connection has not succeeded, so pushing to GitHub does not automatically publish changes yet.
 
