@@ -846,3 +846,14 @@
     max-width: none;
   }
 }
+
+.landing-hero {
+  min-height: 630px;
+  height: min(54vw, 770px);
+}
+@media(max-width:1000px) and (min-width:701px) {
+  .landing-hero { min-height: 510px; }
+}
+@media(max-width:700px) {
+  .landing-hero { height: 880px; min-height: 0; }
+}
