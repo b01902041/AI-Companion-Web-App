@@ -862,3 +862,19 @@
 .landing-title-your .landing-doodle { top: -.32em; left: calc(100% + 3px); right: auto; width: .8em; height: .75em; }
 
 .landing-nav nav > a { color: #79430f; }
+
+@media(max-width:700px) {
+  .landing-cloud {
+    left: 6%;
+    right: 6%;
+    width: 88%;
+    padding-inline: clamp(24px, 6vw, 36px);
+  }
+  .landing-cloud h1, .landing-cloud p, .landing-hero-actions {
+    width: 100%;
+    max-width: 340px;
+    margin-inline: auto;
+  }
+  .landing-cloud h1 { font-size: clamp(28px, 6.8vw, 36px); }
+  .landing-hero-actions { justify-content: center; }
+}
