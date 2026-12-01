@@ -836,3 +836,6 @@
 
 .landing-brand > span:last-child { font-size: 16px; line-height: 1.15; }
 @media(max-width:700px) { .landing-brand > span:last-child { font-size: 14px; } }
+
+.landing-cloud { top: max(118px, 18%); }
+@media(max-width:700px) { .landing-cloud { top: 118px; } }
