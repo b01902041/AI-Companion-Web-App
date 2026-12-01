@@ -18,6 +18,7 @@ import {
 import { useCloudAccount } from "./CloudBuddyProvider";
 import { useBuddies } from "./BuddyProvider";
 import { Dialog } from "./Dialog";
+import { SignInScreen } from "./AuthScreens";
 
 type LocalProfile = { name: string; avatar: "person" | "sun" | "flower" };
 const avatars = ["person", "sun", "flower"] as const;
@@ -272,6 +273,7 @@ export function ProfilePage() {
   return <PersonalSpace key={account?.email || "demo"} />;
 }
 function PersonalSpace() {
+  const [guestAuthMode, setGuestAuthMode] = useState<"signup" | "signin" | null>(null);
   const account = useCloudAccount();
   const { buddies } = useBuddies();
   const storageKey = `ai-companion:profile:${account?.email || "demo"}`;
@@ -319,7 +321,21 @@ function PersonalSpace() {
             Guest demo · Your sample adventures stay in this tab.
           </p>
         )}
-        <section
+        {!account ? (
+          <section className="personal-card personal-identity personal-guest-identity" aria-label="Guest profile">
+            <div className="personal-avatar" aria-hidden="true"><Sparkles size={36} /></div>
+            <div className="personal-identity-copy">
+              <span className="personal-eyebrow">GUEST ACCOUNT</span>
+              <h2>Enjoying your adventure?</h2>
+              <p className="personal-guest-description">Create an account to save the buddies and memories you create from then on.</p>
+              <p className="personal-help">Your current guest demo progress won’t transfer to an account.</p>
+              <div className="personal-guest-actions">
+                <button className="cozy-button" onClick={() => setGuestAuthMode("signup")}>Create an Account</button>
+                <button className="personal-soft-button" onClick={() => setGuestAuthMode("signin")}>Sign In</button>
+              </div>
+            </div>
+          </section>
+        ) : (        <section
           className="personal-card personal-identity"
           aria-label="User profile"
         >
@@ -339,6 +355,12 @@ function PersonalSpace() {
             Edit Profile
           </button>
         </section>
+)}
+        {guestAuthMode && !account && createPortal(
+          <Dialog title={guestAuthMode === "signup" ? "Create an Account" : "Sign In"} className="landing-auth-dialog" onClose={() => setGuestAuthMode(null)}>
+            <SignInScreen initialMode={guestAuthMode} fromGuest onGuest={() => setGuestAuthMode(null)} />
+          </Dialog>, document.body
+        )}
         <section aria-labelledby="your-buddies-heading">
           <h2 className="personal-section-title" id="your-buddies-heading">
             Your Buddies

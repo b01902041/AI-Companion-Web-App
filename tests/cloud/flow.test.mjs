@@ -452,6 +452,17 @@ test(
         .waitFor();
       assert.equal(prompts.length, 0);
       assert.equal(imageRequests.length, 0);
+      await page.getByRole("button", { name: "ME", exact: true }).click();
+      const guestProfile = page.getByRole("region", { name: "Guest profile" });
+      await guestProfile.getByRole("heading", { name: "Enjoying your adventure?" }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Edit Profile", exact: true }).count(), 0);
+      await guestProfile.getByRole("button", { name: "Sign In", exact: true }).click();
+      assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("autocomplete"), "current-password");
+      await page.getByRole("button", { name: "Close dialog" }).click();
+      await guestProfile.getByRole("button", { name: "Create an Account", exact: true }).click();
+      assert.equal(await page.getByLabel("Password", { exact: true }).getAttribute("autocomplete"), "new-password");
+      await page.getByRole("button", { name: "Close dialog" }).click();
+      await page.getByRole("link", { name: "HOME", exact: true }).click();
       await leaveDemo();
       await page.getByRole("button", { name: "Open sign in" }).click();
       await page.getByRole("dialog", { name: "Sign in" }).waitFor();
