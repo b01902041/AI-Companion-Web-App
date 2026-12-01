@@ -5,23 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ImagePlus, Plus } from "lucide-react";
 import { useCloudAccount } from "./CloudBuddyProvider";
-const personalities = [
-  [
-    "gentle",
-    "Gentle & thoughtful",
-    "Gentle, patient, thoughtful listener. Offer calm encouragement, ask one thoughtful question at a time, and use light, cozy humor.",
-  ],
-  [
-    "playful",
-    "Playful & curious",
-    "Playful, curious, upbeat companion. Celebrate small wins, ask curious questions, and use gentle humor without overwhelming the user.",
-  ],
-  [
-    "quiet",
-    "Quiet & reassuring",
-    "Quiet, steady, reassuring companion. Prefer short, warm replies, give the user space, and suggest small practical steps only when wanted.",
-  ],
-] as const;
+const defaultPersonality = "Gentle, patient, thoughtful listener. Offer calm encouragement, ask one thoughtful question at a time, and use light, cozy humor.";
 export function CreateBuddyFlow() {
   const account = useCloudAccount();
   const router = useRouter();
@@ -29,7 +13,6 @@ export function CreateBuddyFlow() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [name, setName] = useState("");
-  const [personality, setPersonality] = useState("gentle");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(
@@ -63,7 +46,7 @@ export function CreateBuddyFlow() {
           try {
             await account.createBuddy(
               name.trim(),
-              personalities.find((p) => p[0] === personality)![2],
+              defaultPersonality,
               file,
             );
             router.push("/");
@@ -141,23 +124,6 @@ export function CreateBuddyFlow() {
                 disabled={busy}
                 placeholder="Give your little friend a name"
               />
-              <label htmlFor="new-buddy-personality">Their personality</label>
-              <select
-                id="new-buddy-personality"
-                value={personality}
-                onChange={(e) => setPersonality(e.target.value)}
-                disabled={busy}
-              >
-                {personalities.map((p) => (
-                  <option key={p[0]} value={p[0]}>
-                    {p[1]}
-                  </option>
-                ))}
-              </select>
-              <p>
-                This personality stays with your buddy in every conversation.
-                We’ll send your plush photo to OpenAI to create a matching illustrated character with a transparent background. Your original photo stays in their album.
-              </p>
               {error && <p role="alert">{error}</p>}
               {!account && (
                 <p role="status">

@@ -593,7 +593,7 @@ test(
         buffer: photo,
       });
       await page.getByLabel("What’s your buddy’s name?").fill("Moon");
-      await page.getByLabel("Their personality").selectOption("quiet");
+      assert.equal(await page.getByLabel("Their personality").count(), 0);
       await page.getByRole("button", { name: "Bring my buddy home" }).click();
       await page.getByRole("button", { name: "Expand conversation" }).click();
       assert.equal(imageRequests.length, 1);
@@ -688,7 +688,7 @@ test(
         })
         .waitFor();
       assert.equal(prompts[0].store, false);
-      assert.match(prompts[0].instructions, /Quiet, steady, reassuring/);
+      assert.match(prompts[0].instructions, /Gentle, patient, thoughtful listener/);
       // Memory is an explicit action, never automatically extracted from chat.
       assert.equal(rows.companion_memories.length, 0);
       await page
