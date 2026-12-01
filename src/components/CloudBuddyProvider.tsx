@@ -7,6 +7,7 @@ import {
   useState,
   ReactNode,
 } from "react";
+import { Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { Context, DemoBuddyProvider } from "./BuddyProvider";
 import { usePathname, useRouter } from "next/navigation";
@@ -67,6 +68,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [guest, setGuest] = useState(false);
   const [guestAuth, setGuestAuth] = useState(false);
+  const [guestNotice, setGuestNotice] = useState(true);
   const [recovery, setRecovery] = useState(false);
   const [authIssue, setAuthIssue] = useState("");
   const [session, setSession] = useState<Session | null>(null);
@@ -337,6 +339,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       /* Local demo does not require storage. */
     }
     setGuest(true);
+    setGuestNotice(true);
     setGuestAuth(false);
     router.replace("/");
   };
@@ -345,29 +348,15 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       return (
         <DemoBuddyProvider>
           {children}
-          <aside className="guest-ribbon" aria-label="Guest adventure">
-            <span>
-              <strong>Guest adventure</strong>
-              <small>Local demo · resets on refresh</small>
+          {guestNotice && <aside className="guest-ribbon" aria-label="Guest adventure">
+            <span className="guest-notice-icon" aria-hidden="true"><Sparkles size={24} /></span>
+            <span className="guest-notice-copy">
+              <strong>You&apos;re exploring as a guest</strong>
+              <small>Your progress won&apos;t be saved.</small>
             </span>
-            <button onClick={() => setGuestAuth(true)}>
-              Create an Account
-            </button>
-            <button
-              className="guest-leave"
-              onClick={() => {
-                setGuest(false);
-                setGuestAuth(false);
-                try {
-                  sessionStorage.removeItem("companion:guest");
-                } catch {
-                  /* Always clear in-memory access. */
-                }
-              }}
-            >
-              Leave demo
-            </button>
-          </aside>
+            <button className="guest-signup" onClick={() => setGuestAuth(true)}>Sign up</button>
+            <button className="guest-dismiss" aria-label="Dismiss guest notice" onClick={() => setGuestNotice(false)}><X size={22} /></button>
+          </aside>}
           {guestAuth &&
             createPortal(
               <Dialog
@@ -375,6 +364,15 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
                 className="guest-auth-dialog"
                 onClose={() => setGuestAuth(false)}
               >
+                <button className="welcome-text-link"               onClick={() => {
+                setGuest(false);
+                setGuestAuth(false);
+                try {
+                  sessionStorage.removeItem("companion:guest");
+                } catch {
+                  /* Always clear in-memory access. */
+                }
+              }}>Leave demo</button>
                 <SignInScreen
                   onGuest={() => setGuestAuth(false)}
                   initialMode="signup"

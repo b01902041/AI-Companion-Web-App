@@ -100,10 +100,10 @@ export function HomeRoom() {
       className={`design-room room-${background} room-v2 ${chat ? "chat-open" : ""}`}
       aria-label={`${plush.name}’s room`}
     >
-      <CharacterGeneration key={plush.id} plush={plush} />
+      <CharacterGeneration key={`generation-${plush.id}`} plush={plush} />
       <link rel="preload" as="image" href="/art/room-sage.webp" />
       <button
-        key={plush.id}
+        key={`room-bear-${plush.id}`}
         className={`design-room-bear buddy-switch-transition reaction-${pose}`}
         aria-label={`Talk to ${plush.name}`}
         onClick={() =>

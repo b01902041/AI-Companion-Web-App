@@ -380,8 +380,23 @@ test(
         viewport: { width: 1280, height: 900 },
       });
       const errors = [];
+      page.on("console", msg => { if (msg.type() === "error" && !msg.text().startsWith("Failed to load resource:")) errors.push(msg.text()); });
       page.on("pageerror", (e) => errors.push(e.message));
+      await page.addInitScript(() => {
+        const inject = () => {
+          if (!document.body) return;
+          document.body.setAttribute("data-gr-ext-installed", "");
+          document.body.setAttribute("data-new-gr-c-s-check-loaded", "14.1351.0");
+          document.body.setAttribute("cz-shortcut-listen", "true");
+        };
+        new MutationObserver(inject).observe(document, { childList: true, subtree: true });
+        inject();
+      });
       await page.goto(`http://localhost:${PORT}`);
+      const leaveDemo = async () => {
+        await page.getByRole("button", { name: "Sign up", exact: true }).click();
+        await page.getByRole("button", { name: "Leave demo", exact: true }).click();
+      };
       const signIn = async (email) => {
         await page.getByLabel("Email", { exact: true }).fill(email);
         await page
@@ -437,9 +452,7 @@ test(
         .waitFor();
       assert.equal(prompts.length, 0);
       assert.equal(imageRequests.length, 0);
-      await page
-        .getByRole("button", { name: "Leave demo", exact: true })
-        .click();
+      await leaveDemo();
       await page.getByRole("button", { name: "Open sign in" }).click();
       await page.getByRole("dialog", { name: "Sign in" }).waitFor();
       await page
@@ -532,7 +545,7 @@ test(
         .getByRole("heading", { name: "Mia's Home", exact: true })
         .waitFor();
       await page
-        .getByRole("button", { name: /^Create an account$/i, exact: true })
+        .getByRole("button", { name: "Sign up", exact: true })
         .click();
       await page
         .getByText("Create your own saved adventure.", { exact: false })
@@ -543,9 +556,7 @@ test(
       await page
         .getByRole("heading", { name: "Mia's Home", exact: true })
         .waitFor();
-      await page
-        .getByRole("button", { name: "Leave demo", exact: true })
-        .click();
+      await leaveDemo();
       await page
         .getByRole("button", { name: "Sign In", exact: true })
         .waitFor();

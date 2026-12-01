@@ -784,3 +784,21 @@
     display: block;
   }
 }
+
+.guest-ribbon { width: min(900px, calc(100% - 160px)); max-width: none; padding: 15px 18px; gap: 15px; border-radius: 20px; background: #fff6e2; box-shadow: none; }
+.guest-notice-icon { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #f5e1ba; color: #ae6d29; }
+.guest-notice-copy { flex: 1; min-width: 0; }
+.guest-ribbon strong { font-size: 18px; font-weight: 700; }
+.guest-ribbon small { font-size: 15px; color: #a16f3c; }
+.guest-ribbon .guest-signup { color: white; background: #ce842e; border-radius: 16px; padding: 10px 14px; font-size: 16px; white-space: nowrap; }
+.guest-ribbon .guest-signup:hover { background: #b97526; }
+.guest-ribbon .guest-dismiss { background: transparent; padding: 6px; color: #a16f3c; display: grid; place-items: center; }
+.guest-ribbon .guest-dismiss:hover { background: #f5e1ba; }
+@media(max-width:700px) {
+ .guest-ribbon { left: 12px; right: 12px; transform: none; width: auto; max-width: none; gap: 8px; padding: 10px; }
+ .guest-ribbon > .guest-notice-icon { flex: 0 0 32px; height: 32px; }
+ .guest-ribbon > .guest-notice-copy { flex: 1; }
+ .guest-ribbon strong { font-size: 13px; }
+ .guest-ribbon small { font-size: 11px; }
+ .guest-ribbon .guest-signup { font-size: 13px; padding: 8px; border-radius: 12px; }
+}
