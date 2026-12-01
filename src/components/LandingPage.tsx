@@ -7,6 +7,8 @@ import { ArrowRight } from "lucide-react";
 import { Dialog } from "./Dialog";
 import { SignInScreen } from "./AuthScreens";
 
+const heroPoses = ["happy", "bear", "curious", "surprised", "sleepy"];
+
 function BearFace({ className = "" }: { className?: string }) {
   return (
     <span className={`landing-bear-logo ${className}`} aria-hidden="true">
@@ -31,6 +33,14 @@ export function LandingPage({
   initialError?: string;
 }) {
   const [signInOpen, setSignInOpen] = useState(initialOpen);
+  const [heroPose, setHeroPose] = useState(0);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!preference.matches && !document.hidden) setHeroPose(pose => (pose + 1) % heroPoses.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, []);
   const signInButton = useRef<HTMLButtonElement>(null);
   const landing = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -95,15 +105,10 @@ export function LandingPage({
               sizes="100vw"
             />
             <div className="landing-hero-inner">
-              <div className="landing-hero-bear">
-                <Image
-                  loading="eager"
-                  src="/art/happy.webp"
-                  alt="Chocolate the teddy bear waving hello"
-                  fill
-                  priority
-                  sizes="(max-width: 700px) 60vw, 36vw"
-                />
+              <div className="landing-hero-bear" role="img" aria-label="Chocolate the teddy bear in different cozy poses">
+                {heroPoses.map((pose, index) => (
+                  <Image key={pose} loading="eager" className="landing-hero-pose" style={{ opacity: heroPose === index ? 1 : 0 }} src={`/art/${pose}.webp`} alt="" fill priority={index === 0} sizes="(max-width: 700px) 60vw, 36vw" />
+                ))}
               </div>
               <div className="landing-cloud">
                 <h1 id="landing-title">

@@ -878,3 +878,8 @@
   .landing-cloud h1 { font-size: clamp(28px, 6.8vw, 36px); }
   .landing-hero-actions { justify-content: center; }
 }
+
+.landing-hero-pose { transition: opacity .7s ease-in-out; }
+@media(prefers-reduced-motion:reduce) { .landing-hero-pose { transition: none; } }
+
+@media(max-width:700px) { .landing-hero-actions { justify-content: flex-start; } }
