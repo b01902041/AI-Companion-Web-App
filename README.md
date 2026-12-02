@@ -185,4 +185,4 @@ Inside each conversation, centered timestamps group consecutive messages. The fi
 
 The Plush Companion logo above Home links to `/welcome`, the public landing page, in the same tab. Guest progress remains in browser storage when returning to the game.
 
-The clothes book currently shows two outfits for Chocolate (only the blue jersey is selectable), and one Lv. 1 preview for every other buddy. Other buddies’ outfit previews remain disabled.
+The clothes book currently shows two outfits for Chocolate (only the blue jersey is selectable), and one disabled Lv. 1 question-mark placeholder for every other buddy. Other buddies do not show clothing artwork.

@@ -9,23 +9,24 @@ import { useBuddies } from "./BuddyProvider";
 import { Dialog } from "./Dialog";
 export function BookClothes({ plush }: { plush: Plush }) {
   const { updateBuddy } = useBuddies();
+  const isBear = plush.id === "pooh";
   return (
     <div
       className="book-collection clothes-collection"
       aria-label="Clothes collection"
     >
       <div className="clothes-grid">
-        {outfits.slice(0, plush.id === "pooh" ? 2 : 1).map((outfit) => {
+        {outfits.slice(0, isBear ? 2 : 1).map((outfit) => {
           const locked = !canWearOutfit(plush, outfit.id);
           return (
             <div key={outfit.id} className="clothes-slot">
               <button
                 disabled={locked}
-                className="illustrated-outfit"
+                className={isBear ? "illustrated-outfit" : undefined}
                 aria-label={
-                  `${plush.outfitId === outfit.id ? "Remove" : "Wear"} ${outfit.name}${locked ? ", locked" : ""}`
+                  isBear ? `${plush.outfitId === outfit.id ? "Remove" : "Wear"} ${outfit.name}${locked ? ", locked" : ""}` : "Level 1, coming soon"
                 }
-                aria-pressed={plush.outfitId === outfit.id}
+                aria-pressed={isBear && plush.outfitId === outfit.id}
                 onClick={() => {
                   if (!locked)
                     updateBuddy(plush.id, {
@@ -34,13 +35,12 @@ export function BookClothes({ plush }: { plush: Plush }) {
                     });
                 }}
               >
-                  <Image
-                    src={outfit.image}
-                    alt={outfit.name}
-                    width={96}
-                    height={104}
-                  />
-                {plush.outfitId === outfit.id && (
+                {isBear ? (
+                  <Image src={outfit.image} alt={outfit.name} width={96} height={104} />
+                ) : (
+                  <span className="clothes-question">?</span>
+                )}
+                {isBear && plush.outfitId === outfit.id && (
                   <Check className="outfit-check" size={22} />
                 )}
               </button>

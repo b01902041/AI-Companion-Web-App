@@ -719,6 +719,8 @@ test(
       assert.equal(await page.locator(".clothes-slot").count(), 1);
       assert.equal(await page.locator(".clothes-slot strong").textContent(), "LV. 1");
       assert.equal(await page.locator(".clothes-slot button").isDisabled(), true);
+      assert.equal(await page.locator(".clothes-slot .clothes-question").textContent(), "?");
+      assert.equal(await page.locator(".clothes-slot img").count(), 0);
       await page.getByRole("link", { name: "FRIENDS", exact: true }).click();
       await page
         .getByRole("link", { name: "Visit Mia's Home", exact: true })
