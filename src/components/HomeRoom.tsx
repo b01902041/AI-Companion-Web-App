@@ -34,7 +34,7 @@ export function HomeRoom() {
     conversations,
   } = useBuddies();
   const plush = buddies.find((b) => b.id === activeId) || buddies[0];
-  const [dropId, setDropId] = useState<string | null>(null);
+  const [revealId, setRevealId] = useState<string | null>(null);
   const [pose, setPose] = useState(0),
     [chat, setChat] = useState(false),
     [actionsOpen, setActionsOpen] = useState(false);
@@ -113,7 +113,7 @@ export function HomeRoom() {
       <link rel="preload" as="image" href="/art/room-sage.webp" />
       <button
         key={`room-bear-${plush.id}`}
-        className={`design-room-bear ${dropId === plush.id && !reducedMotion ? "buddy-drop-in" : "buddy-switch-transition"} reaction-${pose}`}
+        className={`design-room-bear ${revealId === plush.id && !reducedMotion ? "buddy-light-in" : "buddy-switch-transition"} reaction-${pose}`}
         aria-label={`Talk to ${plush.name}`}
         onClick={() =>
           setSaying((n) =>
@@ -231,7 +231,7 @@ export function HomeRoom() {
                 aria-label={`Select ${b.name} chat`}
                 aria-pressed={b.id === activeId}
                 onClick={() => {
-                  if (b.id !== activeId) setDropId(b.id);
+                  if (b.id !== activeId) setRevealId(b.id);
                   setActiveId(b.id);
                   setSaying(null);
                   setPose(0);
@@ -294,7 +294,7 @@ export function HomeRoom() {
                   aria-label={`Choose ${b.name}`}
                   aria-pressed={activeId === b.id}
                   onClick={() => {
-                    if (b.id !== activeId) setDropId(b.id);
+                    if (b.id !== activeId) setRevealId(b.id);
                   setActiveId(b.id);
                     setPose(0);
                     setPicker(null);

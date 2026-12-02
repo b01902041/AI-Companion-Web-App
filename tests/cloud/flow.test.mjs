@@ -407,7 +407,7 @@ test(
         const initialChatOrder = await page.locator(".chat-list-items button").evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
         await page.getByRole("button", { name: "Select Pebble chat", exact: true }).click();
         await page.getByRole("button", { name: "Talk to Pebble", exact: true }).waitFor();
-        assert.equal(await page.locator(".design-room-bear").evaluate(el => getComputedStyle(el).animationName), "buddy-drop-in");
+        assert.equal(await page.locator(".design-room-bear > .buddy-artwork").evaluate(el => getComputedStyle(el).animationName), "buddy-light-reveal");
         assert.deepEqual(await page.locator(".chat-list-items button").evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label"))), initialChatOrder);
         await page.getByRole("button", { name: "Select Chocolate chat", exact: true }).click();
 
