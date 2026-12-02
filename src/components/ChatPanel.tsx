@@ -150,8 +150,14 @@ export function ChatPanel({
         onSubmit={async (e) => {
           e.preventDefault();
           if (!input.trim() || typing) return;
-          const result = await sendMessage(plush.id, input);
-          if (result !== false) setInput("");
+          const draft = input;
+          setInput("");
+          try {
+            const result = await sendMessage(plush.id, draft);
+            if (result === false) setInput(current => current || draft);
+          } catch {
+            setInput(current => current || draft);
+          }
         }}
       >
         <button
