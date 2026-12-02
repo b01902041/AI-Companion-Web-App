@@ -133,7 +133,8 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
       aiFlights.current.has(id)
     )
       return false;
-    const time = new Date().toLocaleTimeString("en-US", {
+    const sentAt = new Date().toISOString();
+    const time = new Date(sentAt).toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
     });
@@ -142,7 +143,7 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
       ...c,
       [id]: [
         ...(c[id] || openingMessages(plush)),
-        { id: `user-${key}`, from: "user", text: text.trim(), time },
+        { id: `user-${key}`, from: "user", text: text.trim(), time, sentAt },
       ],
     }));
     setTypingIds((ids) => [...ids, id]);
@@ -179,7 +180,13 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
           ...c,
           [id]: [
             ...(c[id] || []),
-            { id: `reply-${key}`, from: "buddy", text: data.text, time },
+            {
+              id: `reply-${key}`,
+              from: "buddy",
+              text: data.text,
+              time,
+              sentAt: new Date().toISOString(),
+            },
           ],
         }));
         setBuddies((bs) =>
@@ -218,7 +225,13 @@ export function DemoBuddyProvider({ children }: { children: ReactNode }) {
           ...c,
           [id]: [
             ...(c[id] || []),
-            { id: `reply-${key}`, from: "buddy", text: response.text, time },
+            {
+              id: `reply-${key}`,
+              from: "buddy",
+              text: response.text,
+              time,
+              sentAt: new Date().toISOString(),
+            },
           ],
         }));
         setBuddies((bs) =>

@@ -395,6 +395,7 @@ test(
         new MutationObserver(inject).observe(document, { childList: true, subtree: true });
         inject();
       });
+      if (process.env.GUEST_REAL_AI_TEST) await page.clock.install();
       await page.goto(`http://localhost:${PORT}`);
       if (process.env.GUEST_REAL_AI_TEST) {
         await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
@@ -403,6 +404,12 @@ test(
         await page.getByRole("textbox", { name: "Your message" }).fill("Do you miss me?");
         await page.getByRole("button", { name: "Send message", exact: true }).click();
         await page.getByText("Hello! I’m here with a little encouragement.", { exact: true }).waitFor();
+        const chatTime = page.getByRole("button", { name: "Select Chocolate chat", exact: true }).locator("time");
+        await chatTime.waitFor();
+        assert.equal(await chatTime.textContent(), "Just now");
+        await page.clock.fastForward(120_000);
+        await page.waitForFunction(() => document.querySelector('button[aria-label="Select Chocolate chat"] time')?.textContent === "2m ago");
+        assert.equal(await chatTime.textContent(), "2m ago");
         assert.equal(prompts.length, 1);
         assert.equal(prompts[0].max_output_tokens, 250);
         assert.equal(prompts[0].store, false);

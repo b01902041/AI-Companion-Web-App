@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Check, LayoutGrid, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBuddies } from "./BuddyProvider";
 import { ChatPanel } from "./ChatPanel";
+import { ChatRecency } from "./ChatRecency";
 import { Dialog } from "./Dialog";
 import { CharacterGeneration } from "./CharacterGeneration";
 import { BuddyArtwork } from "./BuddyArtwork";
@@ -234,7 +235,7 @@ export function HomeRoom() {
                 <span>
                   <strong>{b.name}</strong>
                   <small>
-                    {conversations[b.id]?.length ? "Just now" : "Say hello"}
+                    <ChatRecency messages={conversations[b.id]} />
                   </small>
                 </span>
               </button>
