@@ -2068,3 +2068,12 @@
   margin: 8px 0 2px;
   max-width: 100%;
 }
+
+@keyframes buddy-drop-in {
+  0% { translate: 0 -100vh; }
+  72% { translate: 0 0; }
+  86% { translate: 0 -18px; }
+  100% { translate: 0 0; }
+}
+.buddy-drop-in { animation: buddy-drop-in .65s cubic-bezier(.3,.05,.7,1) both; }
+@media(prefers-reduced-motion:reduce) { .buddy-drop-in { animation: none; } }

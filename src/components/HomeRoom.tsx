@@ -34,6 +34,7 @@ export function HomeRoom() {
     conversations,
   } = useBuddies();
   const plush = buddies.find((b) => b.id === activeId) || buddies[0];
+  const [dropId, setDropId] = useState<string | null>(null);
   const [pose, setPose] = useState(0),
     [chat, setChat] = useState(false),
     [actionsOpen, setActionsOpen] = useState(false);
@@ -79,17 +80,24 @@ export function HomeRoom() {
     return () => clearTimeout(timer);
   }, [saying]);
   const recentIds = [
-    activeId,
     "pooh",
     "penguin",
     "peach",
     "clover",
     "miso",
     ...Object.keys(conversations),
+    activeId,
   ];
   const recent = [...new Set(recentIds)]
     .map((id) => buddies.find((b) => b.id === id))
-    .filter((b) => b !== undefined);
+    .filter((b) => b !== undefined)
+    .sort((a, b) => {
+      const latestSent = (id: string) => {
+        const sent = conversations[id]?.filter(m => m.from === "user" && m.sentAt).at(-1);
+        return sent?.sentAt ? Date.parse(sent.sentAt) || 0 : 0;
+      };
+      return latestSent(b.id) - latestSent(a.id);
+    });
   const openChat = () => {
     setSaying(null);
     setChat(true);
@@ -105,7 +113,7 @@ export function HomeRoom() {
       <link rel="preload" as="image" href="/art/room-sage.webp" />
       <button
         key={`room-bear-${plush.id}`}
-        className={`design-room-bear buddy-switch-transition reaction-${pose}`}
+        className={`design-room-bear ${dropId === plush.id && !reducedMotion ? "buddy-drop-in" : "buddy-switch-transition"} reaction-${pose}`}
         aria-label={`Talk to ${plush.name}`}
         onClick={() =>
           setSaying((n) =>
@@ -223,6 +231,7 @@ export function HomeRoom() {
                 aria-label={`Select ${b.name} chat`}
                 aria-pressed={b.id === activeId}
                 onClick={() => {
+                  if (b.id !== activeId) setDropId(b.id);
                   setActiveId(b.id);
                   setSaying(null);
                   setPose(0);
@@ -285,7 +294,8 @@ export function HomeRoom() {
                   aria-label={`Choose ${b.name}`}
                   aria-pressed={activeId === b.id}
                   onClick={() => {
-                    setActiveId(b.id);
+                    if (b.id !== activeId) setDropId(b.id);
+                  setActiveId(b.id);
                     setPose(0);
                     setPicker(null);
                   }}

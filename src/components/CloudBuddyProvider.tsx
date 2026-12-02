@@ -7,12 +7,11 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { Sparkles, X } from "lucide-react";
+import { GuestNotice } from "./GuestNotice";
 import type { Session } from "@supabase/supabase-js";
 import { Context, DemoBuddyProvider } from "./BuddyProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { PasswordResetScreen, SignInScreen } from "./AuthScreens";
-import { accountAccessEnabled } from "@/lib/features";
 import { LandingPage } from "./LandingPage";
 import { createPortal } from "react-dom";
 import { Dialog } from "./Dialog";
@@ -350,16 +349,7 @@ export function CloudBuddyProvider({ children }: { children: ReactNode }) {
       return (
         <DemoBuddyProvider>
           {children}
-          {guestNotice && <aside className="guest-ribbon" aria-label="Guest adventure">
-            <span className="guest-notice-icon" aria-hidden="true"><Sparkles size={24} /></span>
-            <span className="guest-notice-copy">
-              <strong>You&apos;re exploring as a guest</strong>
-              <small>Progress stays in this browser.</small>
-            </span>
-            <button className="guest-signup" disabled={!accountAccessEnabled} onClick={() => setGuestAuth(true)}>Sign up</button>
-            <button className="guest-dismiss" aria-label="Dismiss guest notice" onClick={() => setGuestNotice(false)}><X size={22} /></button>
-          </aside>}
-          {!guestNotice && <button className="guest-notice-reopen" aria-label="Open guest notice" onClick={() => setGuestNotice(true)}><Sparkles size={24} /></button>}
+          <GuestNotice open={guestNotice} onDismiss={() => setGuestNotice(false)} onOpen={() => setGuestNotice(true)} onSignUp={() => setGuestAuth(true)} />
           {guestAuth &&
             createPortal(
               <Dialog

@@ -399,8 +399,18 @@ test(
       await page.goto(`http://localhost:${PORT}`);
       if (process.env.GUEST_REAL_AI_TEST) {
         await page.getByRole("button", { name: "Try for Free", exact: true }).first().click();
+        await page.clock.fastForward(4000);
+        await page.getByRole("button", { name: "Open guest notice" }).click();
+        await page.clock.fastForward(4000);
+        await page.getByRole("complementary", { name: "Guest adventure" }).waitFor();
         await page.getByRole("button", { name: "Dismiss guest notice" }).click();
-        await page.getByRole("button", { name: "Expand conversation", exact: true }).click();
+        const initialChatOrder = await page.locator(".chat-list-items button").evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
+        await page.getByRole("button", { name: "Select Pebble chat", exact: true }).click();
+        await page.getByRole("button", { name: "Talk to Pebble", exact: true }).waitFor();
+        assert.equal(await page.locator(".design-room-bear").evaluate(el => getComputedStyle(el).animationName), "buddy-drop-in");
+        assert.deepEqual(await page.locator(".chat-list-items button").evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label"))), initialChatOrder);
+        await page.getByRole("button", { name: "Select Chocolate chat", exact: true }).click();
+
         let releaseReply;
         const replyGate = new Promise(resolve => { releaseReply = resolve; });
         await page.route("**/api/guest/chat", async route => { await replyGate; await route.continue(); }, { times: 1 });
@@ -458,6 +468,13 @@ test(
         await sendFixtureMessage("Hello on a new day");
         assert.equal(await page.locator(".conversation-time-break").count(), 3);
         assert.match(await page.locator(".conversation-time-break").last().textContent(), /20\d{2}/);
+        await page.getByRole("button", { name: "Select Pebble chat", exact: true }).click();
+        assert.equal(await page.locator(".chat-list-items button").first().getAttribute("aria-label"), "Select Chocolate chat");
+        await sendFixtureMessage("Hello Pebble");
+        assert.equal(await page.locator(".chat-list-items button").first().getAttribute("aria-label"), "Select Pebble chat");
+        await page.getByRole("button", { name: "Select Chocolate chat", exact: true }).click();
+        assert.equal(await page.locator(".chat-list-items button").first().getAttribute("aria-label"), "Select Pebble chat");
+
 
         await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
         await page.getByRole("link", { name: "Add a new buddy", exact: true }).click();
@@ -591,6 +608,8 @@ test(
         return;
       }
       const leaveDemo = async () => {
+        const reminder = page.getByRole("button", { name: "Open guest notice" });
+        if (await reminder.isVisible()) await reminder.click();
         await page.getByRole("button", { name: "Sign up", exact: true }).click();
         await page.getByRole("button", { name: "Leave demo", exact: true }).click();
       };
@@ -763,6 +782,8 @@ test(
       await page
         .getByRole("heading", { name: "Mia's Home", exact: true })
         .waitFor();
+      const reminder = page.getByRole("button", { name: "Open guest notice" });
+      if (await reminder.isVisible()) await reminder.click();
       await page
         .getByRole("button", { name: "Sign up", exact: true })
         .click();

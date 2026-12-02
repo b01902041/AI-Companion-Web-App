@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Check, ImageIcon } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { Plush } from "@/data/types";
 import { outfits, canWearOutfit } from "@/data/wardrobe";
 import { useBuddies } from "./BuddyProvider";
@@ -39,9 +39,6 @@ export function BookClothes({ plush }: { plush: Plush }) {
                   <Image src={outfit.image} alt={outfit.name} width={96} height={104} />
                 ) : (
                   <span className="clothes-question">?</span>
-                )}
-                {isBear && plush.outfitId === outfit.id && (
-                  <Check className="outfit-check" size={22} />
                 )}
               </button>
               <strong>LV. {outfit.level}</strong>

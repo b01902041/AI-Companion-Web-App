@@ -188,3 +188,7 @@ The Plush Companion logo above Home is a white circular bear icon; hover or keyb
 The clothes book currently shows two selectable outfits for Chocolate (the blue jersey and green-collar shirt), followed by a disabled Lv. 3 question-mark placeholder, and one disabled Lv. 1 question-mark placeholder for every other buddy. Other buddies do not show clothing artwork.
 
 Non-bear demo companions start at friendship Lv. 1. A one-time local cache correction resets older non-bear levels to 1 while preserving Chocolate, chats, photos, names, and customization. Later friendship earned through chatting remains persisted. Account-backed Supabase records are unaffected.
+
+The guest notice appears for 3.5 seconds on entering guest mode, then fades out as the upper-right reminder icon fades in. There is no shape or size morph. Reopening manually keeps it open; keyboard focus cancels auto-dismiss. Reduced-motion preferences disable the fade. Selected outfit cards use their border and background without a checkmark.
+
+Selecting a chat switches the room buddy with a short drop-and-bounce animation, without reordering the chat list. Only a newly sent user message or photo moves that conversation to the top, using its saved timestamp. Reduced-motion preferences keep the existing fade.
