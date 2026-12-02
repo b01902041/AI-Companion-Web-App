@@ -21,9 +21,22 @@ export function guestAIGuard(request: Request) {
       { status: 503 },
     );
   const origin = request.headers.get("origin");
+  // Next.js can construct request.url using the server bind address (0.0.0.0)
+  // locally. Host identifies the site the browser actually requested.
+  const requestUrl = new URL(request.url);
+  const host = request.headers.get("host");
+  let sameOrigin = !origin;
+  try {
+    const expected = host
+      ? new URL(`${requestUrl.protocol}//${host}`).origin
+      : requestUrl.origin;
+    sameOrigin = !origin || new URL(origin).origin === expected;
+  } catch {
+    sameOrigin = false;
+  }
   if (
     request.headers.get("sec-fetch-site") === "cross-site" ||
-    (origin && origin !== new URL(request.url).origin)
+    !sameOrigin
   )
     return NextResponse.json(
       { error: "Please use the trial from this website." },

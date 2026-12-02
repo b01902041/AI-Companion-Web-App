@@ -178,3 +178,5 @@ Guest buddies, names, outfits, active buddy, room, favorites, chats, chat photos
 Reset Demo clears the old saved snapshot and writes the starting demo state. Private browsing, unavailable storage, quota limits, or clearing browser site data can remove guest progress; a save failure displays a notice. The cache is browser-local, not an account backup or cross-device sync. Use Reset Demo before leaving a shared computer.
 
 Chat previews show the age of the latest sent or received message (including photos), updating every 30 seconds and when returning to the tab. Guest message timestamps persist with browser progress. Older cached messages without a date display their recorded time or “Earlier”; sample greetings display “Say hello.”
+
+Guest API origin checks compare the browser Origin with the requested Host and protocol, rather than Next.js’s internal bind hostname. This allows the local launcher (`0.0.0.0`) to serve `localhost` without rejecting legitimate requests; cross-site requests remain blocked.

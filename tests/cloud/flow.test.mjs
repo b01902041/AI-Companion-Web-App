@@ -341,7 +341,7 @@ test(
     let logs = "";
     const app = spawn(
       process.execPath,
-      ["node_modules/next/dist/bin/next", "dev", "--port", String(PORT)],
+      ["node_modules/next/dist/bin/next", "dev", "--hostname", "0.0.0.0", "--port", String(PORT)],
       {
         env: {
           ...process.env,
@@ -425,6 +425,8 @@ test(
         failAI = false;
         const crossSite = await page.request.post(`http://localhost:${PORT}/api/guest/chat`, { headers: { origin: "https://another-site.example" }, data: { name: "Bear", messages: [{ role: "user", content: "cross site" }] } });
         assert.equal(crossSite.status(), 403);
+        const wrongOrigin = await page.request.post(`http://localhost:${PORT}/api/guest/chat`, { headers: { origin: "https://another-site.example", "sec-fetch-site": "same-origin" }, data: { name: "Bear", messages: [{ role: "user", content: "wrong origin" }] } });
+        assert.equal(wrongOrigin.status(), 403);
         assert.equal(prompts.length, before + 1);
         await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
         await page.getByRole("link", { name: "Add a new buddy", exact: true }).click();
