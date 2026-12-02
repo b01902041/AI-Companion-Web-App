@@ -191,4 +191,4 @@ Non-bear demo companions start at friendship Lv. 1. A one-time local cache corre
 
 The guest notice appears for 3.5 seconds on entering guest mode, then fades out as the upper-right reminder icon fades in. There is no shape or size morph. Reopening manually keeps it open; keyboard focus cancels auto-dismiss. Reduced-motion preferences disable the fade. Selected outfit cards use their border and background without a checkmark.
 
-Selecting a chat switches the room buddy with a soft warm glow and a bright-to-clear fade, with no vertical movement, without reordering the chat list. Only a newly sent user message or photo moves that conversation to the top, using its saved timestamp. Reduced-motion preferences keep the existing fade.
+Selecting a chat switches the room buddy with a quick 0.18-second bright flash, with no glow, blur, or vertical movement, without reordering the chat list. Only a newly sent user message or photo moves that conversation to the top, using its saved timestamp. Reduced-motion preferences keep the existing fade.
