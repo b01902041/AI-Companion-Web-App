@@ -17,3 +17,5 @@ The current test release enables real guest AI chat and plush photo conversion w
 The browser-cache release was verified live: guest entry, background change, IndexedDB save, and restore after refresh. No paid AI requests were needed for this deployment check.
 
 On December 2, 2026, the owner explicitly requested deployment to both lake and test. Both aliases now serve source `472df43`. Live checks on both passed: guest entry, automatic notice dismissal, stable chat selection with fade animation, non-bear Lv. 1 clothing placeholder, three bear outfit slots, green-collar artwork, no outfit checkmarks, and same-origin request validation. These release checks made no paid AI requests.
+
+Preferred public address added at the owner’s request on December 2, 2026: https://plush-companion.vercel.app. It points to `dpl_9wAo6UnNaDigBgQxPyHAvzgJ1zQY`, with its own alias-protection override. Lake and test aliases are retained. Do not disable project-wide protection. Guest progress remains separate by origin.

@@ -29,6 +29,8 @@ Remote and local environments are separate. After changes are pushed to GitHub, 
 
 Original public showcase: https://ai-companion-web-app-lake.vercel.app
 
+Preferred public URL: https://plush-companion.vercel.app
+
 Current guest-only test app: https://ai-companion-web-app-test.vercel.app
 
 On December 1, 2026, the owner explicitly authorized moving the lake website to the current guest AI and browser-cache release. Both URLs now serve the same deployment. Future changes still require an explicit deployment request.
@@ -194,3 +196,5 @@ The guest notice appears for 3.5 seconds on entering guest mode, then fades out 
 Selecting a chat switches the room buddy with a quick 0.28-second opacity fade and a subtle 3px hop, with no brightness change, glow, or blur, without reordering the chat list. Only a newly sent user message or photo moves that conversation to the top, using its saved timestamp. Reduced-motion preferences keep the existing fade.
 
 The December 2, 2026 release (source `472df43`) was explicitly deployed to both lake and test. Both URLs passed live checks for guest entry, automatic notice dismissal, stable chat order and buddy fade, outfit placeholders, the green-collar bear, and same-origin validation. No paid AI calls were used for these deployment checks.
+
+On December 2, 2026, the owner requested the shorter `plush-companion.vercel.app` address. It points to the same current deployment as lake and test, with an alias-specific public-access exception; project-wide deployment protection is unchanged. The previous URLs remain available. The new URL passed unauthenticated landing/guest entry and same-origin API validation checks without paid AI calls. Browser-local progress is origin-scoped and does not automatically transfer between these URLs. Account entry remains disabled; configure the new authentication redirect allowlist before re-enabling account access on this domain.
