@@ -625,11 +625,11 @@
 /* A quiet website shortcut above the game navigation. */
 .design-nav { max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: none; padding: 0 10px 10px; margin-left: -10px; pointer-events: none; }
 .design-nav > * { flex-shrink: 0; pointer-events: auto; }
-.design-nav-brand { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; width: 190px; min-height: 64px; border-radius: 16px; color: #79430f; text-align: left; font-size: 18px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: background .18s; }
-.design-nav-brand img { width: 50px; height: 50px; object-fit: contain; }
+.design-nav-brand { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; width: 160px; min-height: 52px; padding: 8px 10px; background: #fff; border-radius: 14px; color: #79430f; text-align: left; font-size: 15px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: background .18s; }
+.design-nav-brand img { width: 36px; height: 36px; object-fit: contain; }
 .design-nav-brand:hover, .design-nav-brand:focus-visible { background: #f1ddb9; }
 @media(max-width:650px) {
   .design-nav { max-height: calc(100dvh - 28px); }
-  .design-nav-brand { width: 148px; min-height: 48px; font-size: 14px; border-radius: 12px; }
-  .design-nav-brand img { width: 38px; height: 38px; }
+  .design-nav-brand { width: 128px; min-height: 44px; padding: 7px 8px; gap: 5px; font-size: 12px; border-radius: 12px; }
+  .design-nav-brand img { width: 28px; height: 28px; }
 }
