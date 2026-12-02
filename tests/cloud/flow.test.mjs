@@ -478,6 +478,34 @@ test(
         const invalid = await page.request.post(`http://localhost:${PORT}/api/guest/character`, { multipart: { photo: { name: "bad.png", mimeType: "image/png", buffer: Buffer.from("not-an-image") } } });
         assert.equal(invalid.status(), 400);
         assert.equal(imageRequests.length, 1);
+        const setCachedLevels = async legacy => page.evaluate(legacy => new Promise((resolve, reject) => {
+          const open = indexedDB.open("companion-guest-progress", 1);
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result, tx = db.transaction("progress", "readwrite"), table = tx.objectStore("progress"), req = table.get("current");
+            req.onsuccess = () => {
+              const record = req.result;
+              if (legacy) delete record.friendshipReset;
+              record.progress.buddies = record.progress.buddies.map(b => ({ ...b, friendshipLevel: b.id === "pooh" ? 4 : legacy ? 3 : 2 }));
+              table.put(record, "current");
+            };
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          };
+        }), legacy);
+        await setCachedLevels(true);
+        await page.reload();
+        await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
+        await page.getByRole("link", { name: "Meet Stella", exact: true }).click();
+        await page.locator('.friendship-meter[aria-label^="Friendship level 1,"]').waitFor();
+        await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
+        await page.getByRole("link", { name: "Meet Chocolate", exact: true }).click();
+        await page.locator('.friendship-meter[aria-label^="Friendship level 4,"]').waitFor();
+        await setCachedLevels(false);
+        await page.reload();
+        await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
+        await page.getByRole("link", { name: "Meet Stella", exact: true }).click();
+        await page.locator('.friendship-meter[aria-label^="Friendship level 2,"]').waitFor();
         await page.getByRole("link", { name: "ABOUT", exact: true }).click();
         await page.getByRole("link", { name: "Privacy information" }).click();
         await page.getByText(/up to 12 recent text messages/).waitFor();

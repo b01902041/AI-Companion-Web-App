@@ -8,15 +8,15 @@ const topics = [
 ];
 const collection = [
   ["pooh", "Chocolate", "bear", 3],
-  ["clover", "Stella", "star-bunny", 2],
+  ["clover", "Stella", "star-bunny", 1],
   ["penguin", "Pebble", "penguin", 1],
   ["cake-bunny", "Cupcake", "cake-bunny", 1],
-  ["moss", "Bluebell", "elephant", 3],
-  ["lion", "Sunny", "lion", 2],
+  ["moss", "Bluebell", "elephant", 1],
+  ["lion", "Sunny", "lion", 1],
   ["miso", "Cocoa", "dog", 1],
   ["pistachio", "Pistachio", "pistachio", 1],
-  ["egg", "Eggy", "egg", 3],
-  ["croissant", "Butter", "croissant", 2],
+  ["egg", "Eggy", "egg", 1],
+  ["croissant", "Butter", "croissant", 1],
   ["peach", "Peaches", "peach", 1],
 ] as const;
 export const plushies: Plush[] = collection.map(([id, name, asset, level]) => ({

@@ -9,6 +9,7 @@ export type GuestProgress = {
 };
 type Stored = {
   version: 1;
+  friendshipReset?: 1;
   progress: GuestProgress;
   photos: Record<string, Blob>;
 };
@@ -75,6 +76,7 @@ export function saveGuestProgress(progress: GuestProgress): Promise<void> {
       );
       await store({
         version: 1,
+        friendshipReset: 1,
         progress: replacePhotos(progress, replacements),
         photos: Object.fromEntries(
           (await photos).map(([url, blob]) => [replacements.get(url)!, blob]),
@@ -116,6 +118,12 @@ export async function loadGuestProgress(): Promise<{
     !stored.progress.buddies.length
   )
     return null;
+  // One-time correction of the original sample levels; later earned progress stays intact.
+  if (stored.friendshipReset !== 1) {
+    stored.progress.buddies = stored.progress.buddies.map(buddy =>
+      buddy.id === "pooh" ? buddy : { ...buddy, friendshipLevel: 1 },
+    );
+  }
   const replacements = new Map(
     Object.entries(stored.photos).map(([key, blob]) => [
       key,

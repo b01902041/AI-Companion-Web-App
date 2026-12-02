@@ -1272,3 +1272,25 @@ button,
     font-size: 15px;
   }
 }
+
+.buddy-picker button {
+  transition: background .18s, border-color .18s, box-shadow .18s;
+}
+.buddy-picker button:hover,
+.buddy-picker button:focus-visible {
+  background: #f8e8cc;
+  border-color: #ce842e;
+  box-shadow: 0 3px 12px #79430f18;
+}
+.buddy-picker button[aria-pressed="true"]:hover,
+.buddy-picker button[aria-pressed="true"]:focus-visible {
+  background: #f4dfb7;
+}
+.cozy-dialog:has(.buddy-picker) .dialog-heading .icon-button {
+  transition: background .18s, color .18s;
+}
+.cozy-dialog:has(.buddy-picker) .dialog-heading .icon-button:hover,
+.cozy-dialog:has(.buddy-picker) .dialog-heading .icon-button:focus-visible {
+  background: #e8c99b;
+  color: #79430f;
+}

@@ -19,5 +19,5 @@ export function canWearOutfit(plush: Plush, id: string) {
 }
 export function buddyImage(plush: Plush, fallback = plush.image) {
   if (!plush.outfitId || !canWearOutfit(plush, plush.outfitId)) return fallback;
-  return plush.outfitId === "scarf" ? "/art/bear-green-collar.webp" : "/art/bear-jersey.webp";
+  return plush.outfitId === "scarf" ? "/art/bear-green-collar-fitted.webp" : "/art/bear-jersey.webp";
 }

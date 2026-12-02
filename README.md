@@ -186,3 +186,5 @@ Inside each conversation, centered timestamps group consecutive messages. The fi
 The Plush Companion logo above Home is a white circular bear icon; hover or keyboard focus extends the white background and reveals its two-line name. It links to `/welcome`, the public landing page, in the same tab. Guest progress remains in browser storage when returning to the game.
 
 The clothes book currently shows two selectable outfits for Chocolate (the blue jersey and green-collar shirt), followed by a disabled Lv. 3 question-mark placeholder, and one disabled Lv. 1 question-mark placeholder for every other buddy. Other buddies do not show clothing artwork.
+
+Non-bear demo companions start at friendship Lv. 1. A one-time local cache correction resets older non-bear levels to 1 while preserving Chocolate, chats, photos, names, and customization. Later friendship earned through chatting remains persisted. Account-backed Supabase records are unaffected.

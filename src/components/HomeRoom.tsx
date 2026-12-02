@@ -292,7 +292,6 @@ export function HomeRoom() {
                 >
                   <Image unoptimized={b.image.startsWith("http")} src={b.image} alt="" width={100} height={110} />
                   <strong>{b.name}</strong>
-                  {activeId === b.id && <Check size={18} />}
                 </button>
               ))}
             </div>
