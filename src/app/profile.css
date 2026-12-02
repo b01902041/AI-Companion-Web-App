@@ -625,11 +625,16 @@
 /* A quiet website shortcut above the game navigation. */
 .design-nav { max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: none; padding: 0 10px 10px; margin-left: -10px; pointer-events: none; }
 .design-nav > * { flex-shrink: 0; pointer-events: auto; }
-.design-nav-brand { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 7px; width: 160px; min-height: 52px; padding: 8px 10px; background: #fff; border-radius: 14px; color: #79430f; text-align: left; font-size: 15px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: background .18s; }
-.design-nav-brand img { width: 36px; height: 36px; object-fit: contain; }
-.design-nav-brand:hover, .design-nav-brand:focus-visible { background: #f1ddb9; }
+.design-nav-brand { position: relative; display: flex; align-items: center; flex-direction: row; justify-content: flex-start; width: 52px; height: 52px; min-height: 52px; padding: 8px; overflow: hidden; background: #fff; border-radius: 999px; color: #79430f; text-align: left; font-size: 15px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: width .25s ease, box-shadow .18s; }
+.design-nav-brand img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+.design-nav-brand > span { position: absolute; left: 51px; width: 100px; white-space: nowrap; opacity: 0; transition: opacity .16s ease; }
+.design-nav-brand:hover, .design-nav-brand:focus-visible { width: 160px; background: #fff; box-shadow: 0 2px 8px #79430f18; }
+.design-nav-brand:hover > span, .design-nav-brand:focus-visible > span { opacity: 1; }
 @media(max-width:650px) {
   .design-nav { max-height: calc(100dvh - 28px); }
-  .design-nav-brand { width: 128px; min-height: 44px; padding: 7px 8px; gap: 5px; font-size: 12px; border-radius: 12px; }
+  .design-nav-brand { width: 44px; height: 44px; min-height: 44px; font-size: 12px; }
   .design-nav-brand img { width: 28px; height: 28px; }
+  .design-nav-brand > span { left: 41px; width: 79px; }
+  .design-nav-brand:hover, .design-nav-brand:focus-visible { width: 128px; }
 }
+@media(prefers-reduced-motion: reduce) { .design-nav-brand, .design-nav-brand > span { transition: none; } }

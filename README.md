@@ -183,6 +183,6 @@ Guest API origin checks compare the browser Origin with the requested Host and p
 
 Inside each conversation, centered timestamps group consecutive messages. The first dated message, a new local calendar day, or a gap greater than 15 minutes starts a new time group. Times use the viewer’s local timezone; undated legacy messages and sample greetings do not receive invented dates.
 
-The Plush Companion logo above Home links to `/welcome`, the public landing page, in the same tab. Guest progress remains in browser storage when returning to the game.
+The Plush Companion logo above Home is a white circular bear icon; hover or keyboard focus extends the white background and reveals its two-line name. It links to `/welcome`, the public landing page, in the same tab. Guest progress remains in browser storage when returning to the game.
 
 The clothes book currently shows two outfits for Chocolate (only the blue jersey is selectable), and one disabled Lv. 1 question-mark placeholder for every other buddy. Other buddies do not show clothing artwork.
