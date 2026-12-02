@@ -180,3 +180,9 @@ Reset Demo clears the old saved snapshot and writes the starting demo state. Pri
 Chat previews show the age of the latest sent or received message (including photos), updating every 30 seconds and when returning to the tab. Guest message timestamps persist with browser progress. Older cached messages without a date display their recorded time or “Earlier”; sample greetings display “Say hello.”
 
 Guest API origin checks compare the browser Origin with the requested Host and protocol, rather than Next.js’s internal bind hostname. This allows the local launcher (`0.0.0.0`) to serve `localhost` without rejecting legitimate requests; cross-site requests remain blocked.
+
+Inside each conversation, centered timestamps group consecutive messages. The first dated message, a new local calendar day, or a gap greater than 15 minutes starts a new time group. Times use the viewer’s local timezone; undated legacy messages and sample greetings do not receive invented dates.
+
+The Plush Companion logo above Home links to `/welcome`, the public landing page, in the same tab. Guest progress remains in browser storage when returning to the game.
+
+The clothes book currently shows two outfits for Chocolate (only the blue jersey is selectable), and one Lv. 1 preview for every other buddy. Other buddies’ outfit previews remain disabled.

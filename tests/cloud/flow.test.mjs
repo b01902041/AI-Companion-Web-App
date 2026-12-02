@@ -442,6 +442,23 @@ test(
         await page.getByRole("button", { name: "Send message", exact: true }).click();
         await page.getByText("Please retry this message.", { exact: true }).waitFor();
         assert.equal(await page.getByRole("textbox", { name: "Your message" }).inputValue(), "Retry this draft");
+        const sendFixtureMessage = async text => {
+          const count = await page.locator(".conversation-message.buddy").count();
+          await page.getByRole("textbox", { name: "Your message" }).fill(text);
+          await page.getByRole("button", { name: "Send message", exact: true }).click();
+          await page.waitForFunction(expected => document.querySelectorAll(".conversation-message.buddy").length === expected, count + 1);
+        };
+        assert.equal(await page.locator(".conversation-time-break").count(), 1);
+        await sendFixtureMessage("A second nearby message");
+        assert.equal(await page.locator(".conversation-time-break").count(), 1, "Nearby messages share one timestamp");
+        await page.clock.fastForward(16 * 60_000);
+        await sendFixtureMessage("Back after a little break");
+        assert.equal(await page.locator(".conversation-time-break").count(), 2);
+        await page.clock.fastForward(24 * 60 * 60_000);
+        await sendFixtureMessage("Hello on a new day");
+        assert.equal(await page.locator(".conversation-time-break").count(), 3);
+        assert.match(await page.locator(".conversation-time-break").last().textContent(), /20\d{2}/);
+
         await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
         await page.getByRole("link", { name: "Add a new buddy", exact: true }).click();
         await page.getByLabel("Plush photo").setInputFiles({ name: "bear.webp", mimeType: "image/webp", buffer: photo });
@@ -464,6 +481,10 @@ test(
         await page.getByRole("link", { name: "ABOUT", exact: true }).click();
         await page.getByRole("link", { name: "Privacy information" }).click();
         await page.getByText(/up to 12 recent text messages/).waitFor();
+        const notice = page.getByRole("button", { name: "Dismiss guest notice" });
+        if (await notice.isVisible()) await notice.click();
+        await page.getByRole("link", { name: "Plush Companion website", exact: true }).click();
+        await page.getByRole("heading", { name: "Chat with your favorite plush.", exact: true }).waitFor();
         assert.deepEqual(errors, []);
         return;
       }
@@ -682,6 +703,9 @@ test(
       await page.getByRole("button", { name: /Sage lounge/ }).click();
       await page.locator(".room-sage").waitFor();
       await page.getByRole("link", { name: "Dress up", exact: true }).click();
+      await page.locator(".clothes-slot").first().waitFor();
+      assert.equal(await page.locator(".clothes-slot").count(), 2);
+      assert.equal(await page.getByRole("button", { name: "Wear Garden shirt, locked", exact: true }).isDisabled(), true);
       await page
         .getByRole("button", { name: "Wear Basketball jersey", exact: true })
         .click();
@@ -690,6 +714,11 @@ test(
         .waitFor();
       await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
       await page.locator(".design-shelf-buddy").first().waitFor();
+      await page.getByRole("link", { name: "Meet Pebble", exact: true }).click();
+      await page.getByRole("tab", { name: "Clothes", exact: true }).click();
+      assert.equal(await page.locator(".clothes-slot").count(), 1);
+      assert.equal(await page.locator(".clothes-slot strong").textContent(), "LV. 1");
+      assert.equal(await page.locator(".clothes-slot button").isDisabled(), true);
       await page.getByRole("link", { name: "FRIENDS", exact: true }).click();
       await page
         .getByRole("link", { name: "Visit Mia's Home", exact: true })

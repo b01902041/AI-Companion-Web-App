@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Send, ImagePlus, Bookmark } from "lucide-react";
@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { FriendshipMeter } from "./FriendshipMeter";
 import { openingMessages } from "@/data/conversations";
 import { Plush } from "@/data/types";
+import { messageTimeBreak } from "@/lib/message-time";
 export function ChatPanel({
   plush,
   onClose,
@@ -96,37 +97,50 @@ export function ChatPanel({
             {loadingOlder ? "Loading…" : "Load earlier messages"}
           </button>
         )}
-        {messages.map((m) => (
-          <div key={m.id} className={`conversation-message ${m.from}`}>
-            {m.image ? (
-              <Image
-                className="conversation-photo"
-                src={m.image}
-                alt={`Photo shared with ${plush.name}: ${m.imageName || "photo"}`}
-                width={360}
-                height={260}
-                unoptimized
-                onLoad={() => {
-                  const el = log.current;
-                  if (el)
-                    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-                }}
-              />
-            ) : (
-              <p>{m.text}</p>
-            )}
-            {account && m.text && (
-              <button
-                className="quiet-button remember-message"
-                type="button"
-                aria-label={`Remember: ${m.text.slice(0, 40)}`}
-                onClick={() => setMemoryDraft(m.text.slice(0, 500))}
-              >
-                <Bookmark size={13} /> Remember
-              </button>
-            )}
-          </div>
-        ))}
+        {messages.map((m, index) => {
+          const timestamp = messageTimeBreak(m, messages[index - 1]);
+          return (
+            <Fragment key={m.id}>
+              {timestamp && (
+                <time className="conversation-time-break" dateTime={m.sentAt}>
+                  {timestamp}
+                </time>
+              )}
+              <div className={`conversation-message ${m.from}`}>
+                {m.image ? (
+                  <Image
+                    className="conversation-photo"
+                    src={m.image}
+                    alt={`Photo shared with ${plush.name}: ${m.imageName || "photo"}`}
+                    width={360}
+                    height={260}
+                    unoptimized
+                    onLoad={() => {
+                      const el = log.current;
+                      if (el)
+                        el.scrollTo({
+                          top: el.scrollHeight,
+                          behavior: "smooth",
+                        });
+                    }}
+                  />
+                ) : (
+                  <p>{m.text}</p>
+                )}
+                {account && m.text && (
+                  <button
+                    className="quiet-button remember-message"
+                    type="button"
+                    aria-label={`Remember: ${m.text.slice(0, 40)}`}
+                    onClick={() => setMemoryDraft(m.text.slice(0, 500))}
+                  >
+                    <Bookmark size={13} /> Remember
+                  </button>
+                )}
+              </div>
+            </Fragment>
+          );
+        })}
         {account?.failed[plush.id] && !typing && (
           <div className="chat-retry" role="alert">
             Your message is saved, but your buddy couldn’t reply.{" "}
@@ -154,9 +168,9 @@ export function ChatPanel({
           setInput("");
           try {
             const result = await sendMessage(plush.id, draft);
-            if (result === false) setInput(current => current || draft);
+            if (result === false) setInput((current) => current || draft);
           } catch {
-            setInput(current => current || draft);
+            setInput((current) => current || draft);
           }
         }}
       >

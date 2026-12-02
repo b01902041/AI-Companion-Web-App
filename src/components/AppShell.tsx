@@ -27,6 +27,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       className={`design-app ${scene ? "scene-page" : "content-page"} ${profile ? "profile-page" : ""}`}
     >
       <nav className="design-nav" aria-label="Main navigation">
+        <Link href="/welcome" className="design-nav-brand" aria-label="Plush Companion website">
+          <Image src="/art/landing-logo-7ec7f3c9ba.png" alt="" width={44} height={44} />
+          <span>Plush<br />Companion</span>
+        </Link>
         {navigation.map(({ href, label, image }) => (
           <Link
             key={href}

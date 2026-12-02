@@ -15,43 +15,36 @@ export function BookClothes({ plush }: { plush: Plush }) {
       aria-label="Clothes collection"
     >
       <div className="clothes-grid">
-        {Array.from({ length: 6 }, (_, i) => {
-          const outfit = outfits[i];
-          const locked = !outfit || !canWearOutfit(plush, outfit.id);
+        {outfits.slice(0, plush.id === "pooh" ? 2 : 1).map((outfit) => {
+          const locked = !canWearOutfit(plush, outfit.id);
           return (
-            <div key={i} className="clothes-slot">
+            <div key={outfit.id} className="clothes-slot">
               <button
                 disabled={locked}
-                className={outfit ? "illustrated-outfit" : undefined}
+                className="illustrated-outfit"
                 aria-label={
-                  outfit
-                    ? `${plush.outfitId === outfit.id ? "Remove" : "Wear"} ${outfit.name}${locked ? ", locked" : ""}`
-                    : `Level ${i + 1}, coming soon`
+                  `${plush.outfitId === outfit.id ? "Remove" : "Wear"} ${outfit.name}${locked ? ", locked" : ""}`
                 }
-                aria-pressed={!!outfit && plush.outfitId === outfit.id}
+                aria-pressed={plush.outfitId === outfit.id}
                 onClick={() => {
-                  if (outfit && !locked)
+                  if (!locked)
                     updateBuddy(plush.id, {
                       outfitId:
                         plush.outfitId === outfit.id ? undefined : outfit.id,
                     });
                 }}
               >
-                {outfit ? (
                   <Image
                     src={outfit.image}
                     alt={outfit.name}
                     width={96}
                     height={104}
                   />
-                ) : (
-                  <span className="clothes-question">?</span>
-                )}
-                {!!outfit && plush.outfitId === outfit.id && (
+                {plush.outfitId === outfit.id && (
                   <Check className="outfit-check" size={22} />
                 )}
               </button>
-              <strong>LV. {i + 1}</strong>
+              <strong>LV. {outfit.level}</strong>
             </div>
           );
         })}

@@ -2057,3 +2057,14 @@
  .chat-tools:has(a) .conversation-friendship { margin-left:0; margin-right:0; width:62%; max-width:124px; }
  .chat-tools a { padding:4px 6px; }
 }
+
+.conversation-time-break {
+  align-self: center;
+  text-align: center;
+  color: #956c40;
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 8px 0 2px;
+  max-width: 100%;
+}
