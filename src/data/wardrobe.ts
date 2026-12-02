@@ -15,10 +15,9 @@ export const outfits = [
 ] as const;
 export type OutfitId = (typeof outfits)[number]["id"];
 export function canWearOutfit(plush: Plush, id: string) {
-  return plush.id === "pooh" && id === "jersey";
+  return plush.id === "pooh" && (id === "jersey" || id === "scarf");
 }
 export function buddyImage(plush: Plush, fallback = plush.image) {
-  return plush.outfitId === "jersey" && canWearOutfit(plush, "jersey")
-    ? "/art/bear-jersey.webp"
-    : fallback;
+  if (!plush.outfitId || !canWearOutfit(plush, plush.outfitId)) return fallback;
+  return plush.outfitId === "scarf" ? "/art/bear-green-collar.webp" : "/art/bear-jersey.webp";
 }

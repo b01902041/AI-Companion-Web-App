@@ -625,16 +625,18 @@
 /* A quiet website shortcut above the game navigation. */
 .design-nav { max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-width: none; padding: 0 10px 10px; margin-left: -10px; pointer-events: none; }
 .design-nav > * { flex-shrink: 0; pointer-events: auto; }
-.design-nav-brand { position: relative; display: flex; align-items: center; flex-direction: row; justify-content: flex-start; width: 52px; height: 52px; min-height: 52px; padding: 8px; overflow: hidden; background: rgb(255 255 255 / 70%); border-radius: 999px; color: #79430f; text-align: left; font-size: 15px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: width .25s ease, box-shadow .18s; }
+.design-nav::before { content: ""; height: 52px; flex-shrink: 0; }
+.design-nav-brand { position: fixed; top: 15px; left: 18px; display: flex; align-items: center; flex-direction: row; justify-content: flex-start; width: 48px; height: 48px; min-height: 48px; padding: 6px; overflow: hidden; background: rgb(255 255 255 / 70%); border-radius: 999px; color: #79430f; text-align: left; font-size: 15px; font-weight: 900; line-height: 1.1; text-decoration: none; transition: width .25s ease, box-shadow .18s; }
 .design-nav-brand img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
 .design-nav-brand > span { position: absolute; left: 51px; width: 100px; white-space: nowrap; opacity: 0; transition: opacity .16s ease; }
 .design-nav-brand:hover, .design-nav-brand:focus-visible { width: 160px; background: rgb(255 255 255 / 70%); box-shadow: 0 2px 8px #79430f18; }
 .design-nav-brand:hover > span, .design-nav-brand:focus-visible > span { opacity: 1; }
 @media(max-width:650px) {
   .design-nav { max-height: calc(100dvh - 28px); }
-  .design-nav-brand { width: 44px; height: 44px; min-height: 44px; font-size: 12px; }
-  .design-nav-brand img { width: 28px; height: 28px; }
-  .design-nav-brand > span { left: 41px; width: 79px; }
+  .design-nav::before { height: 44px; }
+  .design-nav-brand { font-size: 12px; }
+  .design-nav-brand img { width: 36px; height: 36px; }
+  .design-nav-brand > span { left: 46px; width: 79px; }
   .design-nav-brand:hover, .design-nav-brand:focus-visible { width: 128px; }
 }
 @media(prefers-reduced-motion: reduce) { .design-nav-brand, .design-nav-brand > span { transition: none; } }

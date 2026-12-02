@@ -704,14 +704,21 @@ test(
       await page.locator(".room-sage").waitFor();
       await page.getByRole("link", { name: "Dress up", exact: true }).click();
       await page.locator(".clothes-slot").first().waitFor();
-      assert.equal(await page.locator(".clothes-slot").count(), 2);
-      assert.equal(await page.getByRole("button", { name: "Wear Garden shirt, locked", exact: true }).isDisabled(), true);
+      assert.equal(await page.locator(".clothes-slot").count(), 3);
+      assert.equal(await page.getByRole("button", { name: "Level 3, coming soon", exact: true }).isDisabled(), true);
       await page
         .getByRole("button", { name: "Wear Basketball jersey", exact: true })
         .click();
       await page
         .getByRole("button", { name: "Remove Basketball jersey", exact: true })
         .waitFor();
+      await page.getByRole("button", { name: "Wear Garden shirt", exact: true }).click();
+      await page.getByRole("button", { name: "Remove Garden shirt", exact: true }).waitFor();
+      assert.match(await page.locator(".design-book-left .buddy-artwork img").getAttribute("src"), /bear-green-collar/);
+      await page.reload();
+      await page.getByRole("tab", { name: "Clothes", exact: true }).click();
+      await page.getByRole("button", { name: "Remove Garden shirt", exact: true }).waitFor();
+      assert.match(await page.locator(".design-book-left .buddy-artwork img").getAttribute("src"), /bear-green-collar/);
       await page.getByRole("link", { name: "BUDDIES", exact: true }).click();
       await page.locator(".design-shelf-buddy").first().waitFor();
       await page.getByRole("link", { name: "Meet Pebble", exact: true }).click();

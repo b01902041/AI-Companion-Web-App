@@ -48,6 +48,10 @@ export function BookClothes({ plush }: { plush: Plush }) {
             </div>
           );
         })}
+        {isBear && <div className="clothes-slot">
+          <button disabled aria-label="Level 3, coming soon"><span className="clothes-question">?</span></button>
+          <strong>LV. 3</strong>
+        </div>}
       </div>
     </div>
   );
